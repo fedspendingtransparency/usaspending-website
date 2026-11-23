@@ -90,6 +90,41 @@ describe('The Training Video Page parseChapters functions', () => {
         expect(container.querySelector('a[href^="javascript"]')).toBeNull();
     });
 
+    it('should not link timestamps inside urls, tags, or existing anchors', () => {
+        const { container } = render(parseChapters(
+            'CHAPTERS:\nhttps://youtu.be/x?t=1:23\n<a href="https://example.com/?t=2:34">3:45</a>\n0:15 Intro',
+            videoId
+        ));
+        const links = container.querySelectorAll('a.videoChapter');
+        expect(links).toHaveLength(1);
+        expect(links[0]).toHaveTextContent('0:15');
+        expect(container.querySelector('a[href="https://youtu.be/x?t=1:23"]')).not.toBeNull();
+        expect(container.querySelector('a[href="https://example.com/?t=2:34"]')).toHaveTextContent('3:45');
+        expect(container.querySelectorAll('a a')).toHaveLength(0);
+    });
+
+    it('should still convert minute values with three digits', () => {
+        const { container } = render(parseChapters('CHAPTERS:\n120:00 Long one', videoId));
+        const links = container.querySelectorAll('a.videoChapter');
+        expect(links).toHaveLength(1);
+        expect(links[0]).toHaveAttribute('data-time', '7200');
+    });
+
+    it('should omit data-id when no video id is given', () => {
+        const { container } = render(parseChapters('CHAPTERS:\n0:15 Intro'));
+        expect(container.querySelector('a.videoChapter')).not.toHaveAttribute('data-id');
+    });
+
+    it('should add rel to author-written links that have a target', () => {
+        const { container } = render(parseChapters('<a href="https://example.com" target="_blank">x</a>', videoId));
+        expect(container.querySelector('a')).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('should not throw on a non-string description', () => {
+        expect(() => render(parseChapters({ text: 'x' }, videoId))).not.toThrow();
+        expect(() => render(parseChapters(123, videoId))).not.toThrow();
+    });
+
     it('should handle Windows line endings', () => {
         const { container } = render(parseChapters('Line one\r\nLine two', videoId));
         expect(container.querySelectorAll('br')).toHaveLength(1);
