@@ -45,7 +45,7 @@ const InPageNav = ({
     const inNavClick = useCallback((option) => {
         jumpToSection(option.section);
         setActiveSection(option.section);
-    }, []);
+    }, [jumpToSection]);
 
     const initialLoadRef = useRef(true);
     const prefix = `${pageName}-`;
@@ -227,27 +227,6 @@ const InPageNav = ({
         setSectionPositions(newSectionPositions);
     }, 100);
 
-    // Function to wait for sections that may render later.
-    function waitForElements(selector) {
-        return new Promise((resolve) => {
-            const existing = document.querySelectorAll(selector);
-            if (existing.length > 0) {
-                return resolve(existing);
-            }
-            const observer = new MutationObserver(() => {
-                const elements = document.querySelectorAll(selector);
-                if (elements.length > 0) {
-                    observer.disconnect();
-                    resolve(elements);
-                }
-            });
-            observer.observe(document.body, {
-                childList: true,
-                subtree: true
-            });
-        });
-    }
-
     useEffect(() => {
         getInitialElements();
         handleResize();
@@ -259,23 +238,28 @@ const InPageNav = ({
     }, []);
 
     useEffect(() => {
-        async function loadIntersectionObserver() {
-            if (observerSupported && initialLoadRef.current) {
-                initialLoadRef.current = false;
-                await waitForElements(`[id*='${prefix}']`);
-                const targets = document.querySelectorAll(`[id*='${prefix}']`);
-                const observer = new IntersectionObserver(callbackFunction, observerOptions);
-                targets.forEach((i) => {
-                    if (i) {
-                        observer.observe(i);
-                    }
-                });
+        if (!observerSupported) return undefined;
 
-                return () => observer.disconnect();
-            }
-        }
-        loadIntersectionObserver();
-    }, [observerSupported, loading]);
+        const selector = `[id*='${prefix}']`;
+        const intersectionObserver = new IntersectionObserver(callbackFunction, observerOptions);
+
+        // observe() is a no-op for an element that is already observed,
+        // so it is safe to call this on every DOM mutation.
+        const observeAll = () => {
+            document.querySelectorAll(selector).forEach((el) => intersectionObserver.observe(el));
+        };
+
+        observeAll(); // sections already in the DOM
+
+        const mutationObserver = new MutationObserver(observeAll); // sections added later
+        mutationObserver.observe(document.body, { childList: true, subtree: true });
+
+        return () => {
+            mutationObserver.disconnect();
+            intersectionObserver.disconnect();
+            visibleSections.current.clear();
+        };
+    }, [observerSupported, prefix]);
 
     useEffect(() => {
         if (detectActiveSection && sectionPositions.length === 0) {
