@@ -22,7 +22,7 @@ const propTypes = {
 };
 
 const InPageNav = ({
-    sections, jumpToSection, pageName, detectActiveSection, rootMargin, threshold, loading, ...props
+    sections, jumpToSection, pageName, detectActiveSection, rootMargin, threshold, ...props
 }) => {
     const [observerSupported, setObserverSupported] = useState(false);
     const [activeSection, setActiveSection] = useState(props.activeSection);
@@ -47,7 +47,6 @@ const InPageNav = ({
         setActiveSection(option.section);
     }, [jumpToSection]);
 
-    const initialLoadRef = useRef(true);
     const prefix = `${pageName}-`;
 
     const callbackFunction = useCallback((entries) => {
