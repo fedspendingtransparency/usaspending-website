@@ -243,15 +243,13 @@ const InPageNav = ({
         const selector = `[id*='${prefix}']`;
         const intersectionObserver = new IntersectionObserver(callbackFunction, observerOptions);
 
-        // observe() is a no-op for an element that is already observed,
-        // so it is safe to call this on every DOM mutation.
         const observeAll = () => {
             document.querySelectorAll(selector).forEach((el) => intersectionObserver.observe(el));
         };
 
-        observeAll(); // sections already in the DOM
+        observeAll();
 
-        const mutationObserver = new MutationObserver(observeAll); // sections added later
+        const mutationObserver = new MutationObserver(observeAll);
         mutationObserver.observe(document.body, { childList: true, subtree: true });
 
         return () => {
