@@ -5,6 +5,8 @@
 
 import { RESPONSE_TYPE, OPERATION, responseLookup } from "../../../components/search/collapsibleSidebar/NLConstants";
 
+const operations = [OPERATION.SEARCH, OPERATION.FALLBACK];
+
 // eslint-disable-next-line import/prefer-default-export
 export const buildResponseState = (data = []) => {
     const state = {
@@ -40,8 +42,8 @@ export const buildResponseState = (data = []) => {
             })
         };
 
-        // Search messages are always new display items
-        if (response.operation === OPERATION.SEARCH) {
+        // Search and fallback messages are always new display items
+        if (operations.includes(response.operation)) {
             state.items.push(item);
             return;
         }

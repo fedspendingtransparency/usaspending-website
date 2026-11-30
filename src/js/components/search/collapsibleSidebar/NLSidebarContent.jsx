@@ -15,6 +15,11 @@ import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitiz
 import { NL_INPUT_MAX_CHARS } from './NLConstants';
 import animatedTour from './NLAnimatedTour';
 import Analytics from '../../../helpers/analytics/Analytics';
+import NLSidebarMessage, { hasSidebarMessage } from './NLSidebarMessage';
+import { OPERATION, VARIANT } from './NLConstants';
+
+const { SEARCH, FALLBACK } = OPERATION;
+const { COMPLETE, ERROR, BLOCKED, UNSUPPORTED } = VARIANT;
 
 const propTypes = {
     hintOnClick: PropTypes.func,
@@ -39,6 +44,9 @@ const NLSidebarContent = ({
     const dispatch = useDispatch();
 
     const MAX_CHARS = NL_INPUT_MAX_CHARS;
+    const operations = [SEARCH, FALLBACK];
+    const variants = [COMPLETE, ERROR, BLOCKED, UNSUPPORTED];
+
     const responseState = useMemo(
         () => buildResponseState(data),
         [data]
@@ -106,24 +114,42 @@ const NLSidebarContent = ({
             {/* eslint-disable-next-line @stylistic/multiline-ternary */}
             { isSearchActive ? (
                 <div className="sidebar-nl-container response">
+                    <span className="sidebar-heading">Your Search: </span>
                     <p className="sidebar-text semibold">{text}</p>
+                    {responseState.items.length > 0 && <span className="sidebar-heading">Progress: </span>}
                     <div className="sidebar-body-row response">
-                        {responseState.items.map((item, index) => (
-                            // eslint-disable-next-line react/no-array-index-key
-                            <div key={`${item.toolId ?? 'search'}-${index}`}>
-                                <NLSearchSuggestionsIcon {...item} />
-                            </div>
-                        ))}
+                        {responseState.items.map((item, index) => {
+                            const isComplete = operations.includes(item.operation) && variants.includes(item.variant);
+                            const hasMessage = hasSidebarMessage(item);
+
+                            console.log({ item, hasMessage });
+
+                            return (
+                                // eslint-disable-next-line react/no-array-index-key
+                                <React.Fragment key={`${item.toolId ?? 'search'}-${index}`}>
+                                    {isComplete && <span className="sidebar-heading">Results</span>}
+                                    {hasMessage ?
+                                        (
+                                            <NLSidebarMessage {...item} />
+                                        ) :
+                                        (
+                                            <div style={{ marginTop: isComplete ? '4px' : '' }}>
+                                                <NLSearchSuggestionsIcon {...item} />
+                                            </div>
+                                        )}
+                                </React.Fragment>
+                            );
+                        })}
                     </div>
                 </div>
             ) : (
                 <div className="sidebar-nl-container">
-                    <p className="sidebar-text">Start a USAspending search in your own words, or use one of the prompts below to help you get started. <button className="sidebar-nl-tutorial-start" onClick={handleStartTutorial}>Begin tutorial</button></p>
+                    <p className="sidebar-text">Describe the award spending you’d like to find, and Smart Assist will make filter selections for you. <button className="sidebar-nl-tutorial-start" onClick={handleStartTutorial}>Begin tutorial</button></p>
                     <div id="animated-tour-step3" className="sidebar-body-row">
                         <span className="sidebar-example">Example Prompts: </span>
-                        <NLDefaultHint onClick={hintOnClick} hint={<p>What schools in <span tabIndex={-1} className="hint-user-replace">[county, state]</span> receive the most money in federal funding?</p>} />
-                        <NLDefaultHint onClick={hintOnClick} hint={<p>What programs received funding for veterans in <span tabIndex={-1} className="hint-user-replace">[state]</span> during <span tabIndex={-1} className="hint-user-replace">[time period]</span>?</p>} />
-                        <NLDefaultHint onClick={hintOnClick} hint={<p>What’s the spending on <span tabIndex={-1} className="hint-user-replace">[topic of interest]</span> in <span tabIndex={-1} className="hint-user-replace">[location]</span> over the past decade?</p>} />
+                        <NLDefaultHint onClick={hintOnClick} hint={<p>Grants to universities in <span tabIndex={-1} className="hint-user-replace">[state]</span> in fiscal year <span tabIndex={-1} className="hint-user-replace">[YYYY]</span></p>} />
+                        <NLDefaultHint onClick={hintOnClick} hint={<p>Department of Defense contracts over <span tabIndex={-1} className="hint-user-replace">[award amount]</span> in <span tabIndex={-1} className="hint-user-replace">[state]</span></p>} />
+                        <NLDefaultHint onClick={hintOnClick} hint={<p><span tabIndex={-1} className="hint-user-replace">[Spending category] </span>awards from <span tabIndex={-1} className="hint-user-replace">[agency]</span></p>} />
                     </div>
                     <div className="sidebar-body-row">
                         <textarea

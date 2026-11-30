@@ -146,9 +146,63 @@
 
     .sidebar-nl-container {
       min-height: rem(392);
-      margin: rem(12) 0;
+      margin: rem(10) 0 rem(12) 0;
       overflow-y: auto;
       width: 100%;
+
+      .sidebar-heading {
+        color: $gray-60;
+        font-size: $font-size-12;
+        text-transform: uppercase;
+        line-height: $base-line-height;
+        font-weight: $font-semibold;
+        width: 100%;
+        padding: 0 rem(24);
+      }
+
+      .sidebar-message {
+        --msg-bg: #{$cyan-5};
+        --msg-color: #{$cyan-40v};
+
+        padding: rem(16);
+        margin: rem(6) rem(24) 0 rem(24);
+        border: rem(1) solid var(--msg-color); 
+        border-radius: rem(4);
+        font-size: rem(14);
+        line-height: $base-line-height;
+        background: var(--msg-bg);
+
+        &__header {
+          display: flex;
+          align-items: center;
+          gap: rem(8);
+        }
+
+        &__icon {
+          display: flex;
+          flex-shrink: 0;
+          color: var(--msg-color); 
+          width: rem(24);
+          height: rem(24);             
+        }
+
+        &__error {
+          --msg-bg: #{$red-cool-5v};
+          --msg-color: #{$red-cool-50v};
+        }
+
+        &__title {
+          font-weight: $font-semibold;
+        }
+
+        &__label {
+          display: flex;
+          justify-content: center;
+          font-weight: $font-normal;
+          margin-bottom: 0;
+          margin-top: rem(8);
+        } 
+      }
 
       &.response {
         min-height: rem(356);
@@ -159,7 +213,7 @@
       font-weight: $font-normal;
       font-size: rem(14);
       padding: 0 rem(24);
-      margin: 0 0 rem(12) 0;
+      margin: rem(4) 0 rem(12) 0;
 
       &.semibold {
         font-weight: $font-semibold;
@@ -191,6 +245,10 @@
       &.response {
         // to align response icons in mobile screens.
         padding: 0 rem(10);
+        &:first-of-type {
+          margin-top: rem(4);
+        }
+        
         @media (min-width: $medium-screen) {
           padding: 0;
         }
