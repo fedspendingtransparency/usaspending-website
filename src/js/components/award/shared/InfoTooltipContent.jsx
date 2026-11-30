@@ -650,7 +650,7 @@ export const descriptionInfoAsst = (
         </div>
         <div className="tooltip__text">
             <p className="tooltip__text-section">
-                The description of the award is provided by the contracting officer who submitted this contract data. The level of detail in descriptions varies and depends on the author and agency standards. The description shown here comes from the base award. Subsequent contract transactions (modifications) may update, expand, or narrow the scope of the award and include their own descriptions. To understand the full history and most current scope of the award, review the transaction descriptions in the Transaction History tab of the Award History section below, or download the award data using the "DOWNLOAD" button.
+                The description of the award is provided by the contracting officer who submitted this contract data. The level of detail in descriptions varies and depends on the author and agency standards. The description shown here comes from the base award. Subsequent contract transactions (modifications) may update, expand, or narrow the scope of the award and include their own descriptions. To understand the full history and most current scope of the award, review the transaction descriptions in the Transaction History tab of the Award History section below, or download the award data using the &quot;DOWNLOAD&quot; button.
             </p>
             <p className="tooltip__text-section">Additional contextual information on the purpose of this award can be gleaned from the Assistance Listing (CFDA Program) module below.</p>
         </div>
@@ -668,7 +668,7 @@ export const descriptionInfoContract = (
                 varies and depends on the author and agency standards. The description shown here comes from the base award. Subsequent contract transactions
                 (modifications) may update, expand, or narrow the scope of the award and include their own descriptions. To understand the full history
                 and most current scope of the award, review the transaction descriptions in the Transaction History tab of the Award History section
-                below, or download the award data using the "DOWNLOAD" button.
+                below, or download the award data using the &quot;DOWNLOAD&quot; button.
             </p>
             <p>
                 Also shown below the description are groups of codes from two systems of classification:
@@ -712,7 +712,7 @@ export const descriptionInfo = (
                 descriptions varies and depends on the author and agency standards. The description shown here comes from the base award.
                 Subsequent contract transactions (modifications) may update, expand, or narrow the scope of the award and include their own
                 descriptions. To understand the full history and most current scope of the award, review the transaction descriptions in the
-                Transaction History tab of the Award History section below, or download the award data using the "DOWNLOAD" button.
+                Transaction History tab of the Award History section below, or download the award data using the &quot;DOWNLOAD&quot; button.
             </p>
             <p>
                 Also shown below are codes from two sets, North American Industry
