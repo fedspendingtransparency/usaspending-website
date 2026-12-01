@@ -68,7 +68,7 @@ const InPageNav = ({
                 setActiveSection(section);
             }
         });
-    }, []);
+    }, [prefix]);
     // detect if the element is overflowing on the left or the right
     const checkIsOverflowHidden = () => {
         const ulEl = navBar?.current?.querySelector('ul');
