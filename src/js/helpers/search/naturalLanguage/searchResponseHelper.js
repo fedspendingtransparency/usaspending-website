@@ -5,7 +5,7 @@
 
 import { RESPONSE_TYPE, OPERATION, responseLookup } from "../../../components/search/collapsibleSidebar/NLConstants";
 
-const OPERATIONS = new Set([OPERATION.SEARCH, OPERATION.FALLBACK]);
+const OPERATIONS = [OPERATION.SEARCH, OPERATION.FALLBACK];
 
 // eslint-disable-next-line import/prefer-default-export
 export const buildResponseState = (data = []) => {
