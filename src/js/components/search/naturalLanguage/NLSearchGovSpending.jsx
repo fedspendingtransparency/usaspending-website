@@ -134,7 +134,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                 <div className="search-gov-spending__label-icon-container">
                     <NLSearchSuggestionsIcon
                         variant="gov-spending"
-                        label="Search government spending using AI"
+                        label="Search federal awards using Smart Assist"
                         icon="sparkles" />
                 </div>
                 <div id="animated-tour-step5" className="search-gov-spending__link">
@@ -157,7 +157,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                 </div>
                 {isFilters && (
                     <>
-                        <span className="search-gov-spending__question">What questions do you have about federal award spending data?</span>
+                        <span className="search-gov-spending__question">Find information about contracts, grants, loans, and other government spending</span>
                         <div className="search-gov-spending__input-container">
                             <div className="search-gov-spending__clear-container">
                                 <input
@@ -168,7 +168,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                                     id="nl-input"
                                     value={inputValue}
                                     onChange={handleInputChange}
-                                    placeholder="Type a question about government spending, or choose a sample prompt below." />
+                                    placeholder="Type a a request for award information, or choose from a category below." />
                                 {inputValue.length > 0 && (
                                     <button
                                         className="clear-button"
