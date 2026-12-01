@@ -36,6 +36,8 @@ const InPageNav = ({
     const navBar = useRef(null);
     const [sectionPositions, setSectionPositions] = useState([]);
     const visibleSections = useRef(new Set());
+    const isNavScrolling = useRef(false);
+    const navScrollCleanup = useRef(null);
 
     const observerOptions = {
         rootMargin: rootMargin || `-140px 0px 0px 0px`,
@@ -43,6 +45,22 @@ const InPageNav = ({
     };
 
     const inNavClick = useCallback((option) => {
+        navScrollCleanup.current?.();
+        isNavScrolling.current = true;
+
+        const finish = () => {
+            isNavScrolling.current = false;
+            window.removeEventListener('scrollend', finish);
+            clearTimeout(fallback);
+            navScrollCleanup.current = null;
+        };
+        // Fallback for browsers without `scrollend`, or when no scroll happens
+        // (the page is already at the target, so `scrollend` never fires)
+        const fallback = setTimeout(finish, 1000);
+        window.addEventListener('scrollend', finish, { once: true });
+        navScrollCleanup.current = finish;
+
+
         jumpToSection(option.section);
         setActiveSection(option.section);
     }, [jumpToSection]);
@@ -58,17 +76,15 @@ const InPageNav = ({
             else {
                 visibleSections.current.delete(entry.target);
             }
-
-            const visible = [...visibleSections.current];
-
-            if (visible.length) {
-                const topMost = visible.reduce((best, el) => (el.getBoundingClientRect().top < best.getBoundingClientRect().top ? el : best));
-
-                const section = topMost.id.replace(prefix, '');
-
-                setActiveSection(section);
-            }
         });
+        // Keep the Set current, but don't override the section the user just clicked
+        if (isNavScrolling.current) return;
+
+        const visible = [...visibleSections.current];
+        if (!visible.length) return;
+
+        const topMost = visible.reduce((best, el) => (el.getBoundingClientRect().top < best.getBoundingClientRect().top ? el : best));
+        setActiveSection(topMost.id.replace(prefix, ''));
     }, [prefix]);
     // detect if the element is overflowing on the left or the right
     const checkIsOverflowHidden = () => {
@@ -240,7 +256,6 @@ const InPageNav = ({
     useEffect(() => {
         if (!observerSupported) return undefined;
 
-        // const selector = `[id*='${prefix}']`;
         const intersectionObserver = new IntersectionObserver(callbackFunction, observerOptions);
         const ids = sectionIds ? sectionIds.split(',') : [];
         // Section id -> the element currently being observed for it
