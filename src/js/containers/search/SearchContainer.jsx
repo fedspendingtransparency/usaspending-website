@@ -16,7 +16,7 @@ import { clearAllFilters } from 'redux/actions/search/searchFilterActions';
 import {
     setAppliedFilterEmptiness, resetAppliedFilters
 } from 'redux/actions/search/appliedFilterActions';
-import { setSmartAssistIsVisible } from 'redux/actions/search/searchViewActions';
+import { setSmartAssistIsVisible, setSmartAssistSearchId } from 'redux/actions/search/searchViewActions';
 import {
     areFiltersDifferent,
     areFiltersEmpty, areFiltersEqual,
@@ -48,6 +48,7 @@ const SearchContainer = () => {
         spending_level
     } = useSelector((state) => state);
     const spendingLevel = useSelector((state) => state.searchView.spendingLevel);
+    const smartAssistSearchId = useSelector((state) => state.searchView.smartAssistSearchId);
 
     const areAppliedFiltersEmptyRef = useRef(null);
     const prevAppliedFiltersRef = useRef(null);
@@ -70,6 +71,8 @@ const SearchContainer = () => {
 
     useEffect(() => {
         if (remoteFilters) {
+            // a hash from the URL replaces any Smart Assist search id
+            dispatch(setSmartAssistSearchId(null));
             // apply the filters to both staged and applied redux stores
             dispatch(restoreHashedFilters(remoteFilters));
             dispatch(setAppliedFilterEmptiness(false));
@@ -114,6 +117,7 @@ const SearchContainer = () => {
             // we're remounting w/ the query hash or going somewhere else
             dispatch(resetAppliedFilters());
             dispatch(clearAllFilters());
+            dispatch(setSmartAssistSearchId(null));
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -185,7 +189,18 @@ const SearchContainer = () => {
             areFiltersSelected(appliedFilters) &&
             areFiltersDifferent(appliedFilters, prevAppliedFilters)
         );
-        if (
+        if (filtersChangedAndAreSelected && smartAssistSearchId) {
+            // Smart Assist filters were restored from a saved hash, so use its search id
+            // instead of generating a new hash. The id stays set (so any follow-up change to the
+            // restored filters doesn't call /filter) until the user applies their own filters
+            // generateHash does this too; the results views wait on it before loading
+            dispatch(setAppliedFilterEmptiness(false));
+            if (urlHash !== smartAssistSearchId) {
+                const newQueryParams = combineQueryParams(query, { hash: smartAssistSearchId });
+                navigate(`${'/search'}${getQueryParamString(newQueryParams)}`, { replace: true });
+            }
+        }
+        else if (
             (!urlHash && filtersChangedAndAreSelected) ||
             (
                 urlHash &&

@@ -7,7 +7,8 @@ export const initialState = {
     type: 'table',
     mapHasLoaded: false,
     spendingLevel: 'awards',
-    smartAssistIsVisible: false
+    smartAssistIsVisible: false,
+    smartAssistSearchId: null
 };
 
 const searchViewReducer = (state = initialState, action) => {
@@ -30,6 +31,19 @@ const searchViewReducer = (state = initialState, action) => {
         case 'SET_SMART_ASSIST_IS_VISIBLE':
             return Object.assign({}, state, {
                 smartAssistIsVisible: action.value
+            });
+
+        case 'SET_SMART_ASSIST_SEARCH_ID':
+            return Object.assign({}, state, {
+                smartAssistSearchId: action.value
+            });
+
+        // the user applied their own filters (or cleared them), so the Smart Assist search id
+        // no longer describes the applied filters
+        case 'APPLY_STAGED_FILTERS':
+        case 'CLEAR_APPLIED_FILTERS':
+            return Object.assign({}, state, {
+                smartAssistSearchId: null
             });
 
         default:

@@ -9,12 +9,10 @@ import { restoreUrlHash, parseRemoteFilters } from 'helpers/searchHelper';
 
 const parseFilters = (d) => {
     const filtersInImmutableStructure = parseRemoteFilters(d.data.filter);
-    if (Object.keys(filtersInImmutableStructure).length > 0) {
-        return filtersInImmutableStructure;
-    }
-    else {
-        return {};
-    }
+    return {
+        filters: Object.keys(filtersInImmutableStructure).length > 0 ? filtersInImmutableStructure : {},
+        smartAssistSearchId: d.data.filter?.smartAssistSearchId
+    };
 };
 
 export const useFetchDataFromHash = (nlHash) => {

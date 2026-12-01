@@ -9,6 +9,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import PropTypes from 'prop-types';
 import useIsMobile from 'hooks/useIsMobile';
+import { setSmartAssistSearchId } from 'redux/actions/search/searchViewActions';
 import { restoreHashedFilters } from 'redux/actions/search/searchHashActions';
 
 import SidebarContent from './SidebarContent';
@@ -132,8 +133,11 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         // keep this as the last dispatch: useFilterChangeAnalytics treats any filter change as a manual
         // edit unless the most recent action is RESTORE_HASHED_FILTERS, and a manual edit ends the NL search
         // check if the results is a filter object if not, show the hash error page
-        if (filterResults && Object.keys(filterResults).length > 0 && hashSuccess) {
-            dispatch(restoreHashedFilters(filterResults));
+        if (filterResults?.filters && Object.keys(filterResults.filters).length > 0 && hashSuccess) {
+            // hand SearchContainer the Smart Assist search id to use as the URL hash before the filters are restored
+            // (null when the response has none, so a previous search's id can't linger)
+            dispatch(setSmartAssistSearchId(filterResults.smartAssistSearchId ?? null));
+            dispatch(restoreHashedFilters(filterResults.filters));
         }
     }, [filterResults, hashSuccess, hashError, fetchingError]);
 

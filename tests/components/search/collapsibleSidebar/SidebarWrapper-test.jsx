@@ -1,0 +1,78 @@
+/**
+ * @jest-environment jsdom
+ */
+
+import React from 'react';
+import { createStore } from 'redux';
+import { Provider } from 'react-redux';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, waitFor } from '@testing-library/react';
+
+import reducer from 'redux/reducers/index';
+import * as searchHelper from 'helpers/searchHelper';
+import SidebarWrapper from 'components/search/collapsibleSidebar/SidebarWrapper';
+import { mockFilters } from '../../../containers/search/mockSearchHashes';
+
+jest.mock('components/search/collapsibleSidebar/SidebarContent', () => jest.fn(() => null));
+jest.mock('components/search/collapsibleSidebar/MobileSidebarContent', () => jest.fn(() => null));
+jest.mock('components/search/collapsibleSidebar/NLSidebarButtons', () => jest.fn(() => null));
+jest.mock('components/search/collapsibleSidebar/NLSidebarContent', () => jest.fn(() => null));
+jest.mock('components/sharedComponents/AboutTheDataLink', () => jest.fn(() => null));
+jest.mock('components/search/collapsibleSidebar/useFilterChangeAnalytics', () => jest.fn());
+jest.mock('hooks/useIsMobile', () => jest.fn(() => ({ isMedium: false })));
+
+const mockParsedData = [{ type: 'search_complete', result: 'nl-hash' }];
+
+jest.mock('components/search/collapsibleSidebar/useRequestNLSearch', () => jest.fn(() => ({
+    parsedData: mockParsedData,
+    fetchNLSearch: jest.fn(),
+    cancelQuery: jest.fn(),
+    clearNLCache: jest.fn(),
+    isFetching: false,
+    isSuccess: true,
+    fetchingError: null
+})));
+
+const mockHashResponse = (filter) => jest.spyOn(searchHelper, 'restoreUrlHash').mockReturnValue({
+    promise: Promise.resolve({ data: { filter } }),
+    cancel: jest.fn()
+});
+
+const setup = (store) => render(
+    <QueryClientProvider client={new QueryClient()}>
+        <Provider store={store}>
+            <SidebarWrapper
+                showMobileFilters={false}
+                setShowMobileFilters={jest.fn()}
+                mobileSidebarContent="filters"
+                sidebarIsOpen
+                setSidebarIsOpen={jest.fn()} />
+        </Provider>
+    </QueryClientProvider>
+);
+
+describe('SidebarWrapper', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('restores the filters and stores the smartAssistSearchId from the hash response', async () => {
+        const spy = mockHashResponse({ ...mockFilters.filter, smartAssistSearchId: 'sa-123' });
+        const store = createStore(reducer);
+
+        setup(store);
+
+        await waitFor(() => expect(store.getState().searchView.smartAssistSearchId).toEqual('sa-123'));
+        expect(spy).toHaveBeenCalledWith({ hash: 'nl-hash' });
+        expect(store.getState().appliedFilters.filters.keyword).toBeDefined();
+    });
+
+    it('clears a previous smartAssistSearchId when the response has none', async () => {
+        mockHashResponse(mockFilters.filter);
+        const store = createStore(reducer, {
+            searchView: { ...reducer(undefined, { type: 'init' }).searchView, smartAssistSearchId: 'old-id' }
+        });
+
+        setup(store);
+
+        await waitFor(() => expect(store.getState().searchView.smartAssistSearchId).toBeNull());
+    });
+});
