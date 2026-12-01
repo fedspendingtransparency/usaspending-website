@@ -60,7 +60,6 @@ const InPageNav = ({
         window.addEventListener('scrollend', finish, { once: true });
         navScrollCleanup.current = finish;
 
-
         jumpToSection(option.section);
         setActiveSection(option.section);
     }, [jumpToSection]);
