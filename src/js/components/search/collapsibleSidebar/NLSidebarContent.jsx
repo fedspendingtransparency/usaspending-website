@@ -55,7 +55,7 @@ const NLSidebarContent = ({
         [data]
     );
 
-    const isInProgress = responseState.items.length > 0 && Boolean(responseState.items.find(({ variant }) => variant !== BLOCKED));
+    const isInProgress = responseState.items.some(({ variant }) => variant !== BLOCKED);
 
     const reset = () => {
         setText('');
