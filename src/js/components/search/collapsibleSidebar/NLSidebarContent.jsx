@@ -55,6 +55,8 @@ const NLSidebarContent = ({
         [data]
     );
 
+    const isInProgress = responseState.items.length > 0 && Boolean(responseState.items.find(({ variant }) => variant !== BLOCKED));
+
     const reset = () => {
         setText('');
         Analytics.event({
@@ -119,7 +121,7 @@ const NLSidebarContent = ({
                 <div className="sidebar-nl-container response">
                     <span className="sidebar-heading">Your Search: </span>
                     <p className="sidebar-text semibold">{text}</p>
-                    {responseState.items.length > 0 && <span className="sidebar-heading">Progress: </span>}
+                    {isInProgress && <span className="sidebar-heading">Progress: </span>}
                     <div className="sidebar-body-row response">
                         {responseState.items.map((item, index) => {
                             const isComplete = isResponseComplete(item);
