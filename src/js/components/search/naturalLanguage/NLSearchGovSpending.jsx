@@ -191,31 +191,31 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
 
                             <div className="search-gov-spending__button-container">
                                 <button
-                                    value="How much federal spending went to [recipient]?"
+                                    value="Show awards that went to [recipient]."
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Recipient
                                 </button>
                                 <button
-                                    value="What agencies received funding during [time period]?"
+                                    value="Show federal spending during [time period]."
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Time Period
                                 </button>
                                 <button
-                                    value="How much federal funding did [my state] receive?"
+                                    value="Show awards with a place of performance in [location]."
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Location
                                 </button>
                                 <button
-                                    value="How much federal funding went to [industry]?"
+                                    value="Show federal spending  in the [industry]."
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Industry
                                 </button>
                                 <button
-                                    value="What [contracts/grants] did the Health Care Industry receive?"
+                                    value="Show me [award type(s)] over the past 5 years."
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Award Type
