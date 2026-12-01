@@ -1,3 +1,9 @@
+/**
+ *
+ * NLSidebarMessage.jsx
+ * Created by Trey Morgan 11/30/2026
+ */
+
 import React from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -29,11 +35,13 @@ const MESSAGE_CONFIG = [
     }
 ];
 
-export const hasSidebarMessage = ({ operation, variant }) => MESSAGE_CONFIG
-    .some((c) => c.operation === operation && c.variant === variant);
+const getMessageConfig = ({ operation, variant }) => MESSAGE_CONFIG
+    .find((c) => c.operation === operation && c.variant === variant);
+
+export const hasSidebarMessage = (item) => Boolean(getMessageConfig(item));
 
 const NLSidebarMessage = ({ operation, variant, label }) => {
-    const config = MESSAGE_CONFIG.find((c) => c.operation === operation && c.variant === variant);
+    const config = getMessageConfig({ operation, variant });
     if (!config) return null;
 
     return (

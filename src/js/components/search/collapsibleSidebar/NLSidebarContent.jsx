@@ -44,8 +44,11 @@ const NLSidebarContent = ({
     const dispatch = useDispatch();
 
     const MAX_CHARS = NL_INPUT_MAX_CHARS;
-    const operations = [SEARCH, FALLBACK];
-    const variants = [COMPLETE, ERROR, BLOCKED, UNSUPPORTED];
+    const COMPLETE_OPERATIONS = new Set([SEARCH, FALLBACK]);
+    const FINISHED_VARIANTS = new Set([COMPLETE, ERROR, BLOCKED, UNSUPPORTED]);
+
+    const isResponseComplete = ({ operation, variant }) =>
+        COMPLETE_OPERATIONS.has(operation) && FINISHED_VARIANTS.has(variant);
 
     const responseState = useMemo(
         () => buildResponseState(data),
@@ -119,11 +122,8 @@ const NLSidebarContent = ({
                     {responseState.items.length > 0 && <span className="sidebar-heading">Progress: </span>}
                     <div className="sidebar-body-row response">
                         {responseState.items.map((item, index) => {
-                            const isComplete = operations.includes(item.operation) && variants.includes(item.variant);
+                            const isComplete = isResponseComplete(item);
                             const hasMessage = hasSidebarMessage(item);
-
-                            console.log({ item, hasMessage });
-
                             return (
                                 // eslint-disable-next-line react/no-array-index-key
                                 <React.Fragment key={`${item.toolId ?? 'search'}-${index}`}>

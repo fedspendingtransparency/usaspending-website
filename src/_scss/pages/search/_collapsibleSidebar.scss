@@ -166,7 +166,7 @@
 
         padding: rem(16);
         margin: rem(6) rem(24) 0 rem(24);
-        border: rem(1) solid var(--msg-color); 
+        border: rem(1) solid var(--msg-color);
         border-radius: rem(4);
         font-size: rem(14);
         line-height: $base-line-height;
@@ -181,9 +181,9 @@
         &__icon {
           display: flex;
           flex-shrink: 0;
-          color: var(--msg-color); 
+          color: var(--msg-color);
           width: rem(24);
-          height: rem(24);             
+          height: rem(24);
         }
 
         &__error {
@@ -196,12 +196,11 @@
         }
 
         &__label {
-          display: flex;
-          justify-content: center;
           font-weight: $font-normal;
           margin-bottom: 0;
           margin-top: rem(8);
-        } 
+          padding-left: rem(32);
+        }
       }
 
       &.response {
@@ -248,7 +247,7 @@
         &:first-of-type {
           margin-top: rem(4);
         }
-        
+
         @media (min-width: $medium-screen) {
           padding: 0;
         }
