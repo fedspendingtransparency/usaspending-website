@@ -22,7 +22,7 @@ const propTypes = {
 };
 
 const InPageNav = ({
-    sections, jumpToSection, pageName, detectActiveSection, rootMargin, threshold, ...props
+    sections, jumpToSection, pageName, detectActiveSection, rootMargin, threshold, loading, ...props
 }) => {
     const [observerSupported, setObserverSupported] = useState(false);
     const [activeSection, setActiveSection] = useState(props.activeSection);
@@ -48,6 +48,7 @@ const InPageNav = ({
     }, [jumpToSection]);
 
     const prefix = `${pageName}-`;
+    const sectionIds = sections.map((s) => `${prefix}${s.section}`).join(',');
 
     const callbackFunction = useCallback((entries) => {
         entries.forEach((entry) => {
@@ -239,24 +240,47 @@ const InPageNav = ({
     useEffect(() => {
         if (!observerSupported) return undefined;
 
-        const selector = `[id*='${prefix}']`;
+        // const selector = `[id*='${prefix}']`;
         const intersectionObserver = new IntersectionObserver(callbackFunction, observerOptions);
+        const ids = sectionIds ? sectionIds.split(',') : [];
+        // Section id -> the element currently being observed for it
+        const observed = new Map();
+        let frame = null;
 
-        const observeAll = () => {
-            document.querySelectorAll(selector).forEach((el) => intersectionObserver.observe(el));
+        const syncTargets = () => {
+            frame = null;
+            ids.forEach((id) => {
+                const current = document.getElementById(id);
+                const previous = observed.get(id);
+                if (previous === current) return;
+
+                // Element was removed or replaced by a remount: stop observing the old one
+                if (previous) {
+                    intersectionObserver.unobserve(previous);
+                    visibleSections.current.delete(previous);
+                    observed.delete(id);
+                }
+                if (current) {
+                    intersectionObserver.observe(current);
+                    observed.set(id, current);
+                }
+            });
         };
 
-        observeAll();
+        syncTargets();
 
-        const mutationObserver = new MutationObserver(observeAll);
+        const mutationObserver = new MutationObserver(() => {
+            if (frame === null) frame = requestAnimationFrame(syncTargets);
+        });
         mutationObserver.observe(document.body, { childList: true, subtree: true });
 
         return () => {
+            if (frame !== null) cancelAnimationFrame(frame);
             mutationObserver.disconnect();
             intersectionObserver.disconnect();
             visibleSections.current.clear();
         };
-    }, [observerSupported, prefix]);
+    }, [observerSupported, prefix, sectionIds, loading]);
 
     useEffect(() => {
         if (detectActiveSection && sectionPositions.length === 0) {
