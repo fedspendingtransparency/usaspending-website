@@ -43,7 +43,7 @@ export const buildResponseState = (data = []) => {
         };
 
         // Search and fallback messages are always new display items
-        if (OPERATIONS.has(response.operation)) {
+        if (OPERATIONS.includes(response.operation)) {
             state.items.push(item);
             return;
         }
