@@ -73,16 +73,35 @@ const NLSidebarContent = ({
         icon = '../../../../img/magnifying-glass-disabled.svg';
     }
 
-    const handleStartNLSearch = (target) => {
+    const handleStartNLSearch = () => {
         dispatch(setIsSearchActive(true));
-        startNLSearch(target);
+        startNLSearch();
     };
 
     const handleNewNLSearch = () => {
         dispatch(setIsSearchActive(false));
+        if (isNLSearchComplete) {
+            Analytics.event({
+                category: 'Smart Assist - Refinement',
+                action: 'New Search Started',
+                label: 'side panel'
+            });
+        }
     };
 
-    const handleNLSearch = isSearchActive ? handleNewNLSearch : handleStartNLSearch;
+    // single submit path shared by the search button and the Enter key
+    const submit = () => {
+        if (isSearchActive) {
+            handleNewNLSearch();
+        }
+        else if (text.trim()) {
+            handleStartNLSearch();
+        }
+        else {
+            return;
+        }
+        fireQueryEvent();
+    };
 
     const handleNLCancel = () => {
         dispatch(setIsSearchActive(false));
@@ -109,9 +128,9 @@ const NLSidebarContent = ({
         if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent?.isComposing) return;
         // keep Enter from inserting a newline, including when the key is held down
         e.preventDefault();
-        if (e.repeat || !text.trim()) return;
-        handleNLSearch();
-        fireQueryEvent();
+        // never treat Enter as "start a new search"; that is only the button's job while a search is active
+        if (e.repeat || isSearchActive) return;
+        submit();
     };
     return (
         <>
@@ -166,7 +185,7 @@ const NLSidebarContent = ({
             )}
             <div className="sidebar-body-row">
                 <NLSearchButton
-                    startNLSearch={handleNLSearch}
+                    startNLSearch={submit}
                     text={btnText}
                     icon={icon}
                     classname={searchClass}
