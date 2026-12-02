@@ -8,7 +8,7 @@ export const initialState = {
     mapHasLoaded: false,
     spendingLevel: 'awards',
     smartAssistIsVisible: false,
-    smartAssistSearchId: null
+    result: null
 };
 
 const searchViewReducer = (state = initialState, action) => {
@@ -33,9 +33,9 @@ const searchViewReducer = (state = initialState, action) => {
                 smartAssistIsVisible: action.value
             });
 
-        case 'SET_SMART_ASSIST_SEARCH_ID':
+        case 'SET_RESULT':
             return Object.assign({}, state, {
-                smartAssistSearchId: action.value
+                result: action.value
             });
 
         default:

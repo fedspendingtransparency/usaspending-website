@@ -12,8 +12,7 @@ const parseFilters = (d) => {
     return {
         filters: filtersInImmutableStructure && Object.keys(filtersInImmutableStructure).length > 0 ?
             filtersInImmutableStructure :
-            {},
-        smartAssistSearchId: d.data.filter?.smartAssistSearchId
+            {}
     };
 };
 

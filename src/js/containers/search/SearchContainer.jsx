@@ -16,7 +16,7 @@ import { clearAllFilters } from 'redux/actions/search/searchFilterActions';
 import {
     setAppliedFilterEmptiness, resetAppliedFilters
 } from 'redux/actions/search/appliedFilterActions';
-import { setSmartAssistIsVisible, setSmartAssistSearchId } from 'redux/actions/search/searchViewActions';
+import { setSmartAssistIsVisible, setResult } from 'redux/actions/search/searchViewActions';
 import {
     areFiltersDifferent,
     areFiltersEmpty, areFiltersEqual,
@@ -48,7 +48,7 @@ const SearchContainer = () => {
         spending_level
     } = useSelector((state) => state);
     const spendingLevel = useSelector((state) => state.searchView.spendingLevel);
-    const smartAssistSearchId = useSelector((state) => state.searchView.smartAssistSearchId);
+    const result = useSelector((state) => state.searchView.result);
 
     const areAppliedFiltersEmptyRef = useRef(null);
     const prevAppliedFiltersRef = useRef(null);
@@ -115,7 +115,7 @@ const SearchContainer = () => {
             // we're remounting w/ the query hash or going somewhere else
             dispatch(resetAppliedFilters());
             dispatch(clearAllFilters());
-            dispatch(setSmartAssistSearchId(null));
+            dispatch(setResult(null));
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -176,21 +176,21 @@ const SearchContainer = () => {
     }, [appliedFilters, generateHashInFlight]);
 
     useEffect(() => {
-        if (smartAssistSearchId) {
-            // Smart Assist filters were restored from a saved hash, so use its search id as the
+        if (result) {
+            // Smart Assist filters were restored from a saved hash, so use the filter search result as the
             // URL hash instead of generating a new one. The id is one-shot: it is consumed here,
             // so any later change to the filters generates a hash as usual.
             // generateHash does this too; the results views wait on it before loading
             dispatch(setAppliedFilterEmptiness(false));
             // the URL hash can't contain dashes
-            const smartAssistHash = smartAssistSearchId.replace(/-/g, '');
-            if (urlHash !== smartAssistHash) {
-                navigateToHash(smartAssistHash);
+            const resultHash = result.replace(/-/g, '');
+            if (urlHash !== resultHash) {
+                navigateToHash(resultHash);
             }
-            dispatch(setSmartAssistSearchId(null));
+            dispatch(setResult(null));
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [smartAssistSearchId]);
+    }, [result]);
 
     useEffect(() => {
         /**
@@ -206,7 +206,7 @@ const SearchContainer = () => {
             areFiltersSelected(appliedFilters) &&
             areFiltersDifferent(appliedFilters, prevAppliedFilters)
         );
-        if (smartAssistSearchId) {
+        if (result) {
             // the Smart Assist search id supplies the hash (see the effect above)
             return;
         }

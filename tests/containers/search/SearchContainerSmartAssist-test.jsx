@@ -12,7 +12,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import reducer from 'redux/reducers/index';
 import * as searchHelper from 'helpers/searchHelper';
 import { restoreHashedFilters } from 'redux/actions/search/searchHashActions';
-import { setSmartAssistSearchId } from 'redux/actions/search/searchViewActions';
+import { setResult } from 'redux/actions/search/searchViewActions';
 import SearchContainer from 'containers/search/SearchContainer';
 import { mockFilters } from './mockSearchHashes';
 
@@ -51,7 +51,7 @@ const setup = () => {
 
 const hashInUrl = () => new URLSearchParams(screen.getByTestId('search').textContent).get('hash');
 
-describe('SearchContainer with a Smart Assist search id', () => {
+describe('SearchContainer with a filter search result', () => {
     let generateSpy;
 
     beforeEach(() => {
@@ -66,11 +66,11 @@ describe('SearchContainer with a Smart Assist search id', () => {
     });
     afterEach(() => jest.restoreAllMocks());
 
-    it('puts the Smart Assist search id in the URL and does not call /filter', async () => {
+    it('puts the filter search result in the URL and does not call /filter', async () => {
         const store = setup();
 
         act(() => {
-            store.dispatch(setSmartAssistSearchId('sa123'));
+            store.dispatch(setResult('sa123'));
             store.dispatch(restoreHashedFilters(filtersWith(['A'])));
         });
 
@@ -79,11 +79,11 @@ describe('SearchContainer with a Smart Assist search id', () => {
         expect(store.getState().appliedFilters._empty).toBe(false);
     });
 
-    it('strips dashes from the Smart Assist search id in the URL hash', async () => {
+    it('strips dashes from the filter search result in the URL hash', async () => {
         const store = setup();
 
         act(() => {
-            store.dispatch(setSmartAssistSearchId('1234-abcd-5678'));
+            store.dispatch(setResult('1234-abcd-5678'));
             store.dispatch(restoreHashedFilters(filtersWith(['A'])));
         });
 
@@ -91,15 +91,15 @@ describe('SearchContainer with a Smart Assist search id', () => {
         expect(generateSpy).not.toHaveBeenCalled();
     });
 
-    it('uses the id once, then generates a hash when the restored filters change', async () => {
+    it('uses the filter search result once, then generates a hash when the restored filters change', async () => {
         const store = setup();
 
         act(() => {
-            store.dispatch(setSmartAssistSearchId('sa123'));
+            store.dispatch(setResult('sa123'));
             store.dispatch(restoreHashedFilters(filtersWith(['A'])));
         });
         await waitFor(() => expect(hashInUrl()).toEqual('sa123'));
-        expect(store.getState().searchView.smartAssistSearchId).toBeNull();
+        expect(store.getState().searchView.result).toBeNull();
 
         act(() => {
             store.dispatch(restoreHashedFilters(filtersWith(['B'])));
@@ -109,17 +109,17 @@ describe('SearchContainer with a Smart Assist search id', () => {
         await waitFor(() => expect(hashInUrl()).toEqual('generated-hash'));
     });
 
-    it('uses the id of a second search whose filters are identical to the first', async () => {
+    it('uses the filter search result of a second search whose filters are identical to the first', async () => {
         const store = setup();
 
         act(() => {
-            store.dispatch(setSmartAssistSearchId('sa123'));
+            store.dispatch(setResult('sa123'));
             store.dispatch(restoreHashedFilters(filtersWith(['A'])));
         });
         await waitFor(() => expect(hashInUrl()).toEqual('sa123'));
 
         act(() => {
-            store.dispatch(setSmartAssistSearchId('sa456'));
+            store.dispatch(setResult('sa456'));
             store.dispatch(restoreHashedFilters(filtersWith(['A'])));
         });
 
@@ -127,7 +127,7 @@ describe('SearchContainer with a Smart Assist search id', () => {
         expect(generateSpy).not.toHaveBeenCalled();
     });
 
-    it('generates a hash through /filter when there is no Smart Assist search id', async () => {
+    it('generates a hash through /filter when there is no filter search result', async () => {
         const store = setup();
 
         act(() => {

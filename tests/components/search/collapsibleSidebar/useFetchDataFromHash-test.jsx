@@ -34,8 +34,8 @@ describe('useFetchDataFromHash', () => {
         expect(spy).not.toHaveBeenCalled();
     });
 
-    it('returns the filters and the smartAssistSearchId from the hash response', async () => {
-        const spy = mockResponse(filter({ smartAssistSearchId: 'sa-123' }));
+    it('returns the filters from the hash response', async () => {
+        const spy = mockResponse(filter());
         const { result } = renderHook(() => useFetchDataFromHash('abc'), { wrapper: createWrapper() });
 
         act(() => {
@@ -44,20 +44,7 @@ describe('useFetchDataFromHash', () => {
 
         await waitFor(() => expect(result.current.hashSuccess).toBe(true));
         expect(spy).toHaveBeenCalledWith({ hash: 'abc' });
-        expect(result.current.filterResults.smartAssistSearchId).toEqual('sa-123');
         expect(Object.keys(result.current.filterResults.filters).length).toBeGreaterThan(0);
-    });
-
-    it('returns an undefined smartAssistSearchId when the response has none', async () => {
-        mockResponse(filter());
-        const { result } = renderHook(() => useFetchDataFromHash('abc'), { wrapper: createWrapper() });
-
-        act(() => {
-            result.current.loadResultsView();
-        });
-
-        await waitFor(() => expect(result.current.hashSuccess).toBe(true));
-        expect(result.current.filterResults.smartAssistSearchId).toBeUndefined();
     });
 
     it('returns empty filters instead of throwing when the hash cannot be parsed', async () => {

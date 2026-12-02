@@ -16,7 +16,7 @@ import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitiz
 import * as Icons from 'components/sharedComponents/icons/Icons';
 import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from '../collapsibleSidebar/NLConstants';
 import useRequestNLSearch from '../collapsibleSidebar/useRequestNLSearch';
-import { setSmartAssistSearchId } from 'redux/actions/search/searchViewActions';
+import { setResult } from 'redux/actions/search/searchViewActions';
 import { restoreUrlHash, parseRemoteFilters } from 'helpers/searchHelper';
 import { setIsNLSearchComplete, setSidebarContent, setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
 import { restoreHashedFilters } from 'redux/actions/search/searchHashActions';
@@ -99,16 +99,15 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                         const filtersInImmutableStructure = parseRemoteFilters(res.data.filter);
 
                         if (filtersInImmutableStructure) {
-                            // hand SearchContainer the Smart Assist search id to use as the URL hash before the filters are restored
-                            // (null when the response has none, so a previous search's id can't linger)
-                            dispatch(setSmartAssistSearchId(res.data.filter?.smartAssistSearchId ?? null));
+                            // hand SearchContainer the filter search result to use as the URL hash before the filters are restored
+                            dispatch(setResult(nlHash));
                             // apply the filters to both the staged and applied stores
                             dispatch(restoreHashedFilters(filtersInImmutableStructure));
                         }
                         else {
                             console.error('Error fetching filters from hash');
                             // don't leave a previous search's id behind
-                            dispatch(setSmartAssistSearchId(null));
+                            dispatch(setResult(null));
                             // TODO: corrupt hash redirect to error page.
                             // No such page as /hash-error, need to update
                             navigate('/hash-error', { replace: true });

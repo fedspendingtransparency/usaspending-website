@@ -54,25 +54,14 @@ const setup = (store) => render(
 describe('SidebarWrapper', () => {
     afterEach(() => jest.restoreAllMocks());
 
-    it('restores the filters and stores the smartAssistSearchId from the hash response', async () => {
-        const spy = mockHashResponse({ ...mockFilters.filter, smartAssistSearchId: 'sa-123' });
+    it('restores the filters and stores the filter search result to use as the URL hash', async () => {
+        const spy = mockHashResponse(mockFilters.filter);
         const store = createStore(reducer);
 
         setup(store);
 
-        await waitFor(() => expect(store.getState().searchView.smartAssistSearchId).toEqual('sa-123'));
+        await waitFor(() => expect(store.getState().searchView.result).toEqual('nl-hash'));
         expect(spy).toHaveBeenCalledWith({ hash: 'nl-hash' });
         expect(store.getState().appliedFilters.filters.keyword).toBeDefined();
-    });
-
-    it('clears a previous smartAssistSearchId when the response has none', async () => {
-        mockHashResponse(mockFilters.filter);
-        const store = createStore(reducer, {
-            searchView: { ...reducer(undefined, { type: 'init' }).searchView, smartAssistSearchId: 'old-id' }
-        });
-
-        setup(store);
-
-        await waitFor(() => expect(store.getState().searchView.smartAssistSearchId).toBeNull());
     });
 });

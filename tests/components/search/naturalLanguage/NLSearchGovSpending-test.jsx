@@ -37,39 +37,28 @@ const setup = (store) => render(
 describe('NLSearchGovSpending', () => {
     afterEach(() => jest.restoreAllMocks());
 
-    it('restores the filters and stores the smartAssistSearchId from the hash response', async () => {
-        const spy = mockHashResponse({ ...mockFilters.filter, smartAssistSearchId: 'sa-123' });
+    it('restores the filters and stores the filter search result to use as the URL hash', async () => {
+        const spy = mockHashResponse(mockFilters.filter);
         const store = createStore(reducer);
 
         setup(store);
 
-        await waitFor(() => expect(store.getState().searchView.smartAssistSearchId).toEqual('sa-123'));
+        await waitFor(() => expect(store.getState().searchView.result).toEqual('nl-hash'));
         expect(spy).toHaveBeenCalledWith({ hash: 'nl-hash' });
         expect(store.getState().appliedFilters.filters.keyword).toBeDefined();
     });
 
-    it('clears a previous smartAssistSearchId when the response has none', async () => {
-        mockHashResponse(mockFilters.filter);
-        const store = createStore(reducer, {
-            searchView: { ...reducer(undefined, { type: 'init' }).searchView, smartAssistSearchId: 'old-id' }
-        });
-
-        setup(store);
-
-        await waitFor(() => expect(store.getState().searchView.smartAssistSearchId).toBeNull());
-    });
-
-    it('clears a previous smartAssistSearchId when the hash response cannot be parsed', async () => {
+    it('clears a previous filter search result when the hash response cannot be parsed', async () => {
         jest.spyOn(console, 'info').mockImplementation(() => {});
         jest.spyOn(console, 'error').mockImplementation(() => {});
         const spy = mockHashResponse({ ...mockFilters.filter, version: 'not-the-current-version' });
         const store = createStore(reducer, {
-            searchView: { ...reducer(undefined, { type: 'init' }).searchView, smartAssistSearchId: 'old-id' }
+            searchView: { ...reducer(undefined, { type: 'init' }).searchView, result: 'old-id' }
         });
 
         setup(store);
 
         await waitFor(() => expect(spy).toHaveBeenCalled());
-        await waitFor(() => expect(store.getState().searchView.smartAssistSearchId).toBeNull());
+        await waitFor(() => expect(store.getState().searchView.result).toBeNull());
     });
 });
