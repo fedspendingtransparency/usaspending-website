@@ -1,11 +1,11 @@
 .detail-header {
-  @include display(flex);
-  @include justify-content(space-between);
-  @include align-items(flex-start);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   position: relative;
 
   .detail-header__labels {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     // this is a truly horrific hack to make the h2 title text wrap on IE 11 in smaller screens
     // this works because flex grow will cause the content to push this flexbox's width out
     width: 0;
@@ -41,11 +41,11 @@
   }
 
   .detail-header__amounts {
-    @include flex(0 1 rem(150));
+    flex: 0 1 rem(150);
     margin-left: rem(10);
 
     @include media($medium-screen) {
-      @include flex(0 1 rem(250));
+      flex: 0 1 rem(250);
       margin-left: rem(50);
     }
     @include media($x-large-screen) {
@@ -113,7 +113,7 @@
   }
 
   .right-side {
-    @include flex(0 1 auto);
+    flex: 0 1 auto;
     width: rem(150);
     margin-left: rem(10);
 

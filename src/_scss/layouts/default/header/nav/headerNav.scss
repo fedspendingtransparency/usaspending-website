@@ -15,21 +15,21 @@ header.site-header__wrapper {
     .site-navigation__wrapper {
       @import "../../../../mixins/fullSectionWrap";
       @include fullSectionWrap(0, 0);
-      @include display(flex);
-      @include justify-content(space-between);
-      @include flex-direction(row);
-      @include align-items(center);
+      display: flex;
+      justify-content: space-between;
+      flex-direction: row;
+      align-items: center;
       // style the primary menu
       margin: 0 rem(16);
       max-width: 100%;
     }
 
     .site-navigation__logo {
-      @include flex(0 1 auto);
+      flex: 0 1 auto;
     }
 
     .site-navigation__mobile {
-      @include flex(1 0 auto);
+      flex: 1 0 auto;
       position: relative;
       @include media($medium-screen) {
         display: none;
@@ -40,7 +40,7 @@ header.site-header__wrapper {
       display: none;
       @include media($medium-screen) {
         display: block;
-        @include flex(1 0 auto);
+        flex: 1 0 auto;
       }
     }
   }

@@ -27,10 +27,10 @@
 
 .visualization-message-fade-enter,
 .visualization-message-fade-enter-active {
-  @include animation(visualizationFadeIn 0.225s ease-in forwards);
+  animation: visualizationFadeIn 0.225s ease-in forwards;
 }
 
 .visualization-message-fade-exit,
 .visualization-message-fade-exit-active {
-  @include animation(visualizationFadeOut 0.195s ease-in forwards);
+  animation: visualizationFadeOut 0.195s ease-in forwards;
 }

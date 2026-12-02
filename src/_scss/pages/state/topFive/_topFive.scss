@@ -21,10 +21,10 @@
   .topfive__content {
     @import "./_table";
 
-    @include display(flex);
-    @include justify-content(space-between);
-    @include align-items(flex-start);
-    @include flex-wrap(wrap);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
 
     margin-bottom: rem(90);
   }

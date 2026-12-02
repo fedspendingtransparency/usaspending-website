@@ -13,19 +13,19 @@
   .map-layer-list {
     @include unstyled-list;
 
-    @include display(flex);
-    @include flex-direction(column);
+    display: flex;
+    flex-direction: column;
 
     @include media($tablet-screen) {
-      @include flex-direction(row);
+      flex-direction: row;
     }
 
-    @include justify-content(center);
-    @include align-items(center);
+    justify-content: center;
+    align-items: center;
     position: relative;
 
     li {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       margin-left: 0;
       margin-top: rem(5);
       display: flex;

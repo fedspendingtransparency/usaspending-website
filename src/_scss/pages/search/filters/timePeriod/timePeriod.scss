@@ -124,12 +124,12 @@
         .set-date-submit {
           @include singleSubmit;
           @include media($large-screen) {
-            @include flex(0 0 auto);
+            flex: 0 0 auto;
             margin: 0;
             margin-bottom: rem(3);
           }
           @media (min-width: 1355px) {
-            @include align-self(flex-end);
+            align-self: flex-end;
           }
 
           @media (max-width: 1355px) {

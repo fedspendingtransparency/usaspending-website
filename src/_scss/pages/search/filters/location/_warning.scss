@@ -14,9 +14,9 @@
   z-index: $z-modal - 1;
 
   .warning-content {
-    @include display(flex);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    justify-content: center;
+    align-items: center;
     position: relative;
 
     background-color: $color-gold-lightest;
@@ -26,7 +26,7 @@
     padding: rem(10);
 
     .icon {
-      @include flex(0 0 auto);
+      flex: 0 0 auto;
       width: rem(30);
       height: rem(30);
       margin-right: rem(10);
@@ -39,7 +39,7 @@
     }
 
     .message {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       text-align: left;
       color: $color-base;
       font-size: $small-font-size;

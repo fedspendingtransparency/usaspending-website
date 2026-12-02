@@ -15,9 +15,9 @@
   z-index: $z-modal - 1;
 
   .cd-content {
-    @include display(flex);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    justify-content: center;
+    align-items: center;
     position: relative;
 
     background-color: $color-white;
@@ -25,7 +25,7 @@
     box-shadow: $box-shadow;
 
     .message {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       text-align: left;
       color: $color-base;
       font-size: $small-font-size;

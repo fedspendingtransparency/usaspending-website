@@ -7,8 +7,8 @@
     margin: auto;
     max-width: $site-max-width;
     @import "../../mixins/fullSectionWrap";
-    @include flex-wrap(wrap);
-    @include flex-direction(column);
+    flex-wrap: wrap;
+    flex-direction: column;
     .agency-submission-stat-row {
       &:first-of-type {
         padding-top: 0;

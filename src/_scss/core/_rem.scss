@@ -15,3 +15,8 @@
 @function rem($pxval) {
   @return math.div(strip-unit($pxval), strip-unit($em-base)) * 1rem;
 }
+
+// Replacement for Bourbon's deprecated `em()`. eg. em(12) with a 16px parent, or em(12, 24).
+@function em($pxval, $base: $em-base) {
+  @return math.div(strip-unit($pxval), strip-unit($base)) * 1em;
+}

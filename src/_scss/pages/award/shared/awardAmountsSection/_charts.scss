@@ -22,7 +22,7 @@ $proc-current-offset: rem(5);
     display: none;
 
     @media (min-width: $tablet-screen) {
-      @include display(flex);
+      display: flex;
     }
   }
 
@@ -73,11 +73,11 @@ $proc-current-offset: rem(5);
     .award-amounts-viz__bar {
       height: 100%;
       background-color: #ececec;
-      @include display(flex);
+      display: flex;
 
       .nested-obligations {
         width: 100%;
-        @include display(flex);
+        display: flex;
       }
 
       &.idv-overspending,
@@ -115,8 +115,8 @@ $proc-current-offset: rem(5);
 
         &.contract-extreme-overspending,
         &.idv-extreme-overspending {
-          @include display(flex);
-          @include align-items(center);
+          display: flex;
+          align-items: center;
         }
       }
 
@@ -148,9 +148,9 @@ $proc-current-offset: rem(5);
 
   // Parent element for the individual Bar Description -- including line, legend, and text.
   .award-amounts-viz__desc-container {
-    @include display(flex);
-    @include align-items(flex-end);
-    @include flex-direction(column);
+    display: flex;
+    align-items: flex-end;
+    flex-direction: column;
 
     .award-amounts-viz__label {
       width: 100%;
@@ -163,12 +163,12 @@ $proc-current-offset: rem(5);
     }
 
     &.top {
-      @include align-items(flex-start);
+      align-items: flex-start;
       margin-bottom: rem(5);
 
       .improper {
         width: 100%;
-        @include display(flex);
+        display: flex;
         margin-bottom: rem(5);
 
         .idv-extreme-overspending-label,
@@ -176,7 +176,7 @@ $proc-current-offset: rem(5);
         .idv-overspending,
         .contract-overspending {
           text-align: right;
-          @include justify-content(flex-end);
+          justify-content: flex-end;
           border-left: none;
           padding-right: rem(5);
 
@@ -216,14 +216,14 @@ $proc-current-offset: rem(5);
 
       .award-amounts-viz__desc {
         // Description above Viz.
-        @include display(flex);
-        @include justify-content(space-between);
-        @include align-items(flex-end);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
         font-size: $base-font-size;
         color: $color-gray;
         width: auto;
         text-align: left;
-        @include flex(1 1 auto);
+        flex: 1 1 auto;
         margin-bottom: 0;
 
         &.idv-obligated,
@@ -397,7 +397,7 @@ $proc-current-offset: rem(5);
     }
 
     &.bottom {
-      @include align-items(flex-start);
+      align-items: flex-start;
 
       .award-amounts-viz__label {
         text-align: center;
@@ -411,13 +411,13 @@ $proc-current-offset: rem(5);
         }
 
         &.asst-non-federal-funding {
-          @include display(flex);
-          @include flex-direction(column);
-          @include align-items(flex-end);
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
         }
 
         .award-amounts-viz__desc {
-          @include display(flex);
+          display: flex;
 
           &.contract-current,
           &.idv-current,
@@ -442,7 +442,7 @@ $proc-current-offset: rem(5);
           }
 
           .award-amounts-viz__desc-text {
-            @include flex(1 1 auto);
+            flex: 1 1 auto;
             font-size: $base-font-size;
             color: $color-gray;
             text-align: right;
@@ -454,9 +454,9 @@ $proc-current-offset: rem(5);
             }
 
             .award-amounts-viz__desc-text-wrapper {
-              @include display(flex);
-              @include justify-content(flex-end);
-              @include align-items(center);
+              display: flex;
+              justify-content: flex-end;
+              align-items: center;
 
               .award__info-wrapper {
                 margin-right: rem(5);
@@ -640,7 +640,7 @@ $proc-current-offset: rem(5);
 
         border-right: none;
         margin-top: rem(10);
-        @include display(flex);
+        display: flex;
 
         .award-amounts-viz__desc-text {
           text-align: left;
@@ -649,9 +649,9 @@ $proc-current-offset: rem(5);
           min-width: rem(160);
 
           .award-amounts-viz__desc-text-wrapper {
-            @include display(flex);
-            @include justify-content(flex-end);
-            @include align-items(center);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
           }
         }
       }

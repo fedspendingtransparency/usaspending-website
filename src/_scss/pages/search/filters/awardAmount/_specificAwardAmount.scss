@@ -77,7 +77,7 @@
     }
 
     input {
-      @include placeholder {
+      &::placeholder {
         color: $gray-60;
       }
 
@@ -95,9 +95,9 @@
     }
 
     @media only screen and (min-width: 1342px) {
-      @include display(flex);
-      @include justify-content(space-between);
-      @include align-items(center);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
 
       input {
         width: 100%;

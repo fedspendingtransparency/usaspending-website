@@ -1,9 +1,9 @@
 // style the glossary button
 .glossary-nav {
   @include button-unstyled;
-  @include display(flex);
-  @include justify-content(center);
-  @include align-items(center);
+  display: flex;
+  justify-content: center;
+  align-items: center;
   padding: rem(15) rem(20);
 
   &:hover,
@@ -12,7 +12,7 @@
   }
 
   .glossary-nav__icon {
-    @include flex(0 0 auto);
+    flex: 0 0 auto;
     width: rem(15);
     height: rem(15);
     margin-right: rem(10);
@@ -26,7 +26,7 @@
   }
 
   .glossary-nav__label {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     color: $nav-color;
     font-weight: $font-semibold;
     font-size: rem(15);

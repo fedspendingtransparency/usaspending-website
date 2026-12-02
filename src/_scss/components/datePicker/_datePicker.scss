@@ -1,17 +1,17 @@
 .date-range-wrapper {
   position: relative;
-  @include display(flex);
-  @include flex-direction(column);
-  @include align-items(flex-start);
-  @include justify-content(flex-start);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
 
   @media (min-width: 1356px) {
-    @include flex-direction(row);
+    flex-direction: row;
   }
 }
 
 .generate-datepicker-wrap {
-  @include flex(1 1 auto);
+  flex: 1 1 auto;
   width: rem(250);
   position: relative;
   @include media($large-screen) {
@@ -39,7 +39,7 @@
         padding-left: 0.25rem;
       }
 
-      @include placeholder {
+      &::placeholder {
         color: $color-gray-light;
       }
 
@@ -51,14 +51,14 @@
 }
 
 .set-date-submit {
-  @include flex(0 0 auto);
+  flex: 0 0 auto;
   height: rem(42);
   width: 100%;
   margin-left: 0;
   margin-right: 0;
 
   @include media($large-screen) {
-    @include flex(0 0 auto);
+    flex: 0 0 auto;
     margin: 0;
     margin-bottom: rem(3);
     width: rem(15);

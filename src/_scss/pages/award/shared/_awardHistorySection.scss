@@ -26,7 +26,7 @@
   }
 
   .subaward-totals {
-    @include display(flex);
+    display: flex;
     justify-content: center;
     .total-item {
       padding: $global-padding * 2;

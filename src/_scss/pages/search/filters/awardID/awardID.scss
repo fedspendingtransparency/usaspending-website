@@ -23,9 +23,9 @@
   }
 
   .award-id-filter__form {
-    @include display(flex);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
     .award-id-filter__text-field-wrapper {
       width: 100%;
@@ -74,8 +74,8 @@
 
   @media only screen and (min-width: $tablet-screen) {
     .award-id-filter-item-wrap {
-      @include display(flex);
-      @include justify-content(flex-start);
+      display: flex;
+      justify-content: flex-start;
     }
 
     .award-id-filter-item-wrap .filter-text-field {

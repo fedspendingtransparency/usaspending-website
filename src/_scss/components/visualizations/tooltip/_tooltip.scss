@@ -23,23 +23,23 @@
     z-index: 9;
   }
   .tooltip-body {
-    @include display(flex);
-    @include flex-flow(row wrap);
-    @include justify-content(space-between);
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
     padding: rem(15) ($global-padding * 4);
     &.center {
       width: 100%;
     }
   }
   .tooltip-full {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
   }
   .tooltip-left,
   .tooltip-right {
     display: block;
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     @include media($tablet-screen) {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       margin: 0 rem(10) 0 0;
     }
   }

@@ -17,7 +17,7 @@
     }
 
     .autocomplete__input {
-      @include display(flex);
+      display: flex;
 
       padding: rem(10) 0;
       position: relative;
@@ -44,8 +44,8 @@
       }
 
       .search-icon {
-        @include flex(0 0 auto);
-        @include align-self(center);
+        flex: 0 0 auto;
+        align-self: center;
         position: absolute;
         width: rem(16);
         height: rem(16);
@@ -55,8 +55,8 @@
       }
 
       .icon {
-        @include flex(0 0 auto);
-        @include align-self(center);
+        flex: 0 0 auto;
+        align-self: center;
         position: absolute;
         width: rem(15);
         right: rem(5);

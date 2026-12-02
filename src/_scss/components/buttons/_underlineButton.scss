@@ -13,7 +13,7 @@
     &:hover {
       border-bottom: rem(4) solid darken($color-primary-alt-lightest, 15%);
       color: lighten($color-gray-dark, 15%);
-      @include transition(all 0.25s $ease-in-out-sine);
+      transition: all 0.25s $ease-in-out-sine;
     }
     &.active,
     &:active {

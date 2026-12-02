@@ -28,24 +28,24 @@
     .recipient-section__row {
       width: 100%;
       @include media($tablet-screen) {
-        @include display(flex);
+        display: flex;
       }
 
       .totals-container {
         @include media($tablet-screen) {
-          @include flex(1 1 50%);
-          @include flex-direction(column);
+          flex: 1 1 50%;
+          flex-direction: column;
           margin-right: rem(10);
         }
 
         .loan {
           margin-top: rem(50);
           margin-left: 0;
-          @include flex(1 1 50%);
+          flex: 1 1 50%;
 
           .totals__header {
-            @include display(flex);
-            @include align-items(center);
+            display: flex;
+            align-items: center;
           }
 
           .recipient-overview__heading {
@@ -53,11 +53,11 @@
           }
 
           .tooltip-wrapper {
-            @include display(inline-block);
+            display: inline-block;
             float: left;
 
             .recipient-overview-tooltip {
-              @include display(inline-block);
+              display: inline-block;
               width: 100%;
             }
 
@@ -75,7 +75,7 @@
       .recipient-section__viz {
         width: 100%;
         @include media($tablet-screen) {
-          @include flex(1 1 50%);
+          flex: 1 1 50%;
         }
 
         // this is all to make the borders gray and not doubled
@@ -123,9 +123,9 @@
         }
 
         .recipient-section__award-button {
-          @include display(flex);
-          @include flex(0 0 auto);
-          @include align-items(center);
+          display: flex;
+          flex: 0 0 auto;
+          align-items: center;
           @include button-unstyled;
           color: $theme-color-1;
           margin-top: rem(16);

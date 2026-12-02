@@ -41,14 +41,14 @@
     }
 
     .mobile-filter-button-content {
-      @include display(flex);
-      @include align-items(center);
-      @include justify-content(center);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
       padding: rem(10) rem(20);
 
       .mobile-filter-button-count {
-        @include flex(0 0 auto);
+        flex: 0 0 auto;
 
         color: $color-primary;
         font-size: rem(14);
@@ -65,7 +65,7 @@
       }
 
       .mobile-filter-button-icon {
-        @include flex(0 0 auto);
+        flex: 0 0 auto;
         margin-right: rem(5);
         height: rem(18);
         svg {
@@ -75,7 +75,7 @@
       }
 
       .mobile-filter-button-label {
-        @include flex(1 1 auto);
+        flex: 1 1 auto;
         color: $color-white;
         line-height: rem(18);
         font-size: $small-font-size;
@@ -112,14 +112,14 @@
     }
 
     .mobile-filter-button-content {
-      @include display(flex);
-      @include align-items(center);
-      @include justify-content(center);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
       padding: rem(8) rem(16);
 
       .mobile-filter-button-count {
-        @include flex(0 0 auto);
+        flex: 0 0 auto;
 
         color: $color-primary;
         font-size: rem(14);
@@ -136,7 +136,7 @@
       }
 
       .mobile-filter-button-icon {
-        @include flex(0 0 auto);
+        flex: 0 0 auto;
         margin-right: rem(8);
         height: rem(24);
         svg {
@@ -147,7 +147,7 @@
       }
 
       .mobile-filter-button-label {
-        @include flex(1 1 auto);
+        flex: 1 1 auto;
         color: $theme-color-2;
         line-height: 1.5;
         font-size: $font-size-16;
@@ -185,15 +185,15 @@
     margin-left: rem(20);
 
     .mobile-clear-all-content {
-      @include display(flex);
-      @include align-items(center);
-      @include justify-content(center);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
 
       padding: rem(10);
 
       .icon {
-        @include flex(0 0 auto);
+        flex: 0 0 auto;
         margin-right: rem(5);
         svg {
           fill: $color-base;
@@ -202,7 +202,7 @@
       }
 
       .label {
-        @include flex(1 1 auto);
+        flex: 1 1 auto;
         color: $color-base;
         font-size: rem(14);
         line-height: rem(18);

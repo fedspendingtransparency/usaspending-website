@@ -53,7 +53,7 @@
       .tooltip-wrapper {
         display: none;
         @media (min-width: $tablet-screen) {
-          @include display(flex);
+          display: flex;
         }
         z-index: 214748364;
         pointer-events: visible;

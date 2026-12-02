@@ -7,10 +7,10 @@
   @import "./dtuiOverrides";
   @import "../../components/profileBackLink";
 
-  @include display(flex);
-  @include justify-content(flex-start);
-  @include align-items(center);
-  @include flex-direction(column);
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: column;
   min-height: 100vh;
   width: 100%;
 
@@ -108,12 +108,12 @@
   }
 
   .usda__flex-row {
-    @include display(flex);
-    @include flex-wrap(wrap);
+    display: flex;
+    flex-wrap: wrap;
     width: 100%;
 
     .usda__flex-col {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
 
       .body__content {
         width: 100%; // this makes the charts in the summary section resize properly
@@ -122,10 +122,10 @@
   }
 
   .main-content {
-    @include display(flex);
+    display: flex;
     width: 100%;
-    @include flex-grow(1);
-    @include flex-wrap(wrap);
+    flex-grow: 1;
+    flex-wrap: wrap;
     padding-left: $global-spacing-unit * 4;
     padding-right: $global-spacing-unit * 4;
 
@@ -142,9 +142,9 @@
     }
 
     .body {
-      @include display(flex);
+      display: flex;
       width: 100%;
-      @include flex-direction(column);
+      flex-direction: column;
       padding-top: 2.5%;
       padding-bottom: 2.5%;
       background: $color-white;
@@ -167,7 +167,7 @@
       }
 
       .usda-section__container {
-        @include display(flex);
+        display: flex;
         @import "./overview/overview";
 
         hr {

@@ -150,7 +150,7 @@
           }
 
           input {
-            @include placeholder {
+            &::placeholder {
               color: $gray-60;
             }
 

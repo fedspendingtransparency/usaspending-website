@@ -42,7 +42,7 @@
   .tooltip-wrapper {
     display: none;
     @media (min-width: $tablet-screen) {
-      @include display(flex);
+      display: flex;
       white-space: normal;
     }
   }
@@ -64,13 +64,13 @@
   @import "../../search/results/table/tableMessages";
 
   .table-types {
-    @include display(flex);
+    display: flex;
     @media (max-width: $tablet-screen) {
       display: none;
     }
 
     .table-type-toggle {
-      @include display(flex);
+      display: flex;
       .tab-content span {
         margin-right: math.div($global-margin * 2, 3);
       }

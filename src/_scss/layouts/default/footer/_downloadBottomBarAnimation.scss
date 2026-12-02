@@ -19,10 +19,10 @@
 
 .download-slide-enter,
 .download-slide-enter-active {
-  @include animation(download-slidein 0.5s ease-in forwards);
+  animation: download-slidein 0.5s ease-in forwards;
 }
 
 .download-slide-exit,
 .download-slide-exit-active {
-  @include animation(download-slideout 0.5s ease-in forwards);
+  animation: download-slideout 0.5s ease-in forwards;
 }

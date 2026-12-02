@@ -73,7 +73,7 @@
       }
 
       .map__filters-header {
-        @include display(flex);
+        display: flex;
         font-size: $font-size-14;
         font-weight: $font-semibold;
         letter-spacing: 0;
@@ -81,7 +81,7 @@
         transition: 2s;
 
         .map__filters-header__title {
-          @include display(flex);
+          display: flex;
           font-size: 1.4rem;
           letter-spacing: 0;
           line-height: 1.8rem;

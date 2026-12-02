@@ -13,33 +13,33 @@
 
 .visualization-tabs {
   position: relative;
-  @include display(flex);
-  @include justify-content(space-between);
-  @include align-items(flex-end);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
 }
 
 .visualization-tabs__toggle {
   display: none;
-  @include flex(0 0 auto);
-  @include align-self(center);
+  flex: 0 0 auto;
+  align-self: center;
   @media (min-width: $tablet-screen) {
     display: flex;
   }
 }
 
 .visualization-tabs__list {
-  @include flex(1 1 auto);
+  flex: 1 1 auto;
   @include unstyled-list;
-  @include display(flex);
-  @include justify-content(flex-start);
-  @include align-items(center);
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
   position: relative;
 
   .visualization-type-tab {
     @include button-unstyled;
-    @include display(flex);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    justify-content: center;
+    align-items: center;
     position: relative;
     margin-right: rem(4);
     padding: rem(20);
@@ -63,7 +63,7 @@
     }
 
     .icon {
-      @include flex(0 0 auto);
+      flex: 0 0 auto;
       width: rem(20);
       height: rem(20);
 
@@ -86,7 +86,7 @@
     }
 
     .label {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       display: none;
 
       @include media($tablet-screen) {

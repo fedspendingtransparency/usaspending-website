@@ -4,7 +4,7 @@
   .tooltip-wrapper {
     display: none;
     @include media($medium-screen) {
-      @include display(flex);
+      display: flex;
       z-index: 1;
     }
     .tooltip__content {
@@ -32,9 +32,9 @@
       }
     }
     .tooltip-pagination-container {
-      @include display(inline-flex);
-      @include align-items(center);
-      @include justify-content(space-around);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-around;
       width: 100%;
     }
   }
@@ -44,12 +44,12 @@
         .usa-dt-carousel-item__list {
           align-items: stretch;
           .usa-dt-carousel-item__list-item {
-            @include flex(0 0 100%);
+            flex: 0 0 100%;
             width: 100%;
             .usa-dt-carousel-item__item {
               padding: 0;
               padding-top: rem(10);
-              @include display(grid);
+              display: grid;
               .default-note {
                 &:first-of-type {
                   text-align: left;

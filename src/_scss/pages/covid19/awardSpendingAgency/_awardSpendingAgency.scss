@@ -2,7 +2,7 @@
   width: 100%;
 
   .spending-by-agency__content {
-    @include display(block);
+    display: block;
 
     .usda-table {
       margin-top: 0;

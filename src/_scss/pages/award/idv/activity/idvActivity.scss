@@ -79,7 +79,7 @@
 
           .default-picker__button {
             @include button-unstyled;
-            @include display(inline-flex);
+            display: inline-flex;
             border-bottom: 1px solid $color-link;
             height: auto;
             .filter__dropdown-button-text {
@@ -158,13 +158,13 @@
           }
 
           .tooltip-body {
-            @include display(flex);
+            display: flex;
             padding: 0 0 rem(7.5em) rem(10rem);
 
             .tooltip-body__row {
-              @include display(flex);
-              @include flex-basis(100%);
-              @include justify-content(left);
+              display: flex;
+              flex-basis: 100%;
+              justify-content: left;
 
               .tooltip-body__row-info {
                 padding-bottom: rem(5em);
@@ -208,18 +208,18 @@
         background-color: #f4f3f3;
         border-radius: 3px;
         margin-top: rem(35);
-        @include display(flex);
-        @include flex-wrap(wrap);
+        display: flex;
+        flex-wrap: wrap;
 
         .visualization-legend__item {
-          @include display(flex);
+          display: flex;
           margin-top: rem(13);
           margin-bottom: rem(10);
           padding-right: rem(15);
           padding-left: rem(7);
 
           .visualization-legend__circle {
-            @include flex(0 0 rem(16));
+            flex: 0 0 rem(16);
             height: rem(16);
             width: rem(16);
             border-radius: rem(8);

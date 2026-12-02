@@ -4,5 +4,5 @@
 .results-table-section {
   position: relative;
   min-height: rem(200);
-  @include transition(opacity 0.25s ease-in);
+  transition: opacity 0.25s ease-in;
 }

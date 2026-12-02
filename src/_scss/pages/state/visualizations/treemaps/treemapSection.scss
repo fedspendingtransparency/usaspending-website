@@ -71,14 +71,14 @@
           }
         }
         .tooltip-body {
-          @include display(flex);
-          @include flex-direction(column);
+          display: flex;
+          flex-direction: column;
 
           .tooltip-body-row {
-            @include display(flex);
-            @include flex-direction(row);
-            @include justify-content(space-between);
-            @include align-items(center);
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
             width: 100%;
 
             &.bottom-spacing {

@@ -7,9 +7,9 @@ $letter-color: $color-gray-dark;
   }
   .advanced-search-tt {
     display: flex;
-    @include justify-content(center);
-    @include align-items(center);
-    @include flex-direction(column);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
     width: 100%;
     // tooltip header styles
     .advanced-search-tt__title {
@@ -40,8 +40,8 @@ $letter-color: $color-gray-dark;
     .advanced-search-tt__body {
       width: 100%;
       padding: rem(5) rem(10);
-      @include display(flex);
-      @include flex-direction(column);
+      display: flex;
+      flex-direction: column;
       // text based elements
       span,
       p,
@@ -65,7 +65,7 @@ $letter-color: $color-gray-dark;
         }
       }
       .advanced-search-tt__list {
-        @include align-self(flex-start);
+        align-self: flex-start;
         padding-left: rem(40);
         padding-top: 0;
       }

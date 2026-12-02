@@ -141,9 +141,9 @@
             height: 100%;
             width: 100%;
             margin-top: rem(40);
-            @include display(flex);
-            @include align-items(center);
-            @include justify-content(center);
+            display: flex;
+            align-items: center;
+            justify-content: center;
 
             .search-results__loading-message {
               display: block;
@@ -181,9 +181,7 @@
                     height: rem(253);
 
                     // use new animation keyframes instead of default loading animation
-                    @include animation(
-                      loading-large-bar-animation 2s infinite ease-in-out both
-                    );
+                    animation: loading-large-bar-animation 2s infinite ease-in-out both;
 
                     &.bar-two {
                       x: 68;

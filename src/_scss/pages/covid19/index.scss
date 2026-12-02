@@ -7,10 +7,10 @@
   @import "../../components/pageLoading";
   @import "./header";
 
-  @include display(flex);
-  @include justify-content(flex-start);
-  @include align-items(center);
-  @include flex-direction(column);
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: column;
   min-height: 100vh;
   width: 100%;
 
@@ -88,8 +88,8 @@
         @import "./linkToAdvancedSearch";
         @import "../../components/tooltips/customTooltipContent";
 
-        @include display(flex);
-        @include flex-wrap(wrap);
+        display: flex;
+        flex-wrap: wrap;
         margin-bottom: 5rem;
         padding: 0 $global-padding * 2;
 
@@ -195,7 +195,7 @@
 
         .heading__container {
           border-radius: 0.5rem 0.5rem 0 0;
-          @include display(block);
+          display: block;
           text-align: left;
 
           .heading__top {
