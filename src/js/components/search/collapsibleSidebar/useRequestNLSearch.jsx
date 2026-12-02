@@ -23,6 +23,8 @@ const useRequestNLSearch = (prompt, method) => {
         body: JSON.stringify({ query: prompt?.trim() })
     };
 
+    console.log("useRequestNLSearch requestHeader ===== ", requestHeader);
+
     const { data, refetch, isFetching, isError, isSuccess } = useQuery({
         queryKey: ['nl-search-stream'],
         enabled: false,
@@ -89,6 +91,7 @@ const useRequestNLSearch = (prompt, method) => {
         });
     };
 
+    console.log("just before return useRequtesNLSearch called!")
     return { parsedData: data, fetchNLSearch: refetch, cancelQuery, isFetching, fetchingError: isError, isSuccess, clearNLCache };
 };
 

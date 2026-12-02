@@ -28,6 +28,7 @@ const NLHeroSearch = () => {
 
     const { data, refetch, isFetching } = useRequestNLSearch(inputValue, 'widget');
     const startNLSearch = () => {
+        console.log("thype of refetch ====> ", refetch);
         if (inputValue?.trim() && typeof refetch === 'function') {
             refetch();
         }
@@ -35,14 +36,14 @@ const NLHeroSearch = () => {
 
     const MAX_CHARS = NL_INPUT_MAX_CHARS;
 
-    // const handleSmartAssistClick = () => {
-    //     Analytics.event({
-    //         category: 'Smart Assist - Help',
-    //         action: 'Learning Resource Clicked',
-    //         label: 'learn_about_usaspending_ai'
-    //     });
-    //     navigate('/search/smart-assist');
-    // };
+    const handleSmartAssistClick = () => {
+        Analytics.event({
+            category: 'Smart Assist - Help',
+            action: 'Learning Resource Clicked',
+            label: 'learn_about_usaspending_ai'
+        });
+        navigate('/search/smart-assist');
+    };
 
     const handleInputChange = (event) => {
         setInputValue(sanitizeNLInput(event.target.value));
@@ -64,6 +65,7 @@ const NLHeroSearch = () => {
         .filter((line) => line.trim() !== '')
         .map((line) => JSON.parse(line)),
     [data]);
+
     useEffect(() => {
         if (wasCancelled.current) {
             return;
@@ -117,7 +119,6 @@ const NLHeroSearch = () => {
     }, [parsedData, isFetching]);
 
     const onClick = () => {
-        console.log("I got clicked")
         startNLSearch();
         dispatch(setSidebarContent(NATURAL_LANGUAGE));
         dispatch(setIsSearchActive(true));
@@ -152,7 +153,7 @@ const NLHeroSearch = () => {
                         id="nl-input"
                         value={inputValue}
                         onChange={handleInputChange}
-                        placeholder="Type a question about government spending, or choose a sample prompt below." />
+                        placeholder="Type a request for award information, or choose from a category below." />
                     {inputValue.length > 0 && (
                         <button
                             className="clear-button"
@@ -207,24 +208,14 @@ const NLHeroSearch = () => {
                     </button>
                 </div>
             </div>
-            {/* <div id="animated-tour-step5" className="hero-smart-assist__link">
-                <Button
-                    copy="Learn about Smart Assist"
-                    onClick={handleSmartAssistClick}
-                    buttonTitle="Learn about Smart Assist"
-                    buttonSize="md"
-                    buttonType="text"
-                    backgroundColor="light"
-                    textAlignment="left"
-                    imageAlignment="right"
-                    image={(
-                        <div className="button-icon-container">
-                            <FontAwesomeIcon
-                                className="button-icon"
-                                icon="arrow-up-right" />
-                        </div>
-                    )} />
-            </div> */}
+            <div id="animated-tour-step5" className="hero-smart-assist__link">
+                <button
+                    type="button"
+                    className="hero-smart-assist__link-button"
+                    onClick={handleSmartAssistClick}>
+                    Learn About USAspending AI Search
+                </button>
+            </div>
         </FlexGridRow>
     );
 };
