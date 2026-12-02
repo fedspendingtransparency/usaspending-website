@@ -15,6 +15,7 @@ import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitiz
 import { NL_INPUT_MAX_CHARS } from './NLConstants';
 import animatedTour from './NLAnimatedTour';
 import Analytics from '../../../helpers/analytics/Analytics';
+import useFireQueryEvent from '../../../hooks/useFireQueryEvent';
 
 const propTypes = {
     hintOnClick: PropTypes.func,
@@ -37,6 +38,7 @@ const NLSidebarContent = ({
     const isNLSearchComplete = useSelector((state) => state.sidebar.isNLSearchComplete);
 
     const dispatch = useDispatch();
+    const fireQueryEvent = useFireQueryEvent();
 
     const MAX_CHARS = NL_INPUT_MAX_CHARS;
     const responseState = useMemo(
@@ -101,6 +103,16 @@ const NLSidebarContent = ({
     const handleStartTutorial = () => {
         animatedTour.drive();
     };
+
+    // Enter submits like the search button; Shift+Enter still inserts a newline
+    const handleKeyDown = (e) => {
+        if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent?.isComposing) return;
+        // keep Enter from inserting a newline, including when the key is held down
+        e.preventDefault();
+        if (e.repeat || !text.trim()) return;
+        handleNLSearch();
+        fireQueryEvent();
+    };
     return (
         <>
             {/* eslint-disable-next-line @stylistic/multiline-ternary */}
@@ -136,7 +148,8 @@ const NLSidebarContent = ({
                             value={text}
                             rows="3"
                             cols="50"
-                            placeholder="Type a question about government spending, or choose an example above." />
+                            placeholder="Type a question about government spending, or choose an example above."
+                            onKeyDown={handleKeyDown} />
                         <div className="textarea-char-row">
                             <button type="reset" className={`textarea-reset ${text.length <= 0 && 'text-area-reset-hidden'}`} onClick={reset}>Clear Input</button>
                             <span className="textarea-char-count">{text.length} / {MAX_CHARS}</span>
