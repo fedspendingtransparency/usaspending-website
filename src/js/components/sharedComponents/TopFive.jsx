@@ -342,7 +342,7 @@ const TopFive = (props) => {
                 time_period: timePeriodFilter,
                 ...awardTypeFilter
             },
-            version: globalConstants.REQUEST_VERSION
+            version: REQUEST_VERSION
         };
 
         let tempHash = generateUrlHash(filterValue);

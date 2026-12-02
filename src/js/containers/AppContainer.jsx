@@ -21,9 +21,6 @@ import MobileMessage from 'components/sharedComponents/MobileMessage';
 
 import '_global.scss';
 
-import { LoadingWrapper as Loading } from '../components/sharedComponents/Loading';
-import MobileMessage from '../components/sharedComponents/MobileMessage';
-import '../../_scss/_global.scss';
 import { routes } from './router/RouterRoutes';
 import ErrorPage from '../components/errorPage/ErrorPage';
 

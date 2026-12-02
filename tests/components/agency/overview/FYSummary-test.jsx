@@ -10,7 +10,7 @@ import { render, waitFor } from 'test-utils';
 import * as redux from 'react-redux';
 import { List } from "immutable";
 
-import * as helpers from '../../../apis/agency';
+import * as helpers from 'apis/agency';
 import * as accountHooks from '../../../containers/account/WithLatestFy';
 
 import FYSummary from '../../../components/agency/overview/FySummary';

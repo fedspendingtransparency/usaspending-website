@@ -13,7 +13,7 @@ import {
     setDownloadPending,
     setDownloadExpectedFile,
     setDownloadExpectedUrl
-} from '-redux/actions/bulkDownload/bulkDownloadActions';
+} from 'redux/actions/bulkDownload/bulkDownloadActions';
 import Analytics from 'helpers/analytics/Analytics';
 import { jumpToSection } from 'helpers/covid19Helper';
 import { FlexGridCol, FlexGridRow } from 'data-transparency-ui';

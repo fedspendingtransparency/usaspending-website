@@ -10,11 +10,11 @@ import { bindActionCreators } from "redux";
 import { connect } from 'react-redux';
 import { Set } from 'immutable';
 import { flowRight } from 'lodash-es';
-import * as searchFilterActions from '-redux/actions/search/searchFilterActions';
+import * as searchFilterActions from 'redux/actions/search/searchFilterActions';
 
 import { LATEST_PERIOD_PROPS, SUBMISSION_PERIOD_PROPS } from "propTypes";
 
-import * as accountFilterActions from '-redux/actions/account/accountFilterActions';
+import * as accountFilterActions from 'redux/actions/account/accountFilterActions';
 
 import * as FiscalYearHelper from 'helpers/fiscalYearHelper';
 

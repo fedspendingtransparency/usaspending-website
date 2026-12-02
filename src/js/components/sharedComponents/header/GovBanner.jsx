@@ -1,6 +1,8 @@
 import React, { memo, useContext, useState } from 'react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import IsMobileContext from "../../../context/IsMobileContext";
+import usFlagSmall from 'img/us_flag_small.png';
+import uswdsLock from 'img/uswds/lock.svg';
 
 // eslint-disable-next-line prefer-arrow-callback
 const GovBanner = memo(function GovBanner() {

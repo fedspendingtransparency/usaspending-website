@@ -13,7 +13,7 @@ import LegacyTopFilterBar from 'components/account/topFilterBar/LegacyTopFilterB
 import { topFilterGroupGenerator } from
     'components/account/topFilterBar/filterGroups/AccountTopFilterGroupGenerator';
 
-import * as accountFilterActions from '-redux/actions/account/accountFilterActions';
+import * as accountFilterActions from 'redux/actions/account/accountFilterActions';
 
 import dayjs from 'dayjs';
 

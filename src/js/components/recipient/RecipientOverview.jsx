@@ -17,7 +17,7 @@ import { idList } from '../../dataMapping/shared/recipientIdentifiers';
 import { generateUrlHash } from "../../helpers/searchHelper";
 import FaceValueOfLoans from '../sharedComponents/FaceValueOfLoans';
 import RecipientMultiParentCollapse from './RecipientMultiParentCollapse';
-import globalConstants from "../../GlobalConstants";
+import { REQUEST_VERSION } from '../../GlobalConstants';
 import { CondensedCDTooltip } from '../../components/award/shared/InfoTooltipContent';
 
 const propTypes = {
@@ -125,7 +125,7 @@ const RecipientOverview = (props) => {
                     ...defaultFilters,
                     keyword: { [uei]: uei }
                 },
-                version: globalConstants.REQUEST_VERSION
+                version: REQUEST_VERSION
             };
         }
         else {
