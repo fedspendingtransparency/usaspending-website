@@ -128,13 +128,16 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
         dispatch(setSidebarContent(NATURAL_LANGUAGE));
         dispatch(setIsSearchActive(true));
     };
+
+    const nlSearchSuggestionsIconLabel = `Search ${isFilters ? 'federal awards' : 'government spending'} using Smart Assist`;
+
     return (
         <section className={`search-gov-spending__section ${isFilters ? ' filter-spacing' : ''}`}>
             <FlexGridRow className="search-gov-spending__row">
                 <div className="search-gov-spending__label-icon-container">
                     <NLSearchSuggestionsIcon
                         variant="gov-spending"
-                        label="Search federal awards using Smart Assist"
+                        label={nlSearchSuggestionsIconLabel}
                         icon="sparkles" />
                 </div>
                 <div id="animated-tour-step5" className="search-gov-spending__link">

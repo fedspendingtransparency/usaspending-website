@@ -170,17 +170,15 @@ export const searchGovSpendingData = [
         icon: (
             <NLSearchSuggestionsIcon
                 variant="ask-questions"
-                label="Ask questions"
+                label="Request award data"
                 icon="question"
                 description={(
                     <>
                         Enter your
                         {' '}
-                        <strong>question</strong>
+                        <strong>request</strong>
                         {' '}
-                        or select from
-                        {' '}
-                        our
+                        or select from our
                         {' '}
                         <strong>templates</strong>
                         {' '}
@@ -198,11 +196,11 @@ export const searchGovSpendingData = [
                 icon="arrows-rotate"
                 description={(
                     <>
-                        Let our model do it’s work to
+                        Let our model do its work to find the
                         {' '}
-                        generate your
+                        <strong>data</strong>
                         {' '}
-                        <strong>data.</strong>
+                        you requested.
                     </>
                 )} />
         )
@@ -212,15 +210,13 @@ export const searchGovSpendingData = [
         icon: (
             <NLSearchSuggestionsIcon
                 variant="get-the-data"
-                label="Get the Data"
+                label="Review the Data"
                 icon="chart-column"
                 description={(
                     <>
                         Get downloadable
                         {' '}
-                        <strong>federal award</strong>
-                        {' '}
-                        <strong>data</strong>
+                        <strong>federal award data</strong>
                         {' '}
                         relevant to your search!
                     </>
