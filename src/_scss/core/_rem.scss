@@ -1,0 +1,17 @@
+@use "sass:math";
+
+// Project replacement for Bourbon's deprecated `rem()` / `strip-units()`.
+// Defined after Bourbon is imported, so it takes precedence over Bourbon's version.
+// Converts a pixel value (with or without the `px` unit) to rem, using $em-base
+// as the font-size of <html>. eg. rem(12) or rem(12px).
+
+@function strip-unit($number) {
+  @if math.is-unitless($number) {
+    @return $number;
+  }
+  @return math.div($number, $number * 0 + 1);
+}
+
+@function rem($pxval) {
+  @return math.div(strip-unit($pxval), strip-unit($em-base)) * 1rem;
+}

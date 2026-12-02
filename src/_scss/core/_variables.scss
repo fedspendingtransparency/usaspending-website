@@ -1,6 +1,7 @@
 // Typography
 // $em-base must be declared before using the rem() function
 $em-base: 10px;
+@import "rem";
 
 $font-size-56: rem(56px);
 $font-size-48: rem(48px);
