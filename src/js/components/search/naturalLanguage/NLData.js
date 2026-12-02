@@ -192,7 +192,7 @@ export const searchGovSpendingData = [
         icon: (
             <NLSearchSuggestionsIcon
                 variant="analyzing-response"
-                label="Analyzing Response"
+                label="Analyzing response"
                 icon="arrows-rotate"
                 description={(
                     <>
@@ -210,7 +210,7 @@ export const searchGovSpendingData = [
         icon: (
             <NLSearchSuggestionsIcon
                 variant="get-the-data"
-                label="Review the Data"
+                label="Review the data"
                 icon="chart-column"
                 description={(
                     <>

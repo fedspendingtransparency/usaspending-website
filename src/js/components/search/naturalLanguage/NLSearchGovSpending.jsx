@@ -171,7 +171,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                                     id="nl-input"
                                     value={inputValue}
                                     onChange={handleInputChange}
-                                    placeholder="Type a a request for award information, or choose from a category below." />
+                                    placeholder="Type a request for award information, or choose from a category below." />
                                 {inputValue.length > 0 && (
                                     <button
                                         className="clear-button"
@@ -212,7 +212,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                                     Location
                                 </button>
                                 <button
-                                    value="Show federal spending  in the [industry]."
+                                    value="Show federal spending in the [industry]."
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Industry

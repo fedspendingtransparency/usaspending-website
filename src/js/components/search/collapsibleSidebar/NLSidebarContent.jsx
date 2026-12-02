@@ -147,7 +147,7 @@ const NLSidebarContent = ({
                             value={text}
                             rows="3"
                             cols="50"
-                            placeholder="Begin typing, or choose and example above." />
+                            placeholder="Begin typing, or choose an example above." />
                         <div className="textarea-char-row">
                             <button
                                 type="reset"
