@@ -182,10 +182,8 @@ const SearchContainer = () => {
             // so any later change to the filters generates a hash as usual.
             // generateHash does this too; the results views wait on it before loading
             dispatch(setAppliedFilterEmptiness(false));
-            // the URL hash can't contain dashes
-            const resultHash = result.replace(/-/g, '');
-            if (urlHash !== resultHash) {
-                navigateToHash(resultHash);
+            if (urlHash !== result) {
+                navigateToHash(result);
             }
             dispatch(setResult(null));
         }

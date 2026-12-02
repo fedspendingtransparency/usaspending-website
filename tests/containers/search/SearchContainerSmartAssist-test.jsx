@@ -79,18 +79,6 @@ describe('SearchContainer with a filter search result', () => {
         expect(store.getState().appliedFilters._empty).toBe(false);
     });
 
-    it('strips dashes from the filter search result in the URL hash', async () => {
-        const store = setup();
-
-        act(() => {
-            store.dispatch(setResult('1234-abcd-5678'));
-            store.dispatch(restoreHashedFilters(filtersWith(['A'])));
-        });
-
-        await waitFor(() => expect(hashInUrl()).toEqual('1234abcd5678'));
-        expect(generateSpy).not.toHaveBeenCalled();
-    });
-
     it('uses the filter search result once, then generates a hash when the restored filters change', async () => {
         const store = setup();
 
