@@ -3,7 +3,7 @@
  * Created by Trey Morgan 8/12/2026
  */
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { isCancel } from 'axios';
 import { useNavigate } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -33,10 +33,11 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const { data, refetch, isFetching } = useRequestNLSearch(inputValue, 'widget');
+    const { parsedData, fetchNLSearch, clearNLCache, isFetching } = useRequestNLSearch(inputValue, 'widget');
     const startNLSearch = () => {
-        if (inputValue?.trim() && typeof refetch === 'function') {
-            refetch();
+        if (inputValue?.trim() && typeof fetchNLSearch === 'function') {
+            clearNLCache();
+            fetchNLSearch();
         }
     };
 
@@ -67,10 +68,6 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
     const request = useRef();
     const wasCancelled = useRef(false);
 
-    const parsedData = useMemo(() => data?.split('\n')
-        .filter((line) => line.trim() !== '')
-        .map((line) => JSON.parse(line)),
-    [data]);
     useEffect(() => {
         if (wasCancelled.current) {
             return;

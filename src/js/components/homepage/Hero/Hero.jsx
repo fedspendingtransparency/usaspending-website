@@ -15,7 +15,6 @@ import { mediumScreen } from 'dataMapping/shared/mobileBreakpoints';
 import Analytics from 'helpers/analytics/Analytics';
 import AnimatedHeading from './AnimatedHeading';
 import { setSmartAssistIsVisible } from 'redux/actions/search/searchViewActions';
-import NLSearchGovSpending from 'components/search/naturalLanguage/NLSearchGovSpending';
 import NLHeroSearch from 'components/search/naturalLanguage/NLHeroSearch';
 
 const Hero = () => {

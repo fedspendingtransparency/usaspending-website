@@ -1,21 +1,17 @@
 /**
- * NLSearchGovSpending.jsx/
- * Created by Trey Morgan 8/12/2026
+ * NLHeroSearch.jsx
+ * Created by JD House 12/1/2026
  */
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { isCancel } from 'axios';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useDispatch } from 'react-redux';
 import { FlexGridRow } from 'data-transparency-ui';
 import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitizeNLInput';
 import * as Icons from 'components/sharedComponents/icons/Icons';
-import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from '../collapsibleSidebar/NLConstants';
-import useRequestNLSearch from '../collapsibleSidebar/useRequestNLSearch';
-import { restoreUrlHash, parseRemoteFilters } from 'helpers/searchHelper';
+import { NL_INPUT_MAX_CHARS } from '../collapsibleSidebar/NLConstants';
 import { setIsNLSearchComplete, setSidebarContent, setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
-import { restoreHashedFilters } from 'redux/actions/search/searchHashActions';
 import Analytics from '../../../helpers/analytics/Analytics';
 import { NATURAL_LANGUAGE } from '../collapsibleSidebar/SidebarConstants';
 
@@ -25,14 +21,6 @@ const NLHeroSearch = () => {
     const [inputValue, setInputValue] = useState('');
     const dispatch = useDispatch();
     const navigate = useNavigate();
-
-    const { data, refetch, isFetching } = useRequestNLSearch(inputValue, 'widget');
-    const startNLSearch = () => {
-        console.log("thype of refetch ====> ", refetch);
-        if (inputValue?.trim() && typeof refetch === 'function') {
-            refetch();
-        }
-    };
 
     const MAX_CHARS = NL_INPUT_MAX_CHARS;
 
@@ -58,71 +46,24 @@ const NLHeroSearch = () => {
         });
     };
 
-    const request = useRef();
-    const wasCancelled = useRef(false);
-
-    const parsedData = useMemo(() => data?.split('\n')
-        .filter((line) => line.trim() !== '')
-        .map((line) => JSON.parse(line)),
-    [data]);
-
-    useEffect(() => {
-        if (wasCancelled.current) {
+    const onClick = () => {
+        const query = inputValue?.trim();
+        if (!query) {
             return;
         }
-
-        if (!isFetching && parsedData && Object.keys(parsedData).length > 0) {
-            const done = parsedData.find((res) => {
-                if (res.type === RESPONSE_TYPE.SEARCH_COMPLETE) {
-                    return res;
-                }
-            });
-
-            if (done?.result) {
-                const nlHash = done.result;
-                if (request.current) {
-                    request.current.cancel();
-                }
-
-                request.current = restoreUrlHash({
-                    hash: nlHash
-                });
-
-                request.current.promise
-                    .then((res) => {
-                        const filtersInImmutableStructure = parseRemoteFilters(res.data.filter);
-
-                        if (filtersInImmutableStructure) {
-                            // apply the filters to both the staged and applied stores
-                            dispatch(restoreHashedFilters(filtersInImmutableStructure));
-                        }
-                        else {
-                            console.error('Error fetching filters from hash');
-                            // TODO: corrupt hash redirect to error page.
-                            // No such page as /hash-error, need to update
-                            navigate('/hash-error', { replace: true });
-                        }
-                        request.current = null;
-                    })
-                    .catch((err) => {
-                        if (!isCancel(err)) {
-                            console.error('Error fetching filters from hash: ', err);
-                            // remove hash since corresponding filter selections aren't retrievable.
-                            request.current = null;
-                        }
-                    });
-            }
-        }
-
-        dispatch(setIsNLSearchComplete(!isFetching));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [parsedData, isFetching]);
-
-    const onClick = () => {
-        startNLSearch();
+        Analytics.event({
+            category: 'Smart Assist - Query',
+            action: 'Query Submitted',
+            label: 'widget'
+        });
+        // The search page's SidebarWrapper picks the query up from the navigation
+        // state and runs the request, showing its own loading state.
         dispatch(setSidebarContent(NATURAL_LANGUAGE));
         dispatch(setIsSearchActive(true));
+        dispatch(setIsNLSearchComplete(false));
+        navigate('/search', { state: { nlQuery: query } });
     };
+
     return (
         <FlexGridRow className="hero-smart-assist__content">
             <div className="hero-smart-assist__top-title">THE OFFICIAL SOURCE OF GOVERNMENT SPENDING</div>
