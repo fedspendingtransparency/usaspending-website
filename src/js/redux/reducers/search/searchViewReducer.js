@@ -38,14 +38,6 @@ const searchViewReducer = (state = initialState, action) => {
                 smartAssistSearchId: action.value
             });
 
-        // the user applied their own filters (or cleared them), so the Smart Assist search id
-        // no longer describes the applied filters
-        case 'APPLY_STAGED_FILTERS':
-        case 'CLEAR_APPLIED_FILTERS':
-            return Object.assign({}, state, {
-                smartAssistSearchId: null
-            });
-
         default:
             return state;
     }

@@ -176,10 +176,11 @@ export const generateUrlHash = (data) => apiRequest({
     data
 });
 
+// the hash endpoint rejects hashes containing dashes (e.g. Smart Assist search ids), so strip them
 export const restoreUrlHash = (data) => apiRequest({
     url: 'v2/references/hash/',
     method: 'post',
-    data
+    data: data?.hash ? { ...data, hash: `${data.hash}`.replace(/-/g, '') } : data
 });
 
 export const fetchLastUpdate = () => apiRequest({

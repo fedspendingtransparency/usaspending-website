@@ -70,34 +70,61 @@ describe('SearchContainer with a Smart Assist search id', () => {
         const store = setup();
 
         act(() => {
-            store.dispatch(setSmartAssistSearchId('sa-123'));
+            store.dispatch(setSmartAssistSearchId('sa123'));
             store.dispatch(restoreHashedFilters(filtersWith(['A'])));
         });
 
-        await waitFor(() => expect(hashInUrl()).toEqual('sa-123'));
+        await waitFor(() => expect(hashInUrl()).toEqual('sa123'));
         expect(generateSpy).not.toHaveBeenCalled();
         expect(store.getState().appliedFilters._empty).toBe(false);
     });
 
-    it('still does not call /filter when the restored filters change again', async () => {
+    it('strips dashes from the Smart Assist search id in the URL hash', async () => {
         const store = setup();
 
         act(() => {
-            store.dispatch(setSmartAssistSearchId('sa-123'));
+            store.dispatch(setSmartAssistSearchId('1234-abcd-5678'));
             store.dispatch(restoreHashedFilters(filtersWith(['A'])));
         });
-        await waitFor(() => expect(hashInUrl()).toEqual('sa-123'));
+
+        await waitFor(() => expect(hashInUrl()).toEqual('1234abcd5678'));
+        expect(generateSpy).not.toHaveBeenCalled();
+    });
+
+    it('uses the id once, then generates a hash when the restored filters change', async () => {
+        const store = setup();
+
+        act(() => {
+            store.dispatch(setSmartAssistSearchId('sa123'));
+            store.dispatch(restoreHashedFilters(filtersWith(['A'])));
+        });
+        await waitFor(() => expect(hashInUrl()).toEqual('sa123'));
+        expect(store.getState().searchView.smartAssistSearchId).toBeNull();
 
         act(() => {
             store.dispatch(restoreHashedFilters(filtersWith(['B'])));
         });
 
-        // give any (unexpected) hash request time to land
-        await act(async () => {
-            await Promise.resolve();
+        await waitFor(() => expect(generateSpy).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(hashInUrl()).toEqual('generated-hash'));
+    });
+
+    it('uses the id of a second search whose filters are identical to the first', async () => {
+        const store = setup();
+
+        act(() => {
+            store.dispatch(setSmartAssistSearchId('sa123'));
+            store.dispatch(restoreHashedFilters(filtersWith(['A'])));
         });
+        await waitFor(() => expect(hashInUrl()).toEqual('sa123'));
+
+        act(() => {
+            store.dispatch(setSmartAssistSearchId('sa456'));
+            store.dispatch(restoreHashedFilters(filtersWith(['A'])));
+        });
+
+        await waitFor(() => expect(hashInUrl()).toEqual('sa456'));
         expect(generateSpy).not.toHaveBeenCalled();
-        expect(hashInUrl()).toEqual('sa-123');
     });
 
     it('generates a hash through /filter when there is no Smart Assist search id', async () => {

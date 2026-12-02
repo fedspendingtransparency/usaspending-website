@@ -71,8 +71,6 @@ const SearchContainer = () => {
 
     useEffect(() => {
         if (remoteFilters) {
-            // a hash from the URL replaces any Smart Assist search id
-            dispatch(setSmartAssistSearchId(null));
             // apply the filters to both staged and applied redux stores
             dispatch(restoreHashedFilters(remoteFilters));
             dispatch(setAppliedFilterEmptiness(false));
@@ -153,13 +151,15 @@ const SearchContainer = () => {
     }, [areAppliedFiltersEmpty, urlHash]);
 
     const { generateHash: requestHash, isGenerating: generateHashInFlight } = useGenerateSearchHash({
-        onSuccess: (newHash) => {
-            // update the URL with the received hash
-            const newQueryParams = combineQueryParams(query, { hash: newHash });
-            navigate(`${'/search'}${getQueryParamString(newQueryParams)}`, { replace: true });
-        },
+        // update the URL with the received hash
+        onSuccess: (newHash) => navigateToHash(newHash),
         onError: (err) => console.error(err)
     });
+
+    const navigateToHash = (newHash) => {
+        const newQueryParams = combineQueryParams(query, { hash: newHash });
+        navigate(`${'/search'}${getQueryParamString(newQueryParams)}`, { replace: true });
+    };
 
     const generateHash = useCallback(() => {
         if (generateHashInFlight) {
@@ -176,6 +176,23 @@ const SearchContainer = () => {
     }, [appliedFilters, generateHashInFlight]);
 
     useEffect(() => {
+        if (smartAssistSearchId) {
+            // Smart Assist filters were restored from a saved hash, so use its search id as the
+            // URL hash instead of generating a new one. The id is one-shot: it is consumed here,
+            // so any later change to the filters generates a hash as usual.
+            // generateHash does this too; the results views wait on it before loading
+            dispatch(setAppliedFilterEmptiness(false));
+            // the URL hash can't contain dashes
+            const smartAssistHash = smartAssistSearchId.replace(/-/g, '');
+            if (urlHash !== smartAssistHash) {
+                navigateToHash(smartAssistHash);
+            }
+            dispatch(setSmartAssistSearchId(null));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [smartAssistSearchId]);
+
+    useEffect(() => {
         /**
          * Conditions where we generate a new hash:
          * (1) First Search: applied filters have changed & are no longer empty
@@ -189,18 +206,11 @@ const SearchContainer = () => {
             areFiltersSelected(appliedFilters) &&
             areFiltersDifferent(appliedFilters, prevAppliedFilters)
         );
-        if (filtersChangedAndAreSelected && smartAssistSearchId) {
-            // Smart Assist filters were restored from a saved hash, so use its search id
-            // instead of generating a new hash. The id stays set (so any follow-up change to the
-            // restored filters doesn't call /filter) until the user applies their own filters
-            // generateHash does this too; the results views wait on it before loading
-            dispatch(setAppliedFilterEmptiness(false));
-            if (urlHash !== smartAssistSearchId) {
-                const newQueryParams = combineQueryParams(query, { hash: smartAssistSearchId });
-                navigate(`${'/search'}${getQueryParamString(newQueryParams)}`, { replace: true });
-            }
+        if (smartAssistSearchId) {
+            // the Smart Assist search id supplies the hash (see the effect above)
+            return;
         }
-        else if (
+        if (
             (!urlHash && filtersChangedAndAreSelected) ||
             (
                 urlHash &&
