@@ -185,6 +185,201 @@ $special-var-for-mobile-screens: 450px;
         }
       }
     }
+
+      
+    .hero-smart-assist__content {
+      flex-direction: column;
+      text-align: center;
+      padding: rem(40);
+      align-items: center;
+      max-width: rem(890);
+      border-radius: 12px;
+      border: 1px solid $cyan-10v;
+      // backgroun not a variable for opacity of only background
+      background: rgba(255, 255, 255, 0.86);
+
+      .hero-smart-assist__top-title {
+        color: $gray-60;
+        font-size: $small-font-size;
+        font-weight: $font-semibold;
+        line-height: $base-line-height
+      }
+      
+      .hero-smart-assist__main-title {
+        color: $gray-90;
+        font-size: $h1-font-size;
+        font-weight: $font-semibold;
+        line-height: $heading-line-height;
+        margin-top: rem(8);
+        text-align: center;
+
+        .title-icon {
+          display: inline-flex;
+          vertical-align: middle;
+          align-items: center;
+          justify-content: center;
+          width: rem(24);
+          height: rem(24);
+          margin-right: rem(8);
+
+          svg {
+            color: $cyan-50v;
+          }
+        }
+
+        .title-hello {
+          color: $cyan-50v;
+        }
+
+        // keep "Smart Assist" + BETA together so they wrap as one unit
+        .title-product {
+          display: inline-flex;
+          align-items: center;
+          gap: rem(8);
+          white-space: nowrap;
+        }
+
+        // wide: force Smart Assist onto its own line
+        .title-break {
+          display: block;
+        }
+
+        // narrow: intro already wraps, so let Smart Assist flow after it
+        @media (max-width: 900px) {
+          .title-break {
+            display: none;
+          }
+        }
+
+        span.beta-label {
+          display: flex;
+          padding: rem(4) rem(8);
+          justify-content: center;
+          align-items: center;
+          gap: rem(10);
+          border-radius: 4px;
+          background: $blue-vivid-5v;
+          color: $gray-90;
+
+          /* Smallest/smallest-semibold */
+          font-size: $smallest-font-size;
+          line-height: $base-line-height
+        }
+      }
+
+      .hero-smart-assist__input-container {
+        width: 100%;
+        display: flex;
+        flex: 1 1 0;
+        margin-top: rem(24);
+        margin-bottom: rem(16);
+        height: rem(47);
+
+        .hero-smart-assist__clear-container {
+          width: 100%;
+          display: flex;
+          flex: 1 1 0;
+          
+          .hero-smart-assist__input {
+            anchor-name: --input-anchor;
+            position: relative;
+            width: 100%;
+            line-height: 150%;
+            padding: rem(4) rem(40) rem(4) rem(16);
+            border-radius: rem(4) 0 0 rem(4);
+            border: rem(1) solid $gray-20;
+            background: $color-white;
+            color: $gray-60;
+            font-size: $font-size-14;
+            height: rem(40);
+            margin: 0;
+          }
+          
+          .clear-button {
+            @include button-unstyled;
+            position: absolute;
+            position-anchor: --input-anchor;
+            position-area: center start;
+            left: anchor(right);
+            transform: translateX(-36px);
+            margin-top: rem(8);
+            margin-bottom: rem(8);
+            margin-right: rem(12);
+            width: rem(24);
+            height: rem(24);
+            margin-left: auto;
+            
+            svg {
+              width: rem(16);
+              height: rem(16);
+              fill: black;
+            }
+
+            &:hover,
+            &:active {
+              svg {
+                fill: black;
+              }
+            }
+          }
+        }
+
+        .hero-smart-assist__input-button {
+          margin: 0;
+          border-radius: 0 rem(4) rem(4) 0;
+          background: linear-gradient(
+            134deg,
+            $cyan-60v 0%,
+            $cyan-50v 33.91%,
+            $blue-60v 97.96%
+          );
+          padding: rem(4) rem(12);
+          justify-content: center;
+          align-items: center;
+        }
+      }
+
+      .hero-smart-assist__prompt-container {
+        width: 100%;
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: rem(16);
+        
+        .hero-smart-assist__prompt-title {
+          line-height: $base-line-height;
+          font-size: $font-size-12;
+          font-weight: $font-semibold;
+          color: $gray-70;
+          margin-right: rem(16);
+        }
+        .hero-smart-assist__prompt-button {
+          background-color: $cyan-10v;
+          font-size: $font-size-12;
+          font-weight: $font-semibold;
+          color: $gray-70;
+          padding: rem(8) rem(16);
+          margin-right: rem(16);
+          margin-top: 0;
+          margin-bottom: 0;
+          border-radius: rem(4);
+
+          &:last-of-type {
+            margin-right: 0;
+          }
+          &:hover {
+            border: rem(1) solid $cyan-50v;
+            background: $cyan-50v;
+            color: $color-white;
+          }
+          &:active {
+            border: rem(1) solid $cyan-60v;
+            background: $cyan-60v;
+            color: $color-white;
+          }
+        }
+      }
+    }
   }
 }
 
