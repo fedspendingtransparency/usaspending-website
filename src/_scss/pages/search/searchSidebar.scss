@@ -1,3 +1,4 @@
+@use "sass:color";
 .search-sidebar {
   @import "./_searchOption";
   @import "./_searchSubmit";
@@ -47,7 +48,7 @@
           width: rem(16);
           margin-right: rem(8);
           & .usa-da-icon-filter {
-            fill: lighten($color-gray, 15%);
+            fill: color.adjust($color-gray, $lightness: 15%);
             width: rem(16);
             margin-top: rem(4);
           }
@@ -70,7 +71,7 @@
         padding-right: rem(8);
         margin-right: rem(8);
         & .usa-da-icon-filter {
-          fill: lighten($color-gray, 15%);
+          fill: color.adjust($color-gray, $lightness: 15%);
           width: rem(16);
           margin-top: rem(5);
         }

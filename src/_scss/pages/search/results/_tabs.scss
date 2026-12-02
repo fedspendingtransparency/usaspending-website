@@ -1,3 +1,4 @@
+@use "sass:color";
 .search-visualizations {
   position: relative;
   margin-top: rem(20);
@@ -99,7 +100,7 @@
     }
 
     &:focus {
-      outline: lighten($color-primary, 30%) auto 1px;
+      outline: color.adjust($color-primary, $lightness: 30%) auto 1px;
     }
 
     &.active {

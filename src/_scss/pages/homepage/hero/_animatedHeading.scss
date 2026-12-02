@@ -1,3 +1,4 @@
+@use "sass:math";
 $hold-increment: 2000ms;
 $scroll-increment: 200ms;
 $iteration-increment: $hold-increment + $scroll-increment;
@@ -219,7 +220,7 @@ $green-text: $color-infrastructure-outlays;
     }
 
     .phrase--entrance-animation {
-      @include phrase-transition("scroll-in", $scroll-increment/2, 1);
+      @include phrase-transition("scroll-in", math.div($scroll-increment, 2), 1);
     }
 
     .phrase--exit-animation {

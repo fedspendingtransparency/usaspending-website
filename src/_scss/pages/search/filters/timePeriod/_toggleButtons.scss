@@ -1,3 +1,4 @@
+@use "sass:color";
 ul.toggle-buttons {
   list-style-type: none;
   margin-bottom: 0;
@@ -27,7 +28,7 @@ ul.toggle-buttons {
       color: $color-gray-dark;
       &:hover {
         transition: all 0.3s ease-in-out;
-        background-color: darken($color-tab-inactive, 10%);
+        background-color: color.adjust($color-tab-inactive, $lightness: -10%);
       }
     }
     .hidden {

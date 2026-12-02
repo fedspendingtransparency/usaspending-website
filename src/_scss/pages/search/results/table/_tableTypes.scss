@@ -1,3 +1,4 @@
+@use "sass:color";
 .table-types {
   border-bottom: 1px solid $color-gray-light;
   padding-left: rem(15);
@@ -29,7 +30,7 @@
       }
       &:hover {
         transition: all 0.3s ease-in-out;
-        background-color: darken($color-gray-lightest, 5%);
+        background-color: color.adjust($color-gray-lightest, $lightness: -5%);
         cursor: pointer;
       }
       &.active {

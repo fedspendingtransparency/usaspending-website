@@ -1,3 +1,4 @@
+@use "sass:color";
 .selected-filters {
   .shown-filter-button {
     background-color: $color-white;
@@ -44,7 +45,7 @@
     }
 
     &:hover {
-      background: lighten($color-cool-blue-lightest, 10%);
+      background: color.adjust($color-cool-blue-lightest, $lightness: 10%);
       border: 1px solid $color-cool-blue-lighter;
       transition: all 0.25s $ease-in-out-sine;
       & .close {

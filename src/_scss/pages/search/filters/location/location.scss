@@ -1,3 +1,4 @@
+@use "sass:math";
 .location-filter {
   @import "../../../../elements/filters/_errorMessage";
   @import "../../../../elements/filters/_selectedFilterBtn";
@@ -13,7 +14,7 @@
   .location-description {
     font-size: $smallest-font-size;
     line-height: 1.5;
-    padding: 0 ($global-padding / 2) $global-padding ($global-padding / 2);
+    padding: 0 math.div($global-padding, 2) $global-padding math.div($global-padding, 2);
   }
 
   .location-picker-divider {
@@ -299,7 +300,7 @@
     margin-top: $global-margin;
 
     &__label {
-      margin-left: $global-margin / 2;
+      margin-left: math.div($global-margin, 2);
       font-size: $smallest-font-size;
       line-height: 1.5;
 
