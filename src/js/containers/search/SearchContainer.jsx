@@ -205,7 +205,7 @@ const SearchContainer = () => {
             areFiltersDifferent(appliedFilters, prevAppliedFilters)
         );
         if (result) {
-            // the Smart Assist search id supplies the hash (see the effect above)
+            // the filter search result supplies the hash (see the effect above)
             return;
         }
         if (
