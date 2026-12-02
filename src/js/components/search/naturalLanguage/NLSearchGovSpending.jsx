@@ -107,6 +107,8 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                         }
                         else {
                             console.error('Error fetching filters from hash');
+                            // don't leave a previous search's id behind
+                            dispatch(setSmartAssistSearchId(null));
                             // TODO: corrupt hash redirect to error page.
                             // No such page as /hash-error, need to update
                             navigate('/hash-error', { replace: true });

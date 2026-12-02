@@ -58,4 +58,18 @@ describe('NLSearchGovSpending', () => {
 
         await waitFor(() => expect(store.getState().searchView.smartAssistSearchId).toBeNull());
     });
+
+    it('clears a previous smartAssistSearchId when the hash response cannot be parsed', async () => {
+        jest.spyOn(console, 'info').mockImplementation(() => {});
+        jest.spyOn(console, 'error').mockImplementation(() => {});
+        const spy = mockHashResponse({ ...mockFilters.filter, version: 'not-the-current-version' });
+        const store = createStore(reducer, {
+            searchView: { ...reducer(undefined, { type: 'init' }).searchView, smartAssistSearchId: 'old-id' }
+        });
+
+        setup(store);
+
+        await waitFor(() => expect(spy).toHaveBeenCalled());
+        await waitFor(() => expect(store.getState().searchView.smartAssistSearchId).toBeNull());
+    });
 });

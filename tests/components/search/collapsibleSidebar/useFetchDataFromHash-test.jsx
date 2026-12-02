@@ -59,4 +59,18 @@ describe('useFetchDataFromHash', () => {
         await waitFor(() => expect(result.current.hashSuccess).toBe(true));
         expect(result.current.filterResults.smartAssistSearchId).toBeUndefined();
     });
+
+    it('returns empty filters instead of throwing when the hash cannot be parsed', async () => {
+        jest.spyOn(console, 'info').mockImplementation(() => {});
+        mockResponse(filter({ version: 'not-the-current-version' }));
+        const { result } = renderHook(() => useFetchDataFromHash('abc'), { wrapper: createWrapper() });
+
+        act(() => {
+            result.current.loadResultsView();
+        });
+
+        await waitFor(() => expect(result.current.hashSuccess).toBe(true));
+        expect(result.current.hashError).toBeNull();
+        expect(result.current.filterResults.filters).toEqual({});
+    });
 });
