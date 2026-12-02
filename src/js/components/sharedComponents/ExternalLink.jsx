@@ -7,7 +7,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { showModal } from 'redux/actions/modal/modalActions';
+import { showModal } from '-redux/actions/modal/modalActions';
 import { sanitizeUrl } from '../../helpers/url';
 
 const propTypes = {

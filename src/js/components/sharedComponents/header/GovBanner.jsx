@@ -38,7 +38,7 @@ const GovBanner = memo(function GovBanner() {
                                 <img
                                     className="usa-banner__header-flag"
                                     alt="U.S. flag"
-                                    src="img/uswds/us_flag_small.png" />
+                                    src={usFlagSmall} />
                                 <div
                                     className="usa-banner__header-text">
                                     <div className="usa-banner__header-sub-text">
@@ -103,7 +103,7 @@ const GovBanner = memo(function GovBanner() {
                                         <img
                                             className="usa-banner__content-lock"
                                             alt="Lock"
-                                            src="img/uswds/lock.svg" />
+                                            src={uswdsLock} />
                                         )
                                     </strong>
                                     {' '}

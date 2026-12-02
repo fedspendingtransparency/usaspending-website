@@ -9,7 +9,7 @@ import React from 'react';
 import { render } from 'test-utils';
 import { expect } from '@jest/globals';
 import * as redux from 'react-redux';
-import * as apis from 'apis/disaster';
+import * as apis from '-apis/disaster';
 import SummaryInsightsContainer from 'containers/covid19/SummaryInsightsContainer';
 import { mockDefcParams } from '../../mockData/helpers/disasterHelper';
 

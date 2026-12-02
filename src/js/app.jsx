@@ -12,7 +12,7 @@ import registerIcons from './registerIcons';
  * Also using the transform-runtime plugin for the test env.
 */
 import 'core-js';
-import 'helpers/rafPolyfill';
+import './helpers/rafPolyfill';
 
 registerIcons();
 

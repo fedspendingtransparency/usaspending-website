@@ -1,6 +1,6 @@
 .geo__map-section {
   position: relative;
-  @import "loading";
+  @import "../../../../loading";
   .map-container {
     height: rem(475);
     width: 100%;
@@ -199,7 +199,7 @@
   @import "../../../../pages/search/results/visualizations/geo/map/map.scss";
 
   .visualization-tooltip {
-    @import "components/visualizations/tooltip/_dataVizTooltip";
+    @import "../../../../components/visualizations/tooltip/_dataVizTooltip";
   }
 
   .tooltip-spacer {

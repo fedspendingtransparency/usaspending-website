@@ -3,11 +3,11 @@
  * Created by Lizzie Salita 12/14/17
  */
 
-import React, { useEffect, useCallback, memo } from 'react';
+import React, { useRef, useEffect, useCallback, memo } from 'react';
+import { requestArchiveFiles } from '../../../helpers/bulkDownloadHelper';
+import AwardDataArchiveContent from '../../../components/bulkDownload/archive/AwardDataArchiveContent';
+import useRequestAgenciesList from "../../../hooks/useRequestAgenciesList";
 import PropTypes from "prop-types";
-
-import AwardDataArchiveContent from 'components/bulkDownload/archive/AwardDataArchiveContent';
-import useRequestAgenciesList from "hooks/useRequestAgenciesList";
 import { sanitizeUrl } from 'helpers/url';
 import useRequestArchiveFiles from "./useRequestArchiveFiles";
 

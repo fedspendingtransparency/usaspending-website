@@ -79,7 +79,7 @@ const SummaryStats = () => {
                 ...defaultFilters,
                 keyword: { [title]: title }
             },
-            version: REQUEST_VERSION
+            version: globalConstants.REQUEST_VERSION
         };
 
         hashRef.current = generateUrlHash(filterValue);

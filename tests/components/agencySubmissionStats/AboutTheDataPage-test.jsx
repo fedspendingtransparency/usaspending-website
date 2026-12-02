@@ -7,15 +7,15 @@ import { List } from 'immutable';
 import { render, screen, waitFor } from '@test-utils';
 
 import AboutTheDataPage from 'components/agencySubmissionStats/AboutTheDataPage';
-import * as accountHelpers from 'apis/account';
+import * as accountHelpers from '-apis/account';
 import * as helpers from "containers/account/WithLatestFy";
 import * as glossaryHelpers from 'helpers/glossaryHelper';
-import * as agencyReportingAPI from 'apis/agencyReporting';
+import * as agencyReportingAPI from '-apis/agencyReporting';
 import * as useQueryParams from "../../../src/js/hooks/useQueryParams";
 import { mockAPI } from '../../containers/agencySubmissionStats/mockData';
 import { mockSubmissions } from '../../mockData/helpers/aboutTheDataHelper';
 
-const dayjs = require('dayjs');
+import dayjs from "dayjs";
 
 // latest fy of 2020; latest period is 12
 const q4Fy2020 = {

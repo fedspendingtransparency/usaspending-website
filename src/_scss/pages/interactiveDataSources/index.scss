@@ -1,10 +1,10 @@
 @use "sass:math";
 
 .usa-da-interactive-data-sources-page {
-  @import "all";
-  @import "layouts/default/default";
-  @import "components/pageLoading";
-  @import "layouts/default/stickyHeader/header";
+  @import "../../all";
+  @import "../../layouts/default/default";
+  @import "../../components/pageLoading";
+  @import "../../layouts/default/stickyHeader/header";
 
   @include display(flex);
   @include justify-content(flex-start);

@@ -5,7 +5,7 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { bindActionCreators } from 'redux';
+import { bindActionCreators } from "redux";
 import { connect } from 'react-redux';
 import { orderBy } from 'lodash-es';
 
@@ -13,7 +13,7 @@ import LegacyTopFilterBar from 'components/account/topFilterBar/LegacyTopFilterB
 import { topFilterGroupGenerator } from
     'components/account/topFilterBar/filterGroups/AccountTopFilterGroupGenerator';
 
-import * as accountFilterActions from 'redux/actions/account/accountFilterActions';
+import * as accountFilterActions from '-redux/actions/account/accountFilterActions';
 
 import dayjs from 'dayjs';
 

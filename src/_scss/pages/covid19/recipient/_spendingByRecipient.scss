@@ -76,7 +76,7 @@
     }
   }
 
-  @import "components/Note";
+  @import "../../../components/Note";
 
   .default-note {
     margin: 0;
@@ -87,4 +87,4 @@
   }
 }
 
-@import "pages/covid19/_unlinkedData";
+@import "../../../pages/covid19/_unlinkedData";

@@ -1,75 +1,27 @@
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const webpack = require('webpack');
 
+
+/** @type { import('@storybook/react-vite').StorybookConfig } */
 export default {
-  "stories": ["./stories/*.stories.@(js|jsx|ts|tsx)"],
-
+  // Replace your-framework with the framework you are using, e.g. react-vite, nextjs-vite, vue3-vite, etc.
+  framework: '@storybook/react-vite',
+  stories: ["./stories/*.stories.@(js|jsx|mjs|ts|tsx)"],
   "addons": [
-    "@storybook/addon-links",
-    "@storybook/addon-webpack5-compiler-babel",
-    "@chromatic-com/storybook",
+    "@storybook/addon-vitest",
+    "@storybook/addon-a11y",
     "@storybook/addon-docs",
-    "@storybook/addon-styling-webpack",
+    "@storybook/preset-scss"
   ],
+  async viteFinal(config, { configType }) {
+    const { mergeConfig } = await import('vite');
 
-  "framework": {
-    name: "@storybook/react-webpack5",
-    options: {}
-  },
-
-  typescript: {
-    reactDocgen: "react-docgen-typescript"
-  },
-
-  webpack: (config, options) => {
-      options.cache.set = () => Promise.resolve();
-      return config;
-  },
-
-  webpackFinal: async (config) => {
-    config.plugins.push(new MiniCssExtractPlugin());
-    config.plugins.push(
-        new webpack.ProvidePlugin({
-            process: 'process/browser',
-        }),
-        new webpack.EnvironmentPlugin(['NODE_ENV']),
-    )
-    config.module.rules.push({
-            test: /\.js$|jsx$/,
-            exclude: /node_modules\.*/,
-            loader: "babel-loader"
-        },
-        {
-            test: /\.css$/,
-            use: [
-                {
-                    loader: MiniCssExtractPlugin.loader
-                },
-                {
-                    loader: "css-loader"
-                }
-            ]
-        },
-        {
-            test: /\.(eot|ttf|woff|woff2|png|svg|ico|gif|jpg|pdf|webp)$/,
-            type: 'asset/resource'
-        },
-        {
-            test: /\.scss$/,
-            use: [
-                "style-loader",
-                { loader: "css-loader", options: { url: false, sourceMap: true } },
-                {
-                    loader: "sass-loader",
-                    options: {
-                        sourceMap: true,
-                        sassOptions: {
-                            includePaths: ["./src/_scss", "./node_modules"]
-                        }
-                    }
-                }
-            ]
+    if (configType === 'DEVELOPMENT') {
+      // Your development configuration goes here
+    }
+    if (configType === 'PRODUCTION') {
+      // Your production configuration goes here.
+    }
+    return mergeConfig(config, {
+      // Your environment configuration here
     });
-    return config;
-  }
+  },
 };

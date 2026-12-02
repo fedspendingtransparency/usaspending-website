@@ -22,10 +22,10 @@ import {
     usePagination,
     isPeriodSelectable,
     getFederalBudget
-} from 'helpers/aboutTheDataHelper';
-import { getLatestPeriod } from 'helpers/accountHelper';
-import BaseAgencyRow from 'models/v2/agencySubmissionStats/BaseAgencyRow';
-import PublicationOverviewRow from 'models/v2/agencySubmissionStats/PublicationOverviewRow';
+} from '../../helpers/aboutTheDataHelper';
+import { getLatestPeriod } from '../../helpers/accountHelper';
+import BaseAgencyRow from '../../models/v2/agencySubmissionStats/BaseAgencyRow';
+import PublicationOverviewRow from '../../models/v2/agencySubmissionStats/PublicationOverviewRow';
 import { agenciesTableColumns, parsePeriods } from './AgencyTableMapping';
 
 const propTypes = {

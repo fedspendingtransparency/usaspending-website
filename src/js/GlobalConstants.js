@@ -5,6 +5,7 @@
 
 import { localConstants as local } from './LocalConstants';
 
+// import.meta.env.* values are injected at build time by the `define` block in vite.config.js
 const filesServerUrlByEnv = {
     sandbox: 'https://files-nonprod.usaspending.gov',
     qat: 'https://files-nonprod.usaspending.gov',
@@ -12,19 +13,21 @@ const filesServerUrlByEnv = {
     prod: 'https://files.usaspending.gov'
 };
 
+const env = import.meta.env.ENV;
+
 const globalConstants = {
-    API: local?.API || process.env.USASPENDING_API || 'https://api.usaspending.gov/api/',
+    API: local?.API || import.meta.env.VITE_USASPENDING_API || 'https://api.usaspending.gov/api/',
     LOCAL: false,
-    QAT: (process.env.ENV === 'qat' || process.env.ENV === 'sandbox'),
-    STAGING: (process.env.ENV === 'staging'),
+    QAT: (env === 'qat' || env === 'sandbox'),
+    STAGING: (env === 'staging'),
     PERF_LOG: false,
-    MAPBOX_TOKEN: local?.MAPBOX_TOKEN || process.env.MAPBOX_TOKEN,
-    PROD: process.env.ENV === 'prod',
-    FILES_SERVER_BASE_URL: process.env.FILES_SERVER_BASE_URL || filesServerUrlByEnv[process.env.ENV],
+    MAPBOX_TOKEN: local?.MAPBOX_TOKEN || import.meta.env.MAPBOX_TOKEN,
+    PROD: env === 'prod',
+    FILES_SERVER_BASE_URL: import.meta.env.FILES_SERVER_BASE_URL || filesServerUrlByEnv[env],
     DUNS_LABEL: 'Legacy ',
     REQUEST_VERSION: '2020-06-01',
     FEATURED_CONTENT_ROTATION: 'week', // "week" or "sprint"
-    LLM_HEADER_VALUE: local?.LLM_HEADER_VALUE || process.env.X_LLM_API_KEY
+    LLM_HEADER_VALUE: local?.LLM_HEADER_VALUE || import.meta.env.X_LLM_API_KEY
 };
 
 // Named exports are kept alongside the default so both

@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
+import { bindActionCreators } from "redux";
 import { isCancel } from 'axios';
 import { flowRight } from 'lodash-es';
 import { useMatch } from 'react-router';
@@ -18,13 +18,13 @@ import {
     setDownloadPending,
     setDownloadExpectedFile,
     setDownloadExpectedUrl
-} from 'redux/actions/bulkDownload/bulkDownloadActions';
-import { subAwardIdClicked } from 'redux/actions/search/searchSubAwardTableActions';
-import { setDEFCodes } from 'redux/actions/covid19/covid19Actions';
+} from '../../redux/actions/bulkDownload/bulkDownloadActions';
+import { subAwardIdClicked } from '../../redux/actions/search/searchSubAwardTableActions';
+import { setDEFCodes } from '../../redux/actions/covid19/covid19Actions';
 
-import BaseContract from 'models/v2/award/BaseContract';
-import BaseIdv from 'models/v2/award/BaseIdv';
-import BaseFinancialAssistance from 'models/v2/award/BaseFinancialAssistance';
+import BaseContract from '../../models/v2/award/BaseContract';
+import BaseIdv from '../../models/v2/award/BaseIdv';
+import BaseFinancialAssistance from '../../models/v2/award/BaseFinancialAssistance';
 import {
     fetchIdvDownloadFile,
     fetchContractDownloadFile,

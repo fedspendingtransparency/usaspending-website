@@ -8,10 +8,10 @@ import { Helmet } from 'react-helmet';
 import { FlexGridCol, FlexGridRow } from "data-transparency-ui";
 import { useDispatch, useSelector } from "react-redux";
 
-import Error from 'components/sharedComponents/Error';
-import { LoadingWrapper } from "components/sharedComponents/Loading";
-import ProfileBackLink from 'components/sharedComponents/ProfileBackLink';
-import StateOverview from "features/state/overview/StateOverview";
+import Error from '../../components/sharedComponents/Error';
+import { LoadingWrapper } from "../../components/sharedComponents/Loading";
+import ProfileBackLink from '../../components/sharedComponents/ProfileBackLink';
+import StateOverview from "../../features/state/overview/StateOverview";
 import StateTimeVisualizationSectionContainer from
     "features/state/transactionsOverTime/StateTimeVisualizationSectionContainer";
 import { setStateCenter } from "redux/actions/state/stateActions";

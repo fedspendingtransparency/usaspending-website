@@ -6,9 +6,12 @@
 import React from 'react';
 import { FlexGridRow, FlexGridCol } from "data-transparency-ui";
 
-import 'pages/analystGuide/analystGuide.scss';
-import { analystGuideMetaTags } from "helpers/metaTagHelper";
-import BannerPageHeader from "components/sharedComponents/header/BannerPageHeader";
+import '../../../_scss/pages/analystGuide/analystGuide.scss';
+import { getBaseUrl, handleShareOptionClick } from '../../helpers/socialShare';
+import { showModal } from '../../redux/actions/modal/modalActions';
+import { analystGuideMetaTags } from "../../helpers/metaTagHelper";
+import IsMobileContext from "../../context/IsMobileContext";
+import BannerPageHeader from "../../components/sharedComponents/header/BannerPageHeader";
 import PageWrapper from "../sharedComponents/PageWrapper";
 import AnalystGuideQuestions from "./AnalystGuideQuestions";
 import AnalystGuideIntro from "./AnalystGuideIntro";

@@ -7,8 +7,8 @@
 
 import React from 'react';
 import * as redux from 'react-redux';
-import { createStore } from 'redux';
-import covid19Reducer from 'redux/reducers/covid19/covid19Reducer';
+import { createStore } from '-redux';
+import covid19Reducer from '-redux/reducers/covid19/covid19Reducer';
 import { render, fireEvent, screen } from '@testing-library/react';
 import { BrowserRouter } from "react-router";
 import DownloadButtonContainer from 'containers/covid19/DownloadButtonContainer';
