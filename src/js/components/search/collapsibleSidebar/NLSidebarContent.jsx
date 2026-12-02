@@ -118,12 +118,23 @@ const NLSidebarContent = ({
                 </div>
             ) : (
                 <div className="sidebar-nl-container">
-                    <p className="sidebar-text">Start a USAspending search in your own words, or use one of the prompts below to help you get started. <button className="sidebar-nl-tutorial-start" onClick={handleStartTutorial}>Begin tutorial</button></p>
+                    <p className="sidebar-text">
+                        Describe the award spending you&#39;d like to find, and Smart Assist will make filter selections for you.
+                        {' '}
+                        <button className="sidebar-nl-tutorial-start" onClick={handleStartTutorial}>Begin tutorial</button>
+                    </p>
                     <div id="animated-tour-step3" className="sidebar-body-row">
                         <span className="sidebar-example">Example Prompts: </span>
-                        <NLDefaultHint onClick={hintOnClick} hint={<p>What schools in <span tabIndex={-1} className="hint-user-replace">[county, state]</span> receive the most money in federal funding?</p>} />
-                        <NLDefaultHint onClick={hintOnClick} hint={<p>What programs received funding for veterans in <span tabIndex={-1} className="hint-user-replace">[state]</span> during <span tabIndex={-1} className="hint-user-replace">[time period]</span>?</p>} />
-                        <NLDefaultHint onClick={hintOnClick} hint={<p>What’s the spending on <span tabIndex={-1} className="hint-user-replace">[topic of interest]</span> in <span tabIndex={-1} className="hint-user-replace">[location]</span> over the past decade?</p>} />
+                        <NLDefaultHint
+                            onClick={hintOnClick}
+                            hint={(<p>Grants to universities in Texas in fiscal year 2024</p>)} />
+                        <NLDefaultHint
+                            onClick={hintOnClick}
+                            hint={(<p>Department of Defense contracts over $10,000,000 in Virginia</p>
+                            )} />
+                        <NLDefaultHint
+                            onClick={hintOnClick}
+                            hint={<p>Climate research awards from the Department of Energy</p>} />
                     </div>
                     <div className="sidebar-body-row">
                         <textarea
@@ -136,10 +147,17 @@ const NLSidebarContent = ({
                             value={text}
                             rows="3"
                             cols="50"
-                            placeholder="Type a question about government spending, or choose an example above." />
+                            placeholder="Begin typing, or choose and example above." />
                         <div className="textarea-char-row">
-                            <button type="reset" className={`textarea-reset ${text.length <= 0 && 'text-area-reset-hidden'}`} onClick={reset}>Clear Input</button>
-                            <span className="textarea-char-count">{text.length} / {MAX_CHARS}</span>
+                            <button
+                                type="reset"
+                                className={`textarea-reset ${text.length <= 0 && 'text-area-reset-hidden'}`}
+                                onClick={reset}>
+                                Clear Input
+                            </button>
+                            <span className="textarea-char-count">
+                                {text.length} / {MAX_CHARS}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -160,7 +178,10 @@ const NLSidebarContent = ({
                     loadingState={isSearchActive && !isNLSearchComplete} />
             </div>
             <div className="sidebar-body-row">
-                <span className="sidebar-ai-blurb">This is a new AI feature on USAspending.gov. AI can make mistakes, so be sure to check the results.</span>
+                <span className="sidebar-ai-blurb">
+                    Smart Assist is a feature that utilizes a large language model (LLM).
+                    LLMs can make mistakes, so be sure to check the results.
+                </span>
             </div>
         </>
     );
