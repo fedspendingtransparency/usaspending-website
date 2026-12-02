@@ -127,6 +127,29 @@ describe('SearchContainer with a filter search result', () => {
         expect(generateSpy).not.toHaveBeenCalled();
     });
 
+    it('uses the filter search result of a second search whose filters differ from the first', async () => {
+        const store = setup();
+
+        act(() => {
+            store.dispatch(setResult('sa123'));
+            store.dispatch(restoreHashedFilters(filtersWith(['A'])));
+        });
+        await waitFor(() => expect(hashInUrl()).toEqual('sa123'));
+
+        act(() => {
+            store.dispatch(setResult('sa456'));
+            store.dispatch(restoreHashedFilters(filtersWith(['B'])));
+        });
+
+        await waitFor(() => expect(hashInUrl()).toEqual('sa456'));
+        // give any (unexpected) hash request time to land
+        await act(async () => {
+            await Promise.resolve();
+        });
+        expect(generateSpy).not.toHaveBeenCalled();
+        expect(hashInUrl()).toEqual('sa456');
+    });
+
     it('generates a hash through /filter when there is no filter search result', async () => {
         const store = setup();
 

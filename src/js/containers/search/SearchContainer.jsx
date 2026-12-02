@@ -150,16 +150,16 @@ const SearchContainer = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [areAppliedFiltersEmpty, urlHash]);
 
+    const navigateToHash = (newHash) => {
+        const newQueryParams = combineQueryParams(query, { hash: newHash });
+        navigate(`${'/search'}${getQueryParamString(newQueryParams)}`, { replace: true });
+    };
+
     const { generateHash: requestHash, isGenerating: generateHashInFlight } = useGenerateSearchHash({
         // update the URL with the received hash
         onSuccess: (newHash) => navigateToHash(newHash),
         onError: (err) => console.error(err)
     });
-
-    const navigateToHash = (newHash) => {
-        const newQueryParams = combineQueryParams(query, { hash: newHash });
-        navigate(`${'/search'}${getQueryParamString(newQueryParams)}`, { replace: true });
-    };
 
     const generateHash = useCallback(() => {
         if (generateHashInFlight) {

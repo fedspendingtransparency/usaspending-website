@@ -48,6 +48,18 @@ describe('NLSearchGovSpending', () => {
         expect(store.getState().appliedFilters.filters.keyword).toBeDefined();
     });
 
+    it('does not store a filter search result when no filters are selected', async () => {
+        const spy = mockHashResponse({ ...mockFilters.filter, filters: {} });
+        const store = createStore(reducer, {
+            searchView: { ...reducer(undefined, { type: 'init' }).searchView, result: 'old-id' }
+        });
+
+        setup(store);
+
+        await waitFor(() => expect(spy).toHaveBeenCalled());
+        await waitFor(() => expect(store.getState().searchView.result).toBeNull());
+    });
+
     it('clears a previous filter search result when the hash response cannot be parsed', async () => {
         jest.spyOn(console, 'info').mockImplementation(() => {});
         jest.spyOn(console, 'error').mockImplementation(() => {});
