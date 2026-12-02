@@ -9,8 +9,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import PropTypes from 'prop-types';
 import useIsMobile from 'hooks/useIsMobile';
-import { setResult } from 'redux/actions/search/searchViewActions';
-import { restoreHashedFilters } from 'redux/actions/search/searchHashActions';
+import restoreFiltersWithHash from 'helpers/search/restoreFiltersWithHash';
 
 import SidebarContent from './SidebarContent';
 import MobileSidebarContent from './MobileSidebarContent';
@@ -134,9 +133,7 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         // edit unless the most recent action is RESTORE_HASHED_FILTERS, and a manual edit ends the NL search
         // check if the results is a filter object if not, show the hash error page
         if (filterResults?.filters && Object.keys(filterResults.filters).length > 0 && hashSuccess) {
-            // hand SearchContainer the filter search result to use as the URL hash before the filters are restored
-            dispatch(setResult(hash));
-            dispatch(restoreHashedFilters(filterResults.filters));
+            restoreFiltersWithHash(dispatch, hash, filterResults.filters);
         }
     }, [filterResults, hashSuccess, hashError, fetchingError]);
 
