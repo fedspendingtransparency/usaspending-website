@@ -3,13 +3,12 @@
  * Created by Lizzie Salita 12/14/17
  */
 
-import React, { useRef, useEffect, useCallback, memo } from 'react';
-import { requestArchiveFiles } from '../../../helpers/bulkDownloadHelper';
+import React, { useEffect, useCallback, memo } from 'react';
 import AwardDataArchiveContent from '../../../components/bulkDownload/archive/AwardDataArchiveContent';
-import useRequestAgenciesList from "../../../hooks/useRequestAgenciesList";
-import PropTypes from "prop-types";
+import useRequestAgenciesList from '../../../hooks/useRequestAgenciesList';
+import PropTypes from 'prop-types';
 import { sanitizeUrl } from 'helpers/url';
-import useRequestArchiveFiles from "./useRequestArchiveFiles";
+import useRequestArchiveFiles from './useRequestArchiveFiles';
 
 import dayjs from 'dayjs';
 
@@ -20,11 +19,10 @@ const propTypes = {
     setResults: PropTypes.func
 };
 
-// eslint-disable-next-line prefer-arrow-callback
 const AwardDataArchiveContainer = memo(function AwardDataArchiveContainer(
     { filters, setFilters, results, setResults }
 ) {
-    const { data: agencyData } = useRequestAgenciesList("award_agencies");
+    const { data: agencyData } = useRequestAgenciesList('award_agencies');
 
     const agencies = {
         cfoAgencies: agencyData?.data.agencies.cfo_agencies || [],
@@ -46,8 +44,8 @@ const AwardDataArchiveContainer = memo(function AwardDataArchiveContainer(
             }
 
             // Format Updated Date
-            const date = dayjs(item.updated_date, "YYYY-MM-DD");
-            const formattedDate = date.format("MM/DD/YYYY");
+            const date = dayjs(item.updated_date, 'YYYY-MM-DD');
+            const formattedDate = date.format('MM/DD/YYYY');
 
             // Format the Fiscal Year
             let formattedFY;

@@ -15,8 +15,7 @@ import { resetMapLegendToggle } from '../../redux/actions/search/mapLegendToggle
 import {
     applyStagedFilters,
     resetAppliedFilters, setAppliedFilterCompletion
-} from "../../redux/actions/search/appliedFilterActions";
-import usePrevious from "../../hooks/usePrevious";
+} from '../../redux/actions/search/appliedFilterActions';
 import {
     convertFiltersToAnalyticEvents,
     sendAnalyticEvents,
