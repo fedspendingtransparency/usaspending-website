@@ -24,6 +24,16 @@ import { NATURAL_LANGUAGE } from '../collapsibleSidebar/SidebarConstants';
 
 const DEFAULT_ICON_PATH = '../../../../img/magnifying-glass-white.svg';
 
+const propmptTemplates = [
+    'Show awards that went to [recipient].',
+    'Show federal spending during [time period].',
+    'Show awards with a place of performance in [location].',
+    'Show federal spending in [industry].',
+    'Show me [award type(s)] over the past 5 years.'
+];
+
+const placeholdersDisableArray = propmptTemplates.map((str) => str.match(/\[[^\]]+]/)[0]);
+
 const propTypes = {
     isFilters: PropTypes.bool
 };
@@ -131,6 +141,8 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
 
     const nlSearchSuggestionsIconLabel = `Search ${isFilters ? 'federal awards' : 'government spending'} using Smart Assist`;
 
+    const disableNLSearchButton = placeholdersDisableArray.some((sub) => inputValue.includes(sub));
+
     return (
         <section className={`search-gov-spending__section ${isFilters ? ' filter-spacing' : ''}`}>
             <FlexGridRow className="search-gov-spending__row">
@@ -183,7 +195,13 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                                     </button>
                                 )}
                             </div>
-                            <button onClick={onClick} className="search-gov-spending__input-button">
+                            <button
+                                onClick={onClick}
+                                className="search-gov-spending__input-button"
+                                disabled={disableNLSearchButton}
+                                aria-label={`Smart Assist search button.${
+                                    disableNLSearchButton ? ' Replace the [bracketed] text to search.' : ''
+                                }`}>
                                 <img src={DEFAULT_ICON_PATH} alt="Icon for Search Button" />
                             </button>
                         </div>
@@ -194,31 +212,31 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
 
                             <div className="search-gov-spending__button-container">
                                 <button
-                                    value="Show awards that went to [recipient]."
+                                    value={propmptTemplates[0]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Recipient
                                 </button>
                                 <button
-                                    value="Show federal spending during [time period]."
+                                    value={propmptTemplates[1]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Time Period
                                 </button>
                                 <button
-                                    value="Show awards with a place of performance in [location]."
+                                    value={propmptTemplates[2]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Location
                                 </button>
                                 <button
-                                    value="Show federal spending in the [industry]."
+                                    value={propmptTemplates[3]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Industry
                                 </button>
                                 <button
-                                    value="Show me [award type(s)] over the past 5 years."
+                                    value={propmptTemplates[4]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Award Type
