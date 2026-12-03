@@ -38,6 +38,15 @@ const searchViewReducer = (state = initialState, action) => {
                 result: action.value
             });
 
+        case 'RESTORE_HASHED_FILTERS':
+            // only restores that carry a result change it; the rest leave it alone
+            if (action.result === undefined) {
+                return state;
+            }
+            return Object.assign({}, state, {
+                result: action.result
+            });
+
         default:
             return state;
     }

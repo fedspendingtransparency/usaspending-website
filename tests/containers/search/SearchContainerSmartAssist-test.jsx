@@ -12,7 +12,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import reducer from 'redux/reducers/index';
 import * as searchHelper from 'helpers/searchHelper';
 import { restoreHashedFilters } from 'redux/actions/search/searchHashActions';
-import { setResult } from 'redux/actions/search/searchViewActions';
 import SearchContainer from 'containers/search/SearchContainer';
 import { mockFilters } from './mockSearchHashes';
 
@@ -70,8 +69,7 @@ describe('SearchContainer with a filter search result', () => {
         const store = setup();
 
         act(() => {
-            store.dispatch(setResult('sa123'));
-            store.dispatch(restoreHashedFilters(filtersWith(['A'])));
+            store.dispatch(restoreHashedFilters(filtersWith(['A']), 'sa123'));
         });
 
         await waitFor(() => expect(hashInUrl()).toEqual('sa123'));
@@ -83,8 +81,7 @@ describe('SearchContainer with a filter search result', () => {
         const store = setup();
 
         act(() => {
-            store.dispatch(setResult('sa123'));
-            store.dispatch(restoreHashedFilters(filtersWith(['A'])));
+            store.dispatch(restoreHashedFilters(filtersWith(['A']), 'sa123'));
         });
         await waitFor(() => expect(hashInUrl()).toEqual('sa123'));
         expect(store.getState().searchView.result).toBeNull();
@@ -101,14 +98,12 @@ describe('SearchContainer with a filter search result', () => {
         const store = setup();
 
         act(() => {
-            store.dispatch(setResult('sa123'));
-            store.dispatch(restoreHashedFilters(filtersWith(['A'])));
+            store.dispatch(restoreHashedFilters(filtersWith(['A']), 'sa123'));
         });
         await waitFor(() => expect(hashInUrl()).toEqual('sa123'));
 
         act(() => {
-            store.dispatch(setResult('sa456'));
-            store.dispatch(restoreHashedFilters(filtersWith(['A'])));
+            store.dispatch(restoreHashedFilters(filtersWith(['A']), 'sa456'));
         });
 
         await waitFor(() => expect(hashInUrl()).toEqual('sa456'));
@@ -119,14 +114,12 @@ describe('SearchContainer with a filter search result', () => {
         const store = setup();
 
         act(() => {
-            store.dispatch(setResult('sa123'));
-            store.dispatch(restoreHashedFilters(filtersWith(['A'])));
+            store.dispatch(restoreHashedFilters(filtersWith(['A']), 'sa123'));
         });
         await waitFor(() => expect(hashInUrl()).toEqual('sa123'));
 
         act(() => {
-            store.dispatch(setResult('sa456'));
-            store.dispatch(restoreHashedFilters(filtersWith(['B'])));
+            store.dispatch(restoreHashedFilters(filtersWith(['B']), 'sa456'));
         });
 
         await waitFor(() => expect(hashInUrl()).toEqual('sa456'));

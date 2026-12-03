@@ -18,4 +18,15 @@ describe('searchViewReducer filter search result', () => {
         const state = searchViewReducer(withId, { type: 'RESTORE_HASHED_FILTERS', filters: {} });
         expect(state.result).toEqual('abc-123');
     });
+
+    it('sets the filter search result when restored filters carry one', () => {
+        const state = searchViewReducer(initialState, { type: 'RESTORE_HASHED_FILTERS', filters: {}, result: 'abc-123' });
+        expect(state.result).toEqual('abc-123');
+    });
+
+    it('clears the filter search result when restored filters carry null', () => {
+        const withId = { ...initialState, result: 'abc-123' };
+        const state = searchViewReducer(withId, { type: 'RESTORE_HASHED_FILTERS', filters: {}, result: null });
+        expect(state.result).toBeNull();
+    });
 });
