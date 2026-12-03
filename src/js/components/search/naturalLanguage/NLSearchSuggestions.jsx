@@ -14,7 +14,7 @@ import 'swiper/css/bundle';
 import 'swiper/css';
 
 import useIsMobile from 'hooks/useIsMobile';
-import Analytics from '../../../helpers/analytics/Analytics';
+import Analytics from 'helpers/analytics/Analytics';
 import { searchCardData } from './NLData';
 
 const NLSearchSuggestions = () => {
