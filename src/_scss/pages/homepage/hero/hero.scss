@@ -34,12 +34,12 @@ $special-var-for-mobile-screens: 450px;
   justify-content: flex-end;
 
   // only for mobile sizes
-  height: rem(840);
+  height: rem(600);
 
   @media (min-width: $special-var-for-mobile-screens) {
     flex-direction: row;
     justify-content: center;
-    height: unset;
+    height: rem(500);
   }
 
   .homepage-hero-content {
@@ -48,7 +48,7 @@ $special-var-for-mobile-screens: 450px;
     z-index: 100;
 
     // only for mobile sizes
-    margin-bottom: rem(160);
+    margin-bottom: rem(50);
 
     @media (min-width: $special-var-for-mobile-screens) {
       padding: rem(40) 0;
@@ -418,21 +418,29 @@ $special-var-for-mobile-screens: 450px;
 .homepage-hero-graphic-container {
   width: 140%;
 
-  @media (min-width: 768px) {
-    margin-top: 40px;
+  @media (min-width: $tablet-screen) {
+    margin-top: rem(40);
   }
-  @media (min-width: 992px) {
+  @media (min-width: $medium-screen) {
     margin-right: -250px;
     margin-left: -250px;
   }
 
   .homepage-hero-graphic {
     position: relative;
-    min-height: 660px;
+    min-height: rem(480);
     width: 100%;
     overflow-y: hidden;
-    max-width: 2000px;
+    max-width: rem(2000);
     margin: 0 auto;
+    
+
+    @media (min-width: $special-var-for-mobile-screens) {
+      min-height: rem(500);
+    }
+    // @media (min-width: $medium-screen) {
+    //   min-height: rem(580);
+    // }
 
     .hero__graphic-layer-background {
       position: absolute;
