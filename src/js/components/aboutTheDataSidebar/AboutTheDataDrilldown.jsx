@@ -114,7 +114,7 @@ const AboutTheDataDrilldown = ({
                     <div className="atd__overline">{ section }</div>
                     <div className="atd__drilldown__heading">{ name }</div>
                     <div className="atd__copy">
-                        {/* suppressing rule due to webpack exception */}
+                        {/* suppressing rule: component is resolved dynamically from the drilldown */}
                         {/* eslint-disable-next-line react-hooks/static-components */}
                         <DrilldownComponent />
                     </div>

@@ -35,7 +35,7 @@ const stubViteImportMeta = ({ types: t }) => ({
 
 const plugins = [
     ...(process.env.NODE_ENV === 'test' ? [stubViteImportMeta] : []),
-    // 'babel-plugin-react-compiler',
+    // 'babel-plugin-react-compiler', (package removed; re-add it to enable the React Compiler)
     [
         "module-resolver",
         {

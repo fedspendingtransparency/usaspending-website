@@ -10,7 +10,6 @@ import stylistic from '@stylistic/eslint-plugin';
 
 export default defineConfig([
     globalIgnores([
-        '**/webpack/',
         '**/storybook-static/',
         '**/docs/',
         '**/__mocks__',

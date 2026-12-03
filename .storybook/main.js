@@ -8,8 +8,7 @@ export default {
   "addons": [
     "@storybook/addon-vitest",
     "@storybook/addon-a11y",
-    "@storybook/addon-docs",
-    "@storybook/preset-scss"
+    "@storybook/addon-docs"
   ],
   async viteFinal(config, { configType }) {
     const { mergeConfig } = await import('vite');
