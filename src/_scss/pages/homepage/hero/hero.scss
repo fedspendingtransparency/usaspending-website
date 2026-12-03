@@ -211,6 +211,7 @@ $special-var-for-mobile-screens: 450px;
         font-weight: $font-semibold;
         line-height: $heading-line-height;
         margin-top: rem(8);
+        margin-bottom: 0;
         text-align: center;
 
         .title-icon {
@@ -218,8 +219,8 @@ $special-var-for-mobile-screens: 450px;
           vertical-align: middle;
           align-items: center;
           justify-content: center;
-          width: rem(24);
-          height: rem(24);
+          width: rem(28);
+          height: rem(28);
           margin-right: rem(8);
 
           svg {
@@ -285,7 +286,7 @@ $special-var-for-mobile-screens: 450px;
             position: relative;
             width: 100%;
             line-height: $base-line-height;
-            padding: rem(4) rem(40) rem(4) rem(16);
+            padding: rem(4) rem(16);
             border-radius: rem(4) 0 0 rem(4);
             border: rem(1) solid $gray-20;
             background: $color-white;
@@ -383,7 +384,8 @@ $special-var-for-mobile-screens: 450px;
             background: $cyan-50v;
             color: $color-white;
           }
-          &:active {
+          &:active,
+          &.active {
             border: rem(1) solid $cyan-60v;
             background: $cyan-60v;
             color: $color-white;

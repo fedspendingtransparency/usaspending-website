@@ -17,8 +17,17 @@ import { NATURAL_LANGUAGE } from '../collapsibleSidebar/SidebarConstants';
 
 const DEFAULT_ICON_PATH = '../../../../img/magnifying-glass-white.svg';
 
+const PROMPTS = [
+    { label: 'Recipient', value: 'How much federal spending went to [recipient]?' },
+    { label: 'Time Period', value: 'What agencies received funding during [time period]?' },
+    { label: 'Location', value: 'How much federal funding did [my state] receive?' },
+    { label: 'Industry', value: 'How much federal funding went to [industry]?' },
+    { label: 'Award Type', value: 'What [contracts/grants] did the Health Care Industry receive?' }
+];
+
 const NLHeroSearch = () => {
     const [inputValue, setInputValue] = useState('');
+    const [activePrompt, setActivePrompt] = useState(null);
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
@@ -34,10 +43,17 @@ const NLHeroSearch = () => {
     };
 
     const handleInputChange = (event) => {
+        // manual typing means the text no longer matches the selected prompt
+        setActivePrompt(null);
         setInputValue(sanitizeNLInput(event.target.value));
+    };
+    const handlePromptClick = (label, value) => {
+        setActivePrompt(label);
+        setInputValue(sanitizeNLInput(value));
     };
     const handleClear = (event) => {
         event.preventDefault();
+        setActivePrompt(null);
         setInputValue('');
         Analytics.event({
             category: 'Smart Assist - Query',
@@ -117,36 +133,17 @@ const NLHeroSearch = () => {
                 </div>
 
                 <div className="hero-smart-assist__button-container">
-                    <button
-                        value="How much federal spending went to [recipient]?"
-                        onClick={handleInputChange}
-                        className="hero-smart-assist__prompt-button">
-                        Recipient
-                    </button>
-                    <button
-                        value="What agencies received funding during [time period]?"
-                        onClick={handleInputChange}
-                        className="hero-smart-assist__prompt-button">
-                        Time Period
-                    </button>
-                    <button
-                        value="How much federal funding did [my state] receive?"
-                        onClick={handleInputChange}
-                        className="hero-smart-assist__prompt-button">
-                        Location
-                    </button>
-                    <button
-                        value="How much federal funding went to [industry]?"
-                        onClick={handleInputChange}
-                        className="hero-smart-assist__prompt-button">
-                        Industry
-                    </button>
-                    <button
-                        value="What [contracts/grants] did the Health Care Industry receive?"
-                        onClick={handleInputChange}
-                        className="hero-smart-assist__prompt-button">
-                        Award Type
-                    </button>
+                    {PROMPTS.map(({ label, value }) => (
+                        <button
+                            key={label}
+                            type="button"
+                            value={value}
+                            aria-pressed={activePrompt === label}
+                            onClick={() => handlePromptClick(label, value)}
+                            className={`hero-smart-assist__prompt-button${activePrompt === label ? ' active' : ''}`}>
+                            {label}
+                        </button>
+                    ))}
                 </div>
             </div>
             <div id="animated-tour-step5" className="hero-smart-assist__link">
