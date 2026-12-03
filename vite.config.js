@@ -8,7 +8,6 @@ import { createHtmlPlugin } from 'vite-plugin-html';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import autoprefixer from 'autoprefixer';
 import mdx from '@mdx-js/rollup';
-import { configDefaults } from 'vitest/config';
 import svgr from 'vite-plugin-svgr';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -178,18 +177,6 @@ export default defineConfig(({ command, mode }) => {
                     main: path.resolve(__dirname, 'index.html')
                 },
                 external: [/^moment\/locale\//]
-            }
-        },
-        test: {
-            dir: './tests',
-            globals: true, // Enables Jest-like global APIs (describe, test, expect)
-            environment: 'jsdom', // Simulates browser DOM for UI tests
-            setupFiles: ['./tests/setup.js'], // Runs before each test file
-            exclude: [...configDefaults.exclude], // Ignores specific folders
-            include: ['**/*-{test,spec}.?(c|m)[jt]s?(x)'],
-            coverage: {
-                provider: 'v8', // Code coverage tool
-                reporter: ['text', 'json', 'html']
             }
         }
     };
