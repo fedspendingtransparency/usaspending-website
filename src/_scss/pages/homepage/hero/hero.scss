@@ -194,9 +194,28 @@ $special-var-for-mobile-screens: 450px;
       align-items: center;
       max-width: rem(890);
       border-radius: 12px;
-      border: 1px solid $cyan-10v;
-      // backgroun not a variable for opacity of only background
+      position: relative;
+      // background not a variable for opacity of only background
       background: rgba(255, 255, 255, 0.86);
+
+      // gradient border: a gradient layer masked down to a 1px ring so the
+      // translucent background above isn't tinted by the gradient
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        padding: rem(1);
+        border-radius: inherit;
+        background: linear-gradient(to right, $cyan-10v 0%, $cyan-50v 50%, $blue-60v 100%);
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#fff 0 0) content-box exclude,
+          linear-gradient(#fff 0 0);
+          pointer-events: none;
+      }
 
       .hero-smart-assist__top-title {
         color: $gray-60;
