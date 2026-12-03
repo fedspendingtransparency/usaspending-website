@@ -18,11 +18,11 @@ import { NATURAL_LANGUAGE } from '../collapsibleSidebar/SidebarConstants';
 const DEFAULT_ICON_PATH = '../../../../img/magnifying-glass-white.svg';
 
 const PROMPTS = [
-    { label: 'Recipient', value: 'How much federal spending went to [recipient]?' },
-    { label: 'Time Period', value: 'What agencies received funding during [time period]?' },
-    { label: 'Location', value: 'How much federal funding did [my state] receive?' },
-    { label: 'Industry', value: 'How much federal funding went to [industry]?' },
-    { label: 'Award Type', value: 'What [contracts/grants] did the Health Care Industry receive?' }
+    { label: 'Recipient', value: 'Show awards that went to [recipient].' },
+    { label: 'Time Period', value: 'Show federal spending during [time period].' },
+    { label: 'Location', value: 'Show awards with a place of performance in [location].' },
+    { label: 'Industry', value: 'Show federal spending  in the [industry].' },
+    { label: 'Award Type', value: 'Show me [award type(s)] over the past 5 years.' }
 ];
 
 const NLHeroSearch = () => {
