@@ -6,7 +6,6 @@
   "main": "src/index.js",
   "scripts": {
     "start": "vite --open",
-    "sass": "vite --open",
     "test": "jest; exit 0;",
     "testVite": "vitest",
     "preview": "vite preview",

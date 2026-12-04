@@ -35,13 +35,12 @@ const localRootsResolver = () => ({
 // Get the default Vite logger instance
 const logger = createLogger();
 const originalWarn = logger.warn;
+const SUPPRESSED_WARNINGS = ['global-builtin', 'color-functions', 'slash-div'];
 
 // Override the warn method to filter out targeted messages
 logger.warn = (msg, options) => {
-    // Suppress generic vite:css warnings or specific sub-messages
-    if (msg.includes('vite:css') || msg.includes('EVAL') || msg.includes('global-builtin') || msg.includes('color-functions') || msg.includes('slash-div')) {
-    // Optional: Only suppress a specific pattern (e.g., 'is empty')
-    // if (msg.includes('is empty')) return;
+    // Suppress only the known Sass deprecation noise; anything else (including real CSS problems) still shows
+    if (SUPPRESSED_WARNINGS.some((pattern) => msg.includes(pattern))) {
         return;
     }
     originalWarn(msg, options);
@@ -150,20 +149,11 @@ export default defineConfig(({ command, mode }) => {
                 silent: true })
         ].filter(Boolean),
         resolve: {
+            // Bare imports into src/js (components/..., helpers/..., GlobalConstants, propTypes, etc.) are
+            // handled by localRootsResolver above, so only non-src/js aliases belong here.
             alias: {
                 '@': path.resolve(__dirname, './src/_scss'),
                 '~': path.resolve(__dirname, './node_modules'),
-                'components': path.resolve(__dirname, './src/js/components'),
-                'helpers': path.resolve(__dirname, './src/js/helpers'),
-                'containers': path.resolve(__dirname, './src/js/containers'),
-                'apis': path.resolve(__dirname, './src/js/apis'),
-                'dataMapping': path.resolve(__dirname, './src/js/dataMapping'),
-                'context': path.resolve(__dirname, './src/js/context'),
-                'GlobalConstants': path.resolve(__dirname, './src/js/GlobalConstants.js'),
-                'propTypes': path.resolve(__dirname, './src/js/propTypes/index.js'),
-                'hooks': path.resolve(__dirname, './src/js/hooks'),
-                'features': path.resolve(__dirname, './src/js/features'),
-                'models': path.resolve(__dirname, './src/js/models'),
                 'img': path.resolve(__dirname, './src/img'),
                 'lodash': 'lodash-es',
                 'querystring': 'querystring-es3'
