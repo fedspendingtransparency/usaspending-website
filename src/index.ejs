@@ -5,6 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <base href="/">
+    <!-- Apply the saved dark mode preference before first paint to avoid a flash of the light theme.
+         Keep the cookie name in sync with DARK_MODE_COOKIE in src/js/helpers/darkModeHelper.js -->
+    <script>
+        (function () {
+            try {
+                if (/(?:^|;\s*)usaspending_dark_mode=true(?:;|$)/.test(document.cookie)) {
+                    document.documentElement.classList.add('dark-mode');
+                }
+                // the themed Advanced Search page; DarkModeToggle keeps this in step with the route afterwards
+                if (location.pathname === '/search') {
+                    document.documentElement.classList.add('dm-search');
+                }
+            } catch (e) { /* cookies unavailable; stay in light mode */ }
+        })();
+    </script>
     <!-- Facebook Open Graph -->
     <meta property="og:type" content="website" />
 

@@ -18,6 +18,7 @@ import lastActionMiddleware from 'redux/middleware/lastActionMiddleware';
 
 import { LoadingWrapper as Loading } from 'components/sharedComponents/Loading';
 import MobileMessage from 'components/sharedComponents/MobileMessage';
+import DarkModeToggle from 'components/sharedComponents/DarkModeToggle';
 
 import '_global.scss';
 
@@ -90,6 +91,9 @@ const AppContainer = () => (
                     {window.outerWidth < 768 && <MobileMessage />}
                 </ErrorBoundary>
             </Suspense>
+            {/* outside Suspense/ErrorBoundary so it stays visible on every page, including loading and error screens;
+            must come after MobileMessage in the DOM so it wins their z-index tie */}
+            <DarkModeToggle />
         </BrowserRouter>
     </Provider>
 );

@@ -1,0 +1,93 @@
+// Dark / high contrast mode, applied when <html class="dark-mode"> (see DarkModeToggle + helpers/darkModeHelper).
+// v1 covers the Advanced Search page: its header, sidebar, results and footer all sit inside .usa-da-search-page.
+// Other pages are intentionally left as they are: each page nests its own copy of the shared styles under its own
+// wrapper class (searchPage.scss does this for .usa-da-search-page), so there is no global header/footer to theme, and
+// their white cards would become unreadable under light text. No global html/body color is set for that reason.
+@import "tokens";
+
+// Only pages that are actually themed get the dark page background and native dark scrollbars/form controls;
+// otherwise an unthemed page would show dark margins around its light content. (:has() is supported by all current
+// browsers; where it is not, these two properties are simply skipped.)
+// .dm-search is set on <html> by the inline script in index.ejs and by DarkModeToggle on the /search route, so the dark
+// canvas does not depend on :has() being re-evaluated (or supported) while the page is re-laid out during a search.
+html.dark-mode.dm-search,
+html.dark-mode:has(.usa-da-search-page) {
+  color-scheme: dark;
+  background-color: $dm-page-deep;
+}
+
+html.dark-mode .usa-da-search-page {
+  background-color: $dm-page;
+  color: $dm-text;
+}
+
+// Every individual color (backgrounds, text, borders, svg fills) is remapped by the generated file.
+@import "generated";
+
+// Keyboard focus (WCAG 2.4.7 + 1.4.11). The browser's default focus ring is a 1px near-black outline: 19:1 on the
+// light theme but only 1.3:1 on the dark surfaces, and some controls remove the outline entirely. A 3px white ring,
+// offset so it sits on the dark surface around the control (even around white buttons), gives >= 14:1.
+html.dark-mode .usa-da-search-page,
+html.dark-mode .usa-dt-modal,
+html.dark-mode .new-full-download-modal {
+  :focus-visible {
+    outline: rem(3) solid #fff !important;
+    outline-offset: rem(2) !important;
+  }
+}
+
+// ---- things color mirroring can't reach --------------------------------------------------------------------
+// The header logo is a bitmap with dark text. A white backing (drawn with box-shadow so the header layout does not
+// shift) keeps it legible.
+html.dark-mode .site-logo__image {
+  background-color: #fff;
+  border-radius: rem(2);
+  box-shadow: 0 0 0 rem(6) #fff;
+}
+
+// The generated mirror has `.search-contents .search__placeholder` (one class more than a plain override would have),
+// which keeps the word white; match its specificity here, after it, so it stays hidden as it is in the light theme.
+html.dark-mode .usa-da-search-page .search-contents .search__placeholder {
+  color: $dm-surface;
+}
+
+// The loading bars shown while results load are #aeb0b5 / #c9c9c9 in the light theme and are scaled up to fill the
+// results area, so on a dark page they flash as big near-white blocks. A mid gray stays visible (3.5:1 on the page
+// color, for WCAG 1.4.11) without glaring.
+html.dark-mode .usa-da-search-page svg.loading-bars rect,
+html.dark-mode .usa-da-search-page svg.usda-loading-bars rect {
+  fill: $dm-loading-bar !important;
+}
+
+html.dark-mode .usa-da-search-page {
+  // dark bitmap icons used as background images: external-link arrow, empty-state illustration
+  .usa-external-link::after,
+  .usa-external-link-alt::after,
+  .no-results-icon {
+    filter: invert(1);
+  }
+
+  // Charts: recharts draws with hard-coded svg presentation attributes; CSS rules beat those attributes.
+  .recharts-wrapper {
+    text,
+    tspan {
+      fill: $dm-text-muted !important;
+    }
+    .recharts-cartesian-grid line,
+    .recharts-cartesian-axis-line,
+    .recharts-cartesian-axis-tick-line,
+    .recharts-reference-line line {
+      stroke: $dm-border !important;
+    }
+    // series colors were chosen for a white background and are too dark on this one
+    [fill="#07648D" i] {
+      fill: #5cc4e8 !important;
+    }
+    [fill="#1B2B85" i] {
+      fill: #8ea2ff !important;
+    }
+    [fill="#2378C3" i] {
+      fill: $dm-link !important;
+    }
+  }
+}

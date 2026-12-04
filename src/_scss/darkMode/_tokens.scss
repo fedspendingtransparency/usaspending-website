@@ -1,0 +1,29 @@
+// Dark mode palette. The generator (scripts/darkMode/generateDarkMode.js) has the same values in its PALETTE
+// object; keep the two in sync.
+//
+// Measured WCAG 2.x contrast ratios (AA needs 4.5:1 for normal text, 3:1 for large text and UI components):
+//                  on card #232830   on page #1a1e24   on AI panel #18393f
+//   text    #f1f3f5      13.3              15.0                11.1
+//   muted   #c4cad2       9.0              10.1                 7.5
+//   link    #8ec8ff       8.4               9.5                 7.0
+//   red     #ff9b9b       7.4               8.3                 6.1
+//   green   #8fe0a4       9.4              10.7                 7.9
+//   amber   #ffd27a      10.4              11.8                 8.7
+//   border  #7a8491       3.9               4.4                 3.3   (UI components / field borders: needs 3:1)
+//   strong  #aab2bd       6.9               7.8                 5.8
+// Also: focus ring #fff 14.8:1 on cards (18.9:1 on #0f1114); button text #5c5c5c on white 6.7:1.
+// Re-measure after changing any value: the ratios above are computed with WCAG relative luminance.
+
+$dm-page-deep: #0f1114; // overscroll / outside the page wrapper
+$dm-page: #1a1e24; // page + section background
+$dm-surface: #232830; // cards, inputs, dropdowns
+$dm-sunken: #12151a; // pressed / track fills
+
+// loading bars: 3.5:1 against the page color (#1a1e24), visible but not glaring
+$dm-loading-bar: #6b7480;
+
+$dm-text: #f1f3f5;
+$dm-text-muted: #c4cad2;
+$dm-link: #8ec8ff;
+$dm-border: #7a8491;
+$dm-border-strong: #aab2bd;

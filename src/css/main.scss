@@ -1,1 +1,6 @@
 @import "../_scss/all";
+
+// Imported here rather than in all.scss: pages/search/searchPage.scss re-imports all.scss nested under
+// .usa-da-search-page, which would nest these (html.dark-mode ...) rules into selectors that can never match.
+@import "../_scss/components/darkModeToggle";
+@import "../_scss/darkMode/darkMode";

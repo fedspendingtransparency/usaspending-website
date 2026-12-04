@@ -1,0 +1,62 @@
+// Fixed dark mode toggle, left edge, ~3/4 of the way down the viewport.
+// 2147483647 is the largest z-index browsers support. .mobile-message__container asks for a larger
+// value that browsers clamp to the same number, so this button wins that tie by coming later in the DOM.
+// button.dark-mode-toggle (not just the class) so it out-ranks the global button/[type=button] rules, which load later
+button.dark-mode-toggle {
+  position: fixed;
+  left: 0;
+  top: 75vh;
+  top: 75dvh;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: $hit-area;
+  min-height: $hit-area;
+  margin: 0;
+  padding: rem(8);
+  border: rem(2) solid $color-white;
+  border-left: 0;
+  border-radius: 0 rem(8) rem(8) 0;
+  background: $color-primary-darker;
+  color: $color-white;
+  box-shadow: 0 rem(2) rem(8) rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+
+  .dark-mode-toggle__icon {
+    height: rem(24);
+    width: rem(24);
+  }
+
+  &:hover {
+    background: $color-black;
+  }
+  // two-tone ring so the focus indicator is visible on both light and dark pages
+  &:focus-visible {
+    outline: rem(3) solid $color-white;
+    outline-offset: 0;
+    box-shadow: 0 0 0 rem(6) $color-black;
+  }
+
+  // dark mode is on: invert the button so it is obvious how to switch back
+  &.dark-mode-toggle--on {
+    background: $color-white;
+    border-color: $color-black;
+    color: $color-black;
+    &:hover {
+      background: #ffd24d;
+    }
+  }
+
+  @include media($tablet-screen) {
+    .dark-mode-toggle__icon {
+      height: rem(28);
+      width: rem(28);
+    }
+  }
+
+  @media print {
+    display: none;
+  }
+}

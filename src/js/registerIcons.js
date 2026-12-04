@@ -130,7 +130,8 @@ import {
     faSparkles,
     faQuestion,
     faArrowsRotate,
-    faChartColumn
+    faChartColumn,
+    faCircleHalfStroke
 } from "@fortawesome/pro-solid-svg-icons";
 
 export default function registerIcons() {
@@ -264,6 +265,7 @@ export default function registerIcons() {
         faArrowsRotate,
         faChartColumn,
         faCircleCheck,
-        faCircleXmark
+        faCircleXmark,
+        faCircleHalfStroke
     );
 }
