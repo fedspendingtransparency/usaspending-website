@@ -65,7 +65,6 @@ _Custom and life-cycle scripts to execute, as defined under the `scripts` proper
 | `npm dev`    | generates static assets w/ development optimization         |
 | `npm lint`   | executes linter                                             |
 | `npm test`   | executes unit tests                                         |
-| `npm sass`   | dev server w/ scss source maps                              |
 | `npm auditLintTest` | executes auditing, linting, and testing                            |
 | `npm ci`     | clean existing Node dependencies and install dependencies   |
 | `npm run build-storybook`     | builds storybook files                         |
@@ -76,20 +75,20 @@ Docker can be used to build static site artifacts and/or run the site locally. E
 
 ```bash
 docker build -t usaspending-website . && \
-docker run --rm -v $(pwd)/public:/node-workspace/public \
+docker run --rm -v $(pwd)/dist:/node-workspace/dist \
   -e ENV \
   -e VITE_USASPENDING_API \
   -e MAPBOX_TOKEN \
   -e GA_TRACKING_ID \
   usaspending-website npm run ${ENV} && \
-docker run --rm -v $(pwd)/public:/usr/share/nginx/html:ro -p 8020:80 nginx:1.18
+docker run --rm -v $(pwd)/dist:/usr/share/nginx/html:ro -p 8020:80 nginx:1.18
 ```
 
 _The first two steps can take 5+ minutes each, so this could be a total of ~10 minutes before ready._
 
 What this does:
 1. Ensure your `usaspending-website` Docker image has the latest dependencies:
-1. Generate and bundle static artifacts and output to `./public`
+1. Generate and bundle static artifacts and output to `./dist`
 1. Mount the static artifacts to a running container of an nginx image and host at port `8020`
 
 

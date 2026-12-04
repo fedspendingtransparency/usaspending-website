@@ -50,7 +50,8 @@ export default defineConfig(({ command, mode }) => {
     // Load environment variables based on the current mode (e.g., .env.production)
     const env = loadEnv(mode, process.cwd(), '');
     const apiUrl = env.VITE_USASPENDING_API || env.USASPENDING_API || 'https://api.usaspending.gov/api/';
-    const appEnv = env.ENV || 'qat';
+    // dev server/dev builds default to qat; production builds default to prod so an unset ENV never ships QAT config
+    const appEnv = env.ENV || (mode === 'development' ? 'qat' : 'prod');
     // Storybook merges this config into its own; skip the app-shell plugins it doesn't need (and that conflict with its MDX handling)
     const isStorybook = process.env.STORYBOOK === 'true';
     // Shared options used in both development and production
@@ -176,7 +177,7 @@ export default defineConfig(({ command, mode }) => {
         ...sharedConfig,
         build: {
             ...sharedConfig.build,
-            sourcemap: true,
+            sourcemap: isDevMode,
             minify: !isDevMode,
             cssCodeSplit: true,
             // dev builds keep the existing dist (previous behavior)
@@ -200,7 +201,7 @@ export default defineConfig(({ command, mode }) => {
             cors: true,
             proxy: {
                 '/api': {
-                    target: apiUrl,
+                    target: apiUrl.replace(/\/+$/, ''),
                     changeOrigin: true,
                     rewrite: (reqPath) => reqPath.replace(/^\/api/, '')
                 }
