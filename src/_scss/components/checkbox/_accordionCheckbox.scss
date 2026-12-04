@@ -1,6 +1,6 @@
 .filter-item-wrap {
   .autocomplete__input {
-    @include display(flex);
+    display: flex;
     width: 100%;
     padding-bottom: rem(20);
     position: relative;
@@ -25,8 +25,8 @@
     }
 
     .search-icon {
-      @include flex(0 0 auto);
-      @include align-self(center);
+      flex: 0 0 auto;
+      align-self: center;
       position: absolute;
       width: rem(16);
       height: rem(16);
@@ -36,8 +36,8 @@
     }
 
     .icon {
-      @include flex(0 0 auto);
-      @include align-self(center);
+      flex: 0 0 auto;
+      align-self: center;
       justify-self: center;
       position: absolute;
       height: rem(16);
@@ -64,9 +64,9 @@
 
         button.toggle {
           @include button-unstyled;
-          @include display(flex);
-          @include align-items(center);
-          @include flex(1 1 auto);
+          display: flex;
+          align-items: center;
+          flex: 1 1 auto;
           padding: rem(4);
           margin-left: rem(-4);
         }

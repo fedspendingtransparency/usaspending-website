@@ -1,23 +1,23 @@
 .summary-status {
   @import "../../../mixins/moreOptionsBtn";
-  @include display(flex);
-  @include justify-content(flex-end);
+  display: flex;
+  justify-content: flex-end;
 
-  @include flex(1 1 auto);
+  flex: 1 1 auto;
 
   ul.summary-status-items {
     @include unstyled-list;
     padding: rem(5) 0;
 
     li {
-      @include display(flex);
-      @include justify-content(flex-start);
+      display: flex;
+      justify-content: flex-start;
       padding: 0 0 rem(4);
       width: 100%;
 
       .format-item {
-        @include display(flex);
-        @include flex-direction(row);
+        display: flex;
+        flex-direction: row;
 
         .item-label {
           color: #cef233;
@@ -41,12 +41,12 @@
 
     ul.summary-status-items {
       li {
-        @include justify-content(flex-start);
+        justify-content: flex-start;
         padding: rem(16) 0;
 
         .format-item {
-          @include display(flex);
-          @include flex-direction(row);
+          display: flex;
+          flex-direction: row;
 
           .item-label {
             color: #cef233;
@@ -66,9 +66,9 @@
   @include media($medium-screen) {
     width: auto;
     ul.summary-status-items {
-      @include display(flex);
-      @include flex(0 0 auto);
-      @include align-items(flex-end);
+      display: flex;
+      flex: 0 0 auto;
+      align-items: flex-end;
 
       li {
         border-right: 1px solid rgba($color-white, 0.3);
@@ -76,9 +76,9 @@
         padding: 0;
 
         .format-item {
-          @include display(flex);
-          @include flex-direction(column);
-          @include flex(1 0 rem(180));
+          display: flex;
+          flex-direction: column;
+          flex: 1 0 rem(180);
 
           padding: 0 $global-padding * 4;
           .item-label {

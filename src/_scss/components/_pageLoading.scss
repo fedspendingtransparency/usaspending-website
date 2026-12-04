@@ -1,8 +1,8 @@
 .page__loading {
-  @include display(flex);
-  @include align-items(center);
-  @include justify-content(center);
-  @include flex(1 1 auto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
   min-height: 50vh;
   .page__ellipsis-container {
     width: 1px;

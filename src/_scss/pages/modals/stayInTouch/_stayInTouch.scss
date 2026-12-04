@@ -3,7 +3,7 @@
   .usa-dt-modal__header {
     height: rem(83);
     .usa-dt-modal__title {
-      @include justify-content(flex-start);
+      justify-content: flex-start;
     }
   }
   .usa-dt-modal__body {

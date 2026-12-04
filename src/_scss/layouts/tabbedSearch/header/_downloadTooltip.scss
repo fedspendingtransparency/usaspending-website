@@ -19,10 +19,10 @@
   }
 
   .hover-content {
-    @include display(flex);
-    @include flex-direction(row);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
     position: relative;
 
     background-color: $color-gold-lightest;
@@ -32,8 +32,8 @@
     padding: rem(10);
 
     .icon {
-      @include flex(0 0 auto);
-      @include align-self(flex-start);
+      flex: 0 0 auto;
+      align-self: flex-start;
       width: rem(25);
       height: rem(25);
       margin-right: rem(10);
@@ -45,7 +45,7 @@
     }
 
     .message {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       text-align: left;
       color: $color-base;
       font-size: $smallest-font-size;
@@ -65,7 +65,7 @@
 
   // inherit from the standard tooltip arrow style
   $color-tooltip-border: $color-gold-light;
-  @import "components/visualizations/tooltip/_arrow";
+  @import "../../../components/visualizations/tooltip/_arrow";
   .tooltip-pointer {
     // override the coloring
     &:after {

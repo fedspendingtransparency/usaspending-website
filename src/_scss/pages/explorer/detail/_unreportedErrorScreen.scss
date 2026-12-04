@@ -1,7 +1,7 @@
 .explorer-unreported {
-  @include display(flex);
-  @include justify-content(center);
-  @include align-items(center);
+  display: flex;
+  justify-content: center;
+  align-items: center;
   margin: rem(50) 0 rem(15) 0;
 
   .explorer-unreported__top {
@@ -11,7 +11,7 @@
 
   .explorer-unreported__icon {
     margin-right: rem(10);
-    @include align-self(center);
+    align-self: center;
 
     svg {
       width: rem(30);

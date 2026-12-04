@@ -11,8 +11,31 @@ const presets = [
     ]
 ];
 
+// Jest (CommonJS) can't parse Vite-only `import.meta`; stub it so modules that use
+// import.meta.glob() / import.meta.env load under test. Only applied when NODE_ENV === 'test'.
+const stubViteImportMeta = ({ types: t }) => ({
+    visitor: {
+        CallExpression(path) {
+            const callee = path.get('callee');
+            if (callee.isMemberExpression() &&
+                callee.get('object').isMetaProperty() &&
+                callee.get('property').isIdentifier({ name: 'glob' })) {
+                path.replaceWith(t.objectExpression([]));
+            }
+        },
+        MetaProperty(path) {
+            if (path.node.meta.name === 'import' && path.node.property.name === 'meta') {
+                path.replaceWith(t.objectExpression([
+                    t.objectProperty(t.identifier('env'), t.memberExpression(t.identifier('process'), t.identifier('env')))
+                ]));
+            }
+        }
+    }
+});
+
 const plugins = [
-    // 'babel-plugin-react-compiler',
+    ...(process.env.NODE_ENV === 'test' ? [stubViteImportMeta] : []),
+    // 'babel-plugin-react-compiler', (package removed; re-add it to enable the React Compiler)
     [
         "module-resolver",
         {

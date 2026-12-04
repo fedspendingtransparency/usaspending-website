@@ -42,7 +42,7 @@
   .tooltip-wrapper {
     display: none;
     @media (min-width: $tablet-screen) {
-      @include display(flex);
+      display: flex;
       white-space: normal;
     }
   }
@@ -58,19 +58,19 @@
     text-align: center;
   }
 
-  @import "pages/award/table/_table";
-  @import "pages/search/results/table/_tableTypes";
-  @import "resultsTablePicker";
+  @import "../../../pages/award/table/_table";
+  @import "../../../pages/search/results/table/_tableTypes";
+  @import "./resultsTablePicker";
   @import "../../search/results/table/tableMessages";
 
   .table-types {
-    @include display(flex);
+    display: flex;
     @media (max-width: $tablet-screen) {
       display: none;
     }
 
     .table-type-toggle {
-      @include display(flex);
+      display: flex;
       .tab-content span {
         margin-right: math.div($global-margin * 2, 3);
       }

@@ -72,7 +72,7 @@
       }
 
       .map__filters-header {
-        @include display(flex);
+        display: flex;
         font-size: $font-size-14;
         font-weight: $font-semibold;
         letter-spacing: 0;
@@ -80,7 +80,7 @@
         transition: 2s;
 
         .map__filters-header__title {
-          @include display(flex);
+          display: flex;
           font-size: 1.4rem;
           letter-spacing: 0;
           line-height: 1.8rem;
@@ -151,7 +151,7 @@
 
   @import "./map/map";
   .visualization-tooltip {
-    @import "components/visualizations/tooltip/_dataVizTooltip";
+    @import "../../../../../components/visualizations/tooltip/_dataVizTooltip";
   }
   //HIDE THE MAPBOX COMPASS CONTROLS
   & .mapboxgl-ctrl-compass {
@@ -168,7 +168,7 @@
   }
 
   @import "./_message";
-  @import "components/Note";
+  @import "../../../../../components/Note";
 
   .default-note {
     padding-top: 0;

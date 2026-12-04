@@ -5,11 +5,11 @@
 
 import React from 'react';
 
-import { awardDownloadOptions } from 'dataMapping/bulkDownload/bulkDownloadOptions';
+import { awardDownloadOptions } from '../../../dataMapping/bulkDownload/bulkDownloadOptions';
 import { useSelector } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { stateTitleCase } from "../../../features/state/stateHelper";
-const dayjs = require('dayjs');
+import dayjs from 'dayjs';
 
 const AwardsUserSelections = () => {
     const awards = useSelector((state) => state.bulkDownload.awards);

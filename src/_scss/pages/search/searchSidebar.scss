@@ -1,3 +1,4 @@
+@use "sass:color";
 .search-sidebar {
   @import "./_searchOption";
   @import "./_searchSubmit";
@@ -20,8 +21,8 @@
     display: none;
     @include media($small-screen) {
       display: inline-table;
-      @include align-items(left);
-      @include justify-content(flex-start);
+      align-items: left;
+      justify-content: flex-start;
       position: relative;
       border-bottom: rem(1) solid $color-gray-lighter;
       height: rem(70);
@@ -35,7 +36,7 @@
         padding-bottom: rem(16);
         & .sidebar-title_advanced-search {
           @include h6;
-          @include flex(1 1 auto);
+          flex: 1 1 auto;
           color: $color-gray;
           font-size: rem(19);
           line-height: rem(21);
@@ -43,11 +44,11 @@
           margin: 0;
         }
         & .filter-icon {
-          @include flex(0 0 auto);
+          flex: 0 0 auto;
           width: rem(16);
           margin-right: rem(8);
           & .usa-da-icon-filter {
-            fill: lighten($color-gray, 15%);
+            fill: color.adjust($color-gray, $lightness: 15%);
             width: rem(16);
             margin-top: rem(4);
           }
@@ -55,7 +56,7 @@
       }
       & .sidebar-title {
         @include h6;
-        @include flex(1 1 auto);
+        flex: 1 1 auto;
         color: $color-gray;
         font-size: rem(19);
         line-height: rem(21);
@@ -64,13 +65,13 @@
       }
 
       & .filter-icon {
-        @include flex(0 0 auto);
+        flex: 0 0 auto;
         display: table-cell;
         width: rem(16);
         padding-right: rem(8);
         margin-right: rem(8);
         & .usa-da-icon-filter {
-          fill: lighten($color-gray, 15%);
+          fill: color.adjust($color-gray, $lightness: 15%);
           width: rem(16);
           margin-top: rem(5);
         }

@@ -6,7 +6,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { currentFiscalYear } from 'helpers/fiscalYearHelper';
-import { bindActionCreators } from 'redux';
+import { bindActionCreators } from "redux";
 import { connect } from 'react-redux';
 import { Set } from 'immutable';
 import { flowRight } from 'lodash-es';

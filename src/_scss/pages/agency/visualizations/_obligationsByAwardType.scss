@@ -74,8 +74,8 @@
           padding: rem(4) rem(6);
           &:first-child {
             > div {
-              @include display(flex);
-              @include align-items(center);
+              display: flex;
+              align-items: center;
             }
           }
           .award-type-tooltip__table-data {

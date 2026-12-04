@@ -20,12 +20,12 @@
 .explorer-item-animation-enter,
 .explorer-item-animation-enter-active {
   opacity: 0;
-  @include animation(trailItemFadeIn 0.2s 0.55s ease-in forwards);
+  animation: trailItemFadeIn 0.2s 0.55s ease-in forwards;
 }
 
 .explorer-item-animation-exit,
 .explorer-item-animation-exit-active {
-  @include animation(trailItemFadeOut 0.2s ease-in forwards);
+  animation: trailItemFadeOut 0.2s ease-in forwards;
 }
 
 .explorer-dots-animation-enter,
@@ -33,33 +33,33 @@
   .small-dot {
     opacity: 0;
 
-    @include animation(trailItemFadeIn 0.2s ease-in forwards);
-    @include animation-delay(0s);
+    animation: trailItemFadeIn 0.2s ease-in forwards;
+    animation-delay: 0s;
     &:nth-child(2) {
-      @include animation-delay(0.05s);
+      animation-delay: 0.05s;
     }
     &:nth-child(3) {
-      @include animation-delay(0.1s);
+      animation-delay: 0.1s;
     }
     &:nth-child(4) {
-      @include animation-delay(0.15s);
+      animation-delay: 0.15s;
     }
     &:nth-child(5) {
-      @include animation-delay(0.2s);
+      animation-delay: 0.2s;
     }
     &:nth-child(6) {
-      @include animation-delay(0.25s);
+      animation-delay: 0.25s;
     }
     &:nth-child(7) {
-      @include animation-delay(0.3s);
+      animation-delay: 0.3s;
     }
     &:nth-child(8) {
-      @include animation-delay(0.35s);
+      animation-delay: 0.35s;
     }
   }
 }
 
 .explorer-dots-animation-exit,
 .explorer-dots-animation-exit-active {
-  @include animation(trailItemFadeOut 0.2s 0.15s ease-in forwards);
+  animation: trailItemFadeOut 0.2s 0.15s ease-in forwards;
 }

@@ -21,10 +21,10 @@
   width: 100%;
 }
 .mobile-nav-header {
-  @include display(flex);
-  @include justify-content(space-between);
-  @include flex-direction(row);
-  @include align-items(center);
+  display: flex;
+  justify-content: space-between;
+  flex-direction: row;
+  align-items: center;
 
   margin: rem(0) rem(16);
   @media (min-width: $tablet-screen) {
@@ -56,12 +56,12 @@
   }
 
   .mobile-nav-header__logo {
-    @include flex(0 1 auto);
+    flex: 0 1 auto;
     position: relative;
   }
 
   .mobile-nav-header__close {
-    @include flex(0 0 auto);
+    flex: 0 0 auto;
     position: relative;
     height: rem(26);
     width: rem(26);
@@ -95,9 +95,9 @@
 .mobile-dropdown {
   button.mobile-dropdown__parent {
     @include button-unstyled;
-    @include display(flex);
-    @include align-items(center);
-    @include justify-content(space-between);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     position: relative;
     color: $gray-90;
     font-size: $font-size-16;
@@ -113,11 +113,11 @@
     .mobile-dropdown__parent-label {
       display: flex;
       text-align: left;
-      @import "components/_newBadge.scss";
+      @import "../../../../../components/_newBadge.scss";
     }
 
     .mobile-dropdown__parent-icon {
-      @include flex(0 0 auto);
+      flex: 0 0 auto;
       display: contents;
       color: $theme-color-1;
       margin-left: auto;

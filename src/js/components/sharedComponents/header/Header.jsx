@@ -3,10 +3,10 @@ import { useLocation } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import dayjs from 'dayjs';
 
-import GlossaryContainer from 'containers/glossary/GlossaryContainer';
-import GlobalModalContainer from 'containers/globalModal/GlobalModalContainer';
-import AboutTheDataContainer from "containers/aboutTheDataSidebar/AboutTheDataContainer";
-import bannerContent from "ActiveBanners";
+import GlossaryContainer from '../../../containers/glossary/GlossaryContainer';
+import GlobalModalContainer from '../../../containers/globalModal/GlobalModalContainer';
+import AboutTheDataContainer from "../../../containers/aboutTheDataSidebar/AboutTheDataContainer";
+import bannerContent from '../../../ActiveBanners';
 import MegaMenuWrapper from '../megaMenu/MegaMenuWrapper';
 import GovBanner from "./GovBanner";
 import InfoBanner from './InfoBanner';

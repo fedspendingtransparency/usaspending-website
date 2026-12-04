@@ -20,20 +20,20 @@ svg.loading-bars {
     }
   }
 
-  @include animation(loading-bars-loading 0.2s ease-in forwards);
+  animation: loading-bars-loading 0.2s ease-in forwards;
 
   rect {
     fill: $color-gray-light;
-    @include animation(loading-bar-animation 1s infinite ease-in-out both);
+    animation: loading-bar-animation 1s infinite ease-in-out both;
 
     &.bar-two {
-      @include animation-delay(-0.6s);
+      animation-delay: -0.6s;
     }
     &.bar-three {
-      @include animation-delay(-0.9s);
+      animation-delay: -0.9s;
     }
     &.bar-four {
-      @include animation-delay(-0.3s);
+      animation-delay: -0.3s;
     }
   }
 }

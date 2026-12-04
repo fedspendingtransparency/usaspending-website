@@ -1,9 +1,11 @@
 import React, { useEffect, useState, memo } from 'react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Link, useLocation } from 'react-router';
-import Analytics from 'helpers/analytics/Analytics';
+import Analytics from '../../../helpers/analytics/Analytics';
 import MobileNav from './mobile/MobileNav';
 import MegaMenu from "./MegaMenu";
+import logo from 'img/logo.png';
+import logo2x from 'img/logo@2x.png';
 
 // eslint-disable-next-line prefer-arrow-callback
 const MegaMenuWrapper = memo(function MegaMenuWrapper() {
@@ -77,8 +79,8 @@ const MegaMenuWrapper = memo(function MegaMenuWrapper() {
                             onClick={clickedHeaderLink}>
                             <img
                                 className="site-logo__image"
-                                src="img/logo.png"
-                                srcSet="img/logo.png 1x, img/logo@2x.png 2x"
+                                src={logo}
+                                srcSet={`${logo} 1x, ${logo2x} 2x`}
                                 alt="USAspending.gov" />
                         </Link>
                     </div>

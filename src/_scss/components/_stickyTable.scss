@@ -141,9 +141,9 @@
     }
   }
   .usa-dt-pagination__wrapper {
-    @include justify-content(center); // center on mobile
+    justify-content: center; // center on mobile
     @media (min-width: $tablet-screen) {
-      @include justify-content(flex-end);
+      justify-content: flex-end;
     }
     .pager {
       padding: rem(20); // extra padding on mobile

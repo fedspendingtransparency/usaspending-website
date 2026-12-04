@@ -46,17 +46,17 @@
 
   @media (min-width: $tablet-screen) {
     .table-utility {
-      @include display(flex);
-      @include flex-direction(row);
-      @include justify-content(space-between);
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
 
       .table-utility__left {
         width: 50%;
       }
 
       .table-utility__right {
-        @include display(flex);
-        @include align-items(center);
+        display: flex;
+        align-items: center;
 
         .download__button-wrapper {
           span {
@@ -76,7 +76,7 @@
     }
   }
 
-  @import "components/Note";
+  @import "../../../components/Note";
 
   .default-note {
     margin: 0;
@@ -87,4 +87,4 @@
   }
 }
 
-@import "pages/covid19/_unlinkedData";
+@import "../../../pages/covid19/_unlinkedData";
