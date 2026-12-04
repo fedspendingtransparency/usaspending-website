@@ -5,6 +5,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import PropTypes from 'prop-types';
@@ -103,6 +104,33 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
 
     const request = useRef();
     const wasCancelled = useRef(false);
+
+    // query submitted from the homepage hero (NLHeroSearch), consumed once on mount
+    const location = useLocation();
+    const navigate = useNavigate();
+    const initialQuery = useRef(
+        location.state?.nlQuery ?
+            sanitizeNLInput(location.state.nlQuery).trim().slice(0, NL_INPUT_MAX_CHARS) :
+            ''
+    );
+
+    useEffect(() => {
+        if (initialQuery.current) {
+            setText(initialQuery.current);
+        }
+    }, []);
+
+    // wait until `text` has rendered so the request is built with the hero's query
+    useEffect(() => {
+        if (initialQuery.current && text === initialQuery.current) {
+            initialQuery.current = '';
+            // drop the hero's query from the history entry so a refresh or back/forward
+            // doesn't re-run it; the URL keeps only its query params (e.g. ?hash=)
+            navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+            startNLSearch();
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [text]);
 
     const handleCancelQuery = () => {
         wasCancelled.current = true;

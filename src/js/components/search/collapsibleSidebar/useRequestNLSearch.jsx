@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery, experimental_streamedQuery as streamedQuery, useQueryClient } from '@tanstack/react-query';
 import GlobalConstants from 'GlobalConstants';
 import Analytics from '../../../helpers/analytics/Analytics';
@@ -16,7 +17,16 @@ const startTimer = () => {
     return () => Math.round(performance.now() - start);
 };
 
+let searchInstanceCount = 0;
+
+// defined outside the hook so the counter mutation isn't made within render scope
+const createQueryKey = () => ['nl-search-stream', ++searchInstanceCount];
+
 const useRequestNLSearch = (prompt, method) => {
+    // unique key per hook instance so a remounted page (e.g. arriving from the homepage hero)
+    // never picks up the previous search's cached stream
+    const [queryKey] = useState(createQueryKey);
+
     const requestHeader = {
         method: 'POST',
         headers: headers,
@@ -24,7 +34,7 @@ const useRequestNLSearch = (prompt, method) => {
     };
 
     const { data, refetch, isFetching, isError, isSuccess } = useQuery({
-        queryKey: ['nl-search-stream'],
+        queryKey,
         enabled: false,
         retry: false,
         queryFn: streamedQuery({
@@ -78,13 +88,13 @@ const useRequestNLSearch = (prompt, method) => {
     const queryClient = useQueryClient();
 
     const cancelQuery = () => {
-        queryClient.cancelQueries({ queryKey: ['nl-search-stream'] })
-            .then(() => queryClient.setQueryData(['nl-search-stream'], []));
+        queryClient.cancelQueries({ queryKey })
+            .then(() => queryClient.setQueryData(queryKey, []));
     };
 
     const clearNLCache = () => {
         queryClient.removeQueries({
-            queryKey: ['nl-search-stream'],
+            queryKey,
             exact: true
         });
     };
