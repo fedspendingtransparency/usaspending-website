@@ -25,6 +25,16 @@ import { NATURAL_LANGUAGE } from '../collapsibleSidebar/SidebarConstants';
 
 const DEFAULT_ICON_PATH = '../../../../img/magnifying-glass-white.svg';
 
+const propmptTemplates = [
+    'Show awards that went to [recipient].',
+    'Show federal spending during [time period].',
+    'Show awards with a place of performance in [location].',
+    'Show federal spending in [industry].',
+    'Show me [award type(s)] over the past 5 years.'
+];
+
+const placeholdersDisableArray = propmptTemplates.map((str) => str.match(/\[[^\]]+]/)[0]);
+
 const propTypes = {
     isFilters: PropTypes.bool
 };
@@ -130,13 +140,18 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
         dispatch(setSidebarContent(NATURAL_LANGUAGE));
         dispatch(setIsSearchActive(true));
     };
+
+    const nlSearchSuggestionsIconLabel = `Search ${isFilters ? 'federal awards' : 'government spending'} using Smart Assist`;
+
+    const disableNLSearchButton = placeholdersDisableArray.some((sub) => inputValue.includes(sub));
+
     return (
         <section className={`search-gov-spending__section ${isFilters ? ' filter-spacing' : ''}`}>
             <FlexGridRow className="search-gov-spending__row">
                 <div className="search-gov-spending__label-icon-container">
                     <NLSearchSuggestionsIcon
                         variant="gov-spending"
-                        label="Search government spending using AI"
+                        label={nlSearchSuggestionsIconLabel}
                         icon="sparkles" />
                 </div>
                 <div id="animated-tour-step5" className="search-gov-spending__link">
@@ -159,7 +174,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                 </div>
                 {isFilters && (
                     <>
-                        <span className="search-gov-spending__question">What questions do you have about federal award spending data?</span>
+                        <span className="search-gov-spending__question">Find information about contracts, grants, loans, and other government spending</span>
                         <div className="search-gov-spending__input-container">
                             <div className="search-gov-spending__clear-container">
                                 <input
@@ -170,7 +185,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                                     id="nl-input"
                                     value={inputValue}
                                     onChange={handleInputChange}
-                                    placeholder="Type a question about government spending, or choose a sample prompt below." />
+                                    placeholder="Type a request for award information, or choose from a category below." />
                                 {inputValue.length > 0 && (
                                     <button
                                         className="clear-button"
@@ -182,7 +197,13 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                                     </button>
                                 )}
                             </div>
-                            <button onClick={onClick} className="search-gov-spending__input-button">
+                            <button
+                                onClick={onClick}
+                                className="search-gov-spending__input-button"
+                                disabled={disableNLSearchButton}
+                                aria-label={`Smart Assist search button.${
+                                    disableNLSearchButton ? ' Replace the [bracketed] text to search.' : ''
+                                }`}>
                                 <img src={DEFAULT_ICON_PATH} alt="Icon for Search Button" />
                             </button>
                         </div>
@@ -193,31 +214,31 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
 
                             <div className="search-gov-spending__button-container">
                                 <button
-                                    value="How much federal spending went to [recipient]?"
+                                    value={propmptTemplates[0]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Recipient
                                 </button>
                                 <button
-                                    value="What agencies received funding during [time period]?"
+                                    value={propmptTemplates[1]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Time Period
                                 </button>
                                 <button
-                                    value="How much federal funding did [my state] receive?"
+                                    value={propmptTemplates[2]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Location
                                 </button>
                                 <button
-                                    value="How much federal funding went to [industry]?"
+                                    value={propmptTemplates[3]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Industry
                                 </button>
                                 <button
-                                    value="What [contracts/grants] did the Health Care Industry receive?"
+                                    value={propmptTemplates[4]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Award Type

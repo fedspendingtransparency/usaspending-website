@@ -227,11 +227,6 @@
           line-height: 150%;
           color: $gray-90;
           font-weight: $font-normal;
-          .hint-user-replace {
-            pointer-events: none;
-            font-weight: $font-semibold;
-            color: $blue-60v;
-          }
         }
         &:first-of-type {
           margin-top: rem(4);
@@ -243,10 +238,6 @@
         &:active {
           p {
             color: $color-white;
-            .hint-user-replace {
-              pointer-events: none;
-              color: $color-white;
-            }
           }
         }
         &:hover {
