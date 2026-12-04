@@ -150,15 +150,7 @@
       overflow-y: auto;
       width: 100%;
 
-      .sidebar-heading {
-        color: $gray-60;
-        font-size: $font-size-12;
-        text-transform: uppercase;
-        line-height: $base-line-height;
-        font-weight: $font-semibold;
-        width: 100%;
-        padding: 0 rem(24);
-      }
+
 
       .sidebar-message {
         --msg-bg: #{$cyan-5};
@@ -253,14 +245,6 @@
         }
       }
 
-      .sidebar-example {
-        color: $gray-60;
-        font-size: $font-size-12;
-        text-transform: uppercase;
-        line-height: 150%;
-        font-weight: $font-semibold;
-        width: 100%;
-      }
       .sidebar-default-hint {
         text-align: left;
         margin: 0;
@@ -739,4 +723,19 @@
   .tooltip-popover-container {
     display: none !important;
   }
+}
+
+// Needs the #main-content id to beat `.usa-da-search-page #main-content h1-h6` overrides.
+#main-content .search-collapsible-sidebar-container .sidebar-nl-container h3.sidebar-example {
+  margin: 0;
+  color: $gray-60;
+  font-size: $font-size-12;
+  text-transform: uppercase;
+  line-height: 150%;
+  font-weight: $font-semibold;
+  width: 100%;
+}
+
+#main-content .search-collapsible-sidebar-container .sidebar-nl-container.response h3.sidebar-example {
+  padding: 0 rem(24);
 }

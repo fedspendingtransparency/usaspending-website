@@ -31,7 +31,10 @@ export const truncateItemCount = (itemCount) => {
 };
 
 const { SEARCH, FALLBACK } = OPERATION;
-const { BLOCKED, UNSUPPORTED } = VARIANT;
+const { COMPLETE, ERROR, BLOCKED, UNSUPPORTED } = VARIANT;
+
+const COMPLETE_OPERATIONS = new Set([SEARCH, FALLBACK]);
+const FINISHED_VARIANTS = new Set([COMPLETE, ERROR, BLOCKED, UNSUPPORTED]);
 
 const MESSAGE_CONFIG = [
     {
@@ -54,3 +57,6 @@ export const getMessageConfig = ({ operation, variant }) => MESSAGE_CONFIG
     .find((c) => c.operation === operation && c.variant === variant);
 
 export const hasSidebarMessage = (item) => Boolean(getMessageConfig(item));
+
+export const isResponseComplete = ({ operation, variant }) =>
+    COMPLETE_OPERATIONS.has(operation) && FINISHED_VARIANTS.has(variant);

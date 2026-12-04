@@ -6,24 +6,21 @@
 import React, { useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
-import { hasSidebarMessage } from 'helpers/search/collapsiblesidebarHelper';
+import { hasSidebarMessage, isResponseComplete } from 'helpers/search/collapsiblesidebarHelper';
 import NLDefaultHint from './NLDefaultHint';
 import NLSearchButton from './NLSearchButton';
 import NLSearchSuggestionsIcon from '../naturalLanguage/NLSearchSuggestionsIcon';
 import { setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
 import { buildResponseState } from '../../../helpers/search/naturalLanguage/searchResponseHelper';
 import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitizeNLInput';
-import { NL_INPUT_MAX_CHARS, OPERATION, VARIANT } from './NLConstants';
+import { NL_INPUT_MAX_CHARS, VARIANT } from './NLConstants';
 import animatedTour from './NLAnimatedTour';
 import Analytics from '../../../helpers/analytics/Analytics';
 import NLSidebarMessage from './NLSidebarMessage';
 
-const { SEARCH, FALLBACK } = OPERATION;
-const { COMPLETE, ERROR, BLOCKED, UNSUPPORTED } = VARIANT;
+const { BLOCKED } = VARIANT;
 
 const MAX_CHARS = NL_INPUT_MAX_CHARS;
-const COMPLETE_OPERATIONS = new Set([SEARCH, FALLBACK]);
-const FINISHED_VARIANTS = new Set([COMPLETE, ERROR, BLOCKED, UNSUPPORTED]);
 
 const propTypes = {
     hintOnClick: PropTypes.func,
@@ -47,15 +44,35 @@ const NLSidebarContent = ({
 
     const dispatch = useDispatch();
 
-    const isResponseComplete = ({ operation, variant }) =>
-        COMPLETE_OPERATIONS.has(operation) && FINISHED_VARIANTS.has(variant);
-
     const responseState = useMemo(
         () => buildResponseState(data),
         [data]
     );
 
     const isInProgress = responseState.items.some(({ variant }) => variant !== BLOCKED);
+
+    // Split the streamed items so the "Results" heading can be rendered once, outside the loop.
+    // Keep the original index so React keys stay stable as the stream grows.
+    const indexedItems = responseState.items.map((item, index) => ({ item, index }));
+    const progressItems = indexedItems.filter(({ item }) => !isResponseComplete(item));
+    const resultItems = indexedItems.filter(({ item }) => isResponseComplete(item));
+
+    const renderItem = ({ item, index }) => {
+        const isComplete = isResponseComplete(item);
+        return (
+            <React.Fragment key={`${item.toolId ?? 'search'}-${index}`}>
+                {hasSidebarMessage(item) ?
+                    (
+                        <NLSidebarMessage {...item} />
+                    ) :
+                    (
+                        <div style={{ marginTop: isComplete ? '4px' : '' }}>
+                            <NLSearchSuggestionsIcon {...item} />
+                        </div>
+                    )}
+            </React.Fragment>
+        );
+    };
 
     const reset = () => {
         setText('');
@@ -119,36 +136,20 @@ const NLSidebarContent = ({
             {/* eslint-disable-next-line @stylistic/multiline-ternary */}
             { isSearchActive ? (
                 <div className="sidebar-nl-container response">
-                    <span className="sidebar-heading">Your Search: </span>
+                    <h3 className="sidebar-example">Your Search: </h3>
                     <p className="sidebar-text semibold">{text}</p>
-                    {isInProgress && <span className="sidebar-heading">Progress: </span>}
+                    {isInProgress && <h3 className="sidebar-example">Progress: </h3>}
                     <div className="sidebar-body-row response">
-                        {responseState.items.map((item, index) => {
-                            const isComplete = isResponseComplete(item);
-                            const hasMessage = hasSidebarMessage(item);
-                            return (
-                                // eslint-disable-next-line react/no-array-index-key
-                                <React.Fragment key={`${item.toolId ?? 'search'}-${index}`}>
-                                    {isComplete && <span className="sidebar-heading">Results</span>}
-                                    {hasMessage ?
-                                        (
-                                            <NLSidebarMessage {...item} />
-                                        ) :
-                                        (
-                                            <div style={{ marginTop: isComplete ? '4px' : '' }}>
-                                                <NLSearchSuggestionsIcon {...item} />
-                                            </div>
-                                        )}
-                                </React.Fragment>
-                            );
-                        })}
+                        {progressItems.map(renderItem)}
+                        {resultItems.length > 0 && <h3 className="sidebar-example">Results</h3>}
+                        {resultItems.map(renderItem)}
                     </div>
                 </div>
             ) : (
                 <div className="sidebar-nl-container">
                     <p className="sidebar-text">Describe the award spending you’d like to find, and Smart Assist will make filter selections for you. <button className="sidebar-nl-tutorial-start" onClick={handleStartTutorial}>Begin tutorial</button></p>
                     <div id="animated-tour-step3" className="sidebar-body-row">
-                        <span className="sidebar-example">Example Prompts: </span>
+                        <h3 className="sidebar-example">Example Prompts: </h3>
                         <NLDefaultHint onClick={hintOnClick} hint={<p>Grants to universities in <span tabIndex={-1} className="hint-user-replace">[state]</span> in fiscal year <span tabIndex={-1} className="hint-user-replace">[YYYY]</span></p>} />
                         <NLDefaultHint onClick={hintOnClick} hint={<p>Department of Defense contracts over <span tabIndex={-1} className="hint-user-replace">[award amount]</span> in <span tabIndex={-1} className="hint-user-replace">[state]</span></p>} />
                         <NLDefaultHint onClick={hintOnClick} hint={<p><span tabIndex={-1} className="hint-user-replace">[Spending category] </span>awards from <span tabIndex={-1} className="hint-user-replace">[agency]</span></p>} />
