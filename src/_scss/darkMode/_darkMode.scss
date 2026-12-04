@@ -59,6 +59,18 @@ html.dark-mode .usa-da-search-page svg.usda-loading-bars rect {
   fill: $dm-loading-bar !important;
 }
 
+// Placeholder text of the Smart Assist fields. Neither has placeholder styling of its own, so they use the browser
+// default (#757575), which is only 3.2:1 on the widget's dark card and 2.4:1 on the sidebar textarea (WCAG 1.4.3 needs
+// 4.5:1 for placeholder text). The muted text color is 9:1 on the card and 6.7:1 on the textarea, and stays visibly
+// dimmer than typed text (#f1f3f5). opacity: 1 stops Firefox from dimming it again.
+html.dark-mode .usa-da-search-page {
+  .search-gov-spending__input::placeholder,
+  .sidebar-textarea::placeholder {
+    color: $dm-text-muted;
+    opacity: 1;
+  }
+}
+
 html.dark-mode .usa-da-search-page {
   // dark bitmap icons used as background images: external-link arrow, empty-state illustration
   .usa-external-link::after,
