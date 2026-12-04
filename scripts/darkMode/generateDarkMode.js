@@ -94,7 +94,7 @@ const ISLAND_BORDER = '#757575';
 const SKIP_AT_RULES = /keyframes|font-face|page|counter-style/;
 // colors (and url(...) so colors inside urls are skipped) anywhere in a value, for recoloring gradient stops
 const GRADIENT_TOKEN = /url\([^)]*\)|#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|\b(?:white|black)\b/gi;
-const COLOR_TOKEN = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|\b(?:white|black)\b/g;
+const COLOR_TOKEN = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|\b(?:white|black)\b/gi;
 
 const isHue = (h, from, to) => h >= from && h <= to;
 
@@ -383,17 +383,16 @@ const collect = (css, selectorFilter, bucket, seen) => {
 const render = (entries) => {
     const lines = [];
     let openContext = '';
+    // contexts are the enclosing at-rules, outermost first, joined with ' | '; every one of them is opened and closed
     const closeContext = () => {
-        if (openContext) lines.push('}');
+        if (openContext) lines.push('}'.repeat(openContext.split(' | ').length));
         openContext = '';
     };
     entries.forEach(({ context, selectors, body }) => {
         if (context !== openContext) {
             closeContext();
             if (context) {
-                // nested at-rules were joined with ' | ' (only @media/@supports occur in practice)
-                const [first] = context.split(' | ');
-                lines.push(`${first} {`);
+                context.split(' | ').forEach((atRule) => lines.push(`${atRule} {`));
                 openContext = context;
             }
         }

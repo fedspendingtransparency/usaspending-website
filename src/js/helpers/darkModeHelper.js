@@ -15,10 +15,12 @@ export const SEARCH_PAGE_PATH = '/search';
 
 export const getStoredDarkMode = () => Cookies.get(DARK_MODE_COOKIE) === 'true';
 
-export const setStoredDarkMode = (isDark) => {
+// A Secure cookie is silently dropped by browsers on a plain http origin (dev, QAT or LAN hosts), so the preference
+// would reset on every reload there. Only ask for Secure when the page itself is served over https.
+export const setStoredDarkMode = (isDark, protocol = window.location.protocol) => {
     Cookies.set(DARK_MODE_COOKIE, isDark ? 'true' : 'false', {
         expires: 365,
-        secure: true,
+        secure: protocol === 'https:',
         sameSite: 'lax'
     });
 };

@@ -43,8 +43,8 @@ describe('darkModeHelper', () => {
     });
 
     describe('setStoredDarkMode', () => {
-        it('stores "true" with a one year, secure, lax cookie', () => {
-            setStoredDarkMode(true);
+        it('stores "true" with a one year, lax cookie that is Secure on https', () => {
+            setStoredDarkMode(true, 'https:');
             expect(Cookies.set).toHaveBeenCalledWith(DARK_MODE_COOKIE, 'true', {
                 expires: 365,
                 secure: true,
@@ -52,8 +52,18 @@ describe('darkModeHelper', () => {
             });
         });
 
+        it('does not ask for Secure on plain http, where browsers would drop the cookie', () => {
+            setStoredDarkMode(true, 'http:');
+            expect(Cookies.set).toHaveBeenCalledWith(DARK_MODE_COOKIE, 'true', expect.objectContaining({ secure: false }));
+        });
+
+        it('defaults to the protocol of the current page (http under jsdom)', () => {
+            setStoredDarkMode(true);
+            expect(Cookies.set).toHaveBeenCalledWith(DARK_MODE_COOKIE, 'true', expect.objectContaining({ secure: false }));
+        });
+
         it('stores "false" when turned off', () => {
-            setStoredDarkMode(false);
+            setStoredDarkMode(false, 'https:');
             expect(Cookies.set).toHaveBeenCalledWith(DARK_MODE_COOKIE, 'false', expect.any(Object));
         });
     });

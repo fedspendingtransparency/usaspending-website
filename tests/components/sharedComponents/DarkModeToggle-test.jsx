@@ -23,8 +23,30 @@ describe('DarkModeToggle', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         Cookies.get.mockReturnValue(undefined);
+        // behave like a real cookie jar: what was last written is what the next read returns
+        Cookies.set.mockImplementation((name, value) => Cookies.get.mockReturnValue(value));
         document.documentElement.className = '';
         window.history.pushState({}, '', '/');
+    });
+
+    it('writes no cookie when the page loads without the preference being changed', () => {
+        render(<DarkModeToggle />);
+        expect(Cookies.set).not.toHaveBeenCalled();
+    });
+
+    it('does not rewrite the cookie when it already matches the saved preference', () => {
+        Cookies.get.mockReturnValue('true');
+        render(<DarkModeToggle />);
+        expect(Cookies.set).not.toHaveBeenCalled();
+    });
+
+    it('writes the cookie once per change, not once per render', () => {
+        render(<DarkModeToggle />);
+        const button = screen.getByRole('button', { name: /dark mode/i });
+        fireEvent.click(button);
+        expect(Cookies.set).toHaveBeenCalledTimes(1);
+        fireEvent.click(button);
+        expect(Cookies.set).toHaveBeenCalledTimes(2);
     });
 
     it('renders an unpressed button labelled "Dark mode" by default', () => {
