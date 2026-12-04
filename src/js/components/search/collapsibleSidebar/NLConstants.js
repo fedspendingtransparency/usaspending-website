@@ -4,6 +4,7 @@ export const RESPONSE_TYPE = {
     SEARCH_START: 'search_start',
     SEARCH_COMPLETE: 'search_complete',
     SEARCH_ERROR: 'search_error',
+    FURTHER_READING: 'further_reading',
     TOOL_START: 'tool_start',
     TOOL_COMPLETE: 'tool_complete',
     TOOL_ERROR: 'tool_error'
