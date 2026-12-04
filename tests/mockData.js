@@ -362,16 +362,4 @@ export const smartAssistQueryReviewTestData = [
                     year 2022.`,
         result: '26ebdca405791cb0f23d4c7120606fa1'
     }
-    // {
-    //     search_id: '503',
-    //     type: RESPONSE_TYPE.OUT_OF_SCOPE,
-    //     message: `Smart Assist can't help with this
-    //             question. Awards are not labeled by
-    //             the net worth of recipient.`
-    // }
-    // {
-    //     type: RESPONSE_TYPE.SEARCH_BLOCKED,
-    //     message: `Smart Assist can't help with that,
-    //                 please try a different search.`
-    // }
 ];
