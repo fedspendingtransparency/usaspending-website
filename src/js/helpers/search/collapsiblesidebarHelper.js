@@ -3,37 +3,7 @@
  * Created by Andrea Blackwell 01/14/2025
  **/
 
-export const sideBarXlDesktopWidth = 352;
-
-export const panelContainerElClasses = [
-    {
-        className: "collapsible-sidebar",
-        display: "flex"
-    },
-    {
-        className: "sidebar-bottom-submit",
-        display: "block"
-    },
-    {
-        className: "collapsible-sidebar--toggle",
-        display: "flex"
-    }
-];
-
-export const checkInView = (el) => {
-    if (!el) return null;
-
-    const bbox = el?.getBoundingClientRect();
-
-    const intersection = {
-        top: Math.max(0, bbox.top),
-        left: Math.max(0, bbox.left),
-        bottom: Math.min(window.innerHeight, bbox.bottom),
-        right: Math.min(window.innerWidth, bbox.right)
-    };
-
-    return (intersection.bottom - intersection.top);
-};
+import { OPERATION, VARIANT } from 'components/search/collapsibleSidebar/NLConstants';
 
 export const sortAlphaNumbersLast = (arr) => arr.sort((a, b) => {
     const aIsNumber = !isNaN(parseInt(a, 10));
@@ -59,3 +29,28 @@ export const truncateItemCount = (itemCount) => {
 
     return itemCount; // maybe consider string converstion here.
 };
+
+const { SEARCH, FALLBACK } = OPERATION;
+const { BLOCKED, UNSUPPORTED } = VARIANT;
+
+const MESSAGE_CONFIG = [
+    {
+        operation: FALLBACK,
+        variant: UNSUPPORTED,
+        className: '',
+        icon: 'circle-info',
+        title: 'Out of scope'
+    },
+    {
+        operation: SEARCH,
+        variant: BLOCKED,
+        className: 'sidebar-message__error',
+        icon: 'circle-exclamation',
+        title: `Can't fulfill request`
+    }
+];
+
+export const getMessageConfig = ({ operation, variant }) => MESSAGE_CONFIG
+    .find((c) => c.operation === operation && c.variant === variant);
+
+export const hasSidebarMessage = (item) => Boolean(getMessageConfig(item));

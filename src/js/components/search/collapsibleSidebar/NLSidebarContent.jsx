@@ -6,20 +6,24 @@
 import React, { useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
+import { hasSidebarMessage } from 'helpers/search/collapsiblesidebarHelper';
 import NLDefaultHint from './NLDefaultHint';
 import NLSearchButton from './NLSearchButton';
 import NLSearchSuggestionsIcon from '../naturalLanguage/NLSearchSuggestionsIcon';
 import { setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
 import { buildResponseState } from '../../../helpers/search/naturalLanguage/searchResponseHelper';
 import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitizeNLInput';
-import { NL_INPUT_MAX_CHARS } from './NLConstants';
+import { NL_INPUT_MAX_CHARS, OPERATION, VARIANT } from './NLConstants';
 import animatedTour from './NLAnimatedTour';
 import Analytics from '../../../helpers/analytics/Analytics';
-import NLSidebarMessage, { hasSidebarMessage } from './NLSidebarMessage';
-import { OPERATION, VARIANT } from './NLConstants';
+import NLSidebarMessage from './NLSidebarMessage';
 
 const { SEARCH, FALLBACK } = OPERATION;
 const { COMPLETE, ERROR, BLOCKED, UNSUPPORTED } = VARIANT;
+
+const MAX_CHARS = NL_INPUT_MAX_CHARS;
+const COMPLETE_OPERATIONS = new Set([SEARCH, FALLBACK]);
+const FINISHED_VARIANTS = new Set([COMPLETE, ERROR, BLOCKED, UNSUPPORTED]);
 
 const propTypes = {
     hintOnClick: PropTypes.func,
@@ -42,10 +46,6 @@ const NLSidebarContent = ({
     const isNLSearchComplete = useSelector((state) => state.sidebar.isNLSearchComplete);
 
     const dispatch = useDispatch();
-
-    const MAX_CHARS = NL_INPUT_MAX_CHARS;
-    const COMPLETE_OPERATIONS = new Set([SEARCH, FALLBACK]);
-    const FINISHED_VARIANTS = new Set([COMPLETE, ERROR, BLOCKED, UNSUPPORTED]);
 
     const isResponseComplete = ({ operation, variant }) =>
         COMPLETE_OPERATIONS.has(operation) && FINISHED_VARIANTS.has(variant);

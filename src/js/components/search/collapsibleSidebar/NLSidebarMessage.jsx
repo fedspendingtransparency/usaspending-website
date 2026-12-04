@@ -7,38 +7,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { OPERATION, VARIANT } from './NLConstants';
-
-const { SEARCH, FALLBACK } = OPERATION;
-const { BLOCKED, UNSUPPORTED } = VARIANT;
+import { getMessageConfig } from 'helpers/search/collapsiblesidebarHelper';
 
 const propTypes = {
     operation: PropTypes.string,
     variant: PropTypes.string,
     label: PropTypes.string
 };
-
-const MESSAGE_CONFIG = [
-    {
-        operation: FALLBACK,
-        variant: UNSUPPORTED,
-        className: '',
-        icon: 'circle-info',
-        title: 'Out of scope'
-    },
-    {
-        operation: SEARCH,
-        variant: BLOCKED,
-        className: 'sidebar-message__error',
-        icon: 'circle-exclamation',
-        title: `Can't fulfill request`
-    }
-];
-
-const getMessageConfig = ({ operation, variant }) => MESSAGE_CONFIG
-    .find((c) => c.operation === operation && c.variant === variant);
-
-export const hasSidebarMessage = (item) => Boolean(getMessageConfig(item));
 
 const NLSidebarMessage = ({ operation, variant, label }) => {
     const config = getMessageConfig({ operation, variant });
