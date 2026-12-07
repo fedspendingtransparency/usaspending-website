@@ -13,11 +13,13 @@ import * as searchHelper from 'helpers/searchHelper';
 import NLSearchGovSpending from 'components/search/naturalLanguage/NLSearchGovSpending';
 import { mockFilters } from '../../../containers/search/mockSearchHashes';
 
-const mockNLData = `${JSON.stringify({ type: 'search_complete', result: 'nl-hash' })}\n`;
+// matches the shape returned by the real hook: already-parsed stream messages
+const mockNLData = [{ type: 'search_complete', result: 'nl-hash' }];
 
 jest.mock('components/search/collapsibleSidebar/useRequestNLSearch', () => jest.fn(() => ({
-    data: mockNLData,
-    refetch: jest.fn(),
+    parsedData: mockNLData,
+    fetchNLSearch: jest.fn(),
+    clearNLCache: jest.fn(),
     isFetching: false
 })));
 
