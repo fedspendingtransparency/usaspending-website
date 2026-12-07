@@ -45,7 +45,7 @@ module.exports = {
         "^.+\\.jsx$|js$": "babel-jest"
     },
     transformIgnorePatterns: [
-        "node_modules/(?!(data-transparency-ui|react-markdown))"
+        "node_modules/(?!(data-transparency-ui|react-markdown|react-router|@remix-run/route-pattern|cookie-es))"
     ],
     modulePaths: ["<rootDir>/tests/testResources", "<rootDir>/src/js"],
     moduleFileExtensions: ['js', 'jsx', 'json', 'md', 'mdx']
