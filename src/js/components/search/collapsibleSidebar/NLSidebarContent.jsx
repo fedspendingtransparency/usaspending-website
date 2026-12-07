@@ -6,16 +6,22 @@
 import React, { useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
+import { hasSidebarMessage, isResponseComplete } from 'helpers/search/collapsiblesidebarHelper';
 import NLDefaultHint from './NLDefaultHint';
 import NLSearchButton from './NLSearchButton';
 import NLSearchSuggestionsIcon from '../naturalLanguage/NLSearchSuggestionsIcon';
 import { setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
 import { buildResponseState } from '../../../helpers/search/naturalLanguage/searchResponseHelper';
 import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitizeNLInput';
-import { NL_INPUT_MAX_CHARS } from './NLConstants';
+import { NL_INPUT_MAX_CHARS, VARIANT } from './NLConstants';
 import animatedTour from './NLAnimatedTour';
 import Analytics from '../../../helpers/analytics/Analytics';
+import NLSidebarMessage from './NLSidebarMessage';
 import useFireQueryEvent from '../../../hooks/useFireQueryEvent';
+
+const { BLOCKED } = VARIANT;
+
+const MAX_CHARS = NL_INPUT_MAX_CHARS;
 
 const propTypes = {
     hintOnClick: PropTypes.func,
@@ -40,11 +46,35 @@ const NLSidebarContent = ({
     const dispatch = useDispatch();
     const fireQueryEvent = useFireQueryEvent();
 
-    const MAX_CHARS = NL_INPUT_MAX_CHARS;
     const responseState = useMemo(
         () => buildResponseState(data),
         [data]
     );
+
+    const isInProgress = responseState.items.some(({ variant }) => variant !== BLOCKED);
+
+    // Split the streamed items so the "Results" heading can be rendered once, outside the loop.
+    // Keep the original index so React keys stay stable as the stream grows.
+    const indexedItems = responseState.items.map((item, index) => ({ item, index }));
+    const progressItems = indexedItems.filter(({ item }) => !isResponseComplete(item));
+    const resultItems = indexedItems.filter(({ item }) => isResponseComplete(item));
+
+    const renderItem = ({ item, index }) => {
+        const isComplete = isResponseComplete(item);
+        return (
+            <React.Fragment key={`${item.toolId ?? 'search'}-${index}`}>
+                {hasSidebarMessage(item) ?
+                    (
+                        <NLSidebarMessage {...item} />
+                    ) :
+                    (
+                        <div style={{ marginTop: isComplete ? '4px' : '' }}>
+                            <NLSearchSuggestionsIcon {...item} />
+                        </div>
+                    )}
+            </React.Fragment>
+        );
+    };
 
     const reset = () => {
         setText('');
@@ -137,31 +167,23 @@ const NLSidebarContent = ({
             {/* eslint-disable-next-line @stylistic/multiline-ternary */}
             { isSearchActive ? (
                 <div className="sidebar-nl-container response">
+                    <h3 className="sidebar-example">Your Search: </h3>
                     <p className="sidebar-text semibold">{text}</p>
+                    {isInProgress && <h3 className="sidebar-example">Progress: </h3>}
                     <div className="sidebar-body-row response">
-                        {responseState.items.map((item, index) => (
-                            // eslint-disable-next-line react/no-array-index-key
-                            <div key={`${item.toolId ?? 'search'}-${index}`}>
-                                <NLSearchSuggestionsIcon {...item} />
-                            </div>
-                        ))}
+                        {progressItems.map(renderItem)}
+                        {resultItems.length > 0 && <h3 className="sidebar-example">Results</h3>}
+                        {resultItems.map(renderItem)}
                     </div>
                 </div>
             ) : (
                 <div className="sidebar-nl-container">
-                    <p className="sidebar-text">Describe the award spending you’d like to find, and Smart Assist will make filter selections for you <button className="sidebar-nl-tutorial-start" onClick={handleStartTutorial}>Begin tutorial</button></p>
+                    <p className="sidebar-text">Describe the award spending you’d like to find, and Smart Assist will make filter selections for you. <button className="sidebar-nl-tutorial-start" onClick={handleStartTutorial}>Begin tutorial</button></p>
                     <div id="animated-tour-step3" className="sidebar-body-row">
-                        <span className="sidebar-example">Example Prompts: </span>
-                        <NLDefaultHint
-                            onClick={hintOnClick}
-                            hint={(<p>Grants to universities in Texas in fiscal year 2024</p>)} />
-                        <NLDefaultHint
-                            onClick={hintOnClick}
-                            hint={(<p>Department of Defense contracts over $10,000,000 in Virginia</p>
-                            )} />
-                        <NLDefaultHint
-                            onClick={hintOnClick}
-                            hint={<p>Climate research awards from the Department of Energy</p>} />
+                        <h3 className="sidebar-example">Example Prompts: </h3>
+                        <NLDefaultHint onClick={hintOnClick} hint={<p>Grants to universities in Texas in fiscal year 2024</p>} />
+                        <NLDefaultHint onClick={hintOnClick} hint={<p>Department of Defense contracts over $10,000,000 in Virginia</p>} />
+                        <NLDefaultHint onClick={hintOnClick} hint={<p>Climate research awards from the Department of Energy</p>} />
                     </div>
                     <div className="sidebar-body-row">
                         <textarea

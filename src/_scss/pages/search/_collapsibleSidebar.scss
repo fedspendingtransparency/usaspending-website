@@ -146,9 +146,54 @@
 
     .sidebar-nl-container {
       min-height: rem(392);
-      margin: rem(12) 0;
+      margin: rem(10) 0 rem(12) 0;
       overflow-y: auto;
       width: 100%;
+
+
+
+      .sidebar-message {
+        --msg-bg: #{$cyan-5};
+        --msg-color: #{$cyan-40v};
+
+        padding: rem(16);
+        margin: rem(6) rem(24) 0 rem(24);
+        border: rem(1) solid var(--msg-color);
+        border-radius: rem(4);
+        font-size: rem(14);
+        line-height: $base-line-height;
+        background: var(--msg-bg);
+
+        &__header {
+          display: flex;
+          align-items: center;
+          gap: rem(8);
+        }
+
+        &__icon {
+          display: flex;
+          flex-shrink: 0;
+          color: var(--msg-color);
+          width: rem(24);
+          height: rem(24);
+        }
+
+        &__error {
+          --msg-bg: #{$red-cool-5v};
+          --msg-color: #{$red-cool-50v};
+        }
+
+        &__title {
+          font-weight: $font-semibold;
+        }
+
+        &__label {
+          font-weight: $font-normal;
+          margin-bottom: 0;
+          margin-top: rem(8);
+          padding-left: rem(32);
+        }
+      }
 
       &.response {
         min-height: rem(356);
@@ -159,7 +204,7 @@
       font-weight: $font-normal;
       font-size: rem(14);
       padding: 0 rem(24);
-      margin: 0 0 rem(12) 0;
+      margin: rem(4) 0 rem(12) 0;
 
       &.semibold {
         font-weight: $font-semibold;
@@ -191,19 +236,15 @@
       &.response {
         // to align response icons in mobile screens.
         padding: 0 rem(10);
+        &:first-of-type {
+          margin-top: rem(4);
+        }
+
         @media (min-width: $medium-screen) {
           padding: 0;
         }
       }
 
-      .sidebar-example {
-        color: $gray-60;
-        font-size: $font-size-12;
-        text-transform: uppercase;
-        line-height: 150%;
-        font-weight: $font-semibold;
-        width: 100%;
-      }
       .sidebar-default-hint {
         text-align: left;
         margin: 0;
@@ -673,4 +714,19 @@
   .tooltip-popover-container {
     display: none !important;
   }
+}
+
+// Needs the #main-content id to beat `.usa-da-search-page #main-content h1-h6` overrides.
+#main-content .search-collapsible-sidebar-container .sidebar-nl-container h3.sidebar-example {
+  margin: 0;
+  color: $gray-60;
+  font-size: $font-size-12;
+  text-transform: uppercase;
+  line-height: 150%;
+  font-weight: $font-semibold;
+  width: 100%;
+}
+
+#main-content .search-collapsible-sidebar-container .sidebar-nl-container.response h3.sidebar-example {
+  padding: 0 rem(24);
 }
