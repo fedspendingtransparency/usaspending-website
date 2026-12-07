@@ -16,7 +16,7 @@ import { clearAllFilters } from 'redux/actions/search/searchFilterActions';
 import {
     setAppliedFilterEmptiness, resetAppliedFilters
 } from 'redux/actions/search/appliedFilterActions';
-import { setSmartAssistIsVisible } from 'redux/actions/search/searchViewActions';
+import { setSmartAssistIsVisible, setResult } from 'redux/actions/search/searchViewActions';
 import {
     areFiltersDifferent,
     areFiltersEmpty, areFiltersEqual,
@@ -48,6 +48,7 @@ const SearchContainer = () => {
         spending_level
     } = useSelector((state) => state);
     const spendingLevel = useSelector((state) => state.searchView.spendingLevel);
+    const result = useSelector((state) => state.searchView.result);
 
     const areAppliedFiltersEmptyRef = useRef(null);
     const prevAppliedFiltersRef = useRef(null);
@@ -114,6 +115,7 @@ const SearchContainer = () => {
             // we're remounting w/ the query hash or going somewhere else
             dispatch(resetAppliedFilters());
             dispatch(clearAllFilters());
+            dispatch(setResult(null));
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -148,12 +150,14 @@ const SearchContainer = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [areAppliedFiltersEmpty, urlHash]);
 
+    const navigateToHash = (newHash) => {
+        const newQueryParams = combineQueryParams(query, { hash: newHash });
+        navigate(`${'/search'}${getQueryParamString(newQueryParams)}`, { replace: true });
+    };
+
     const { generateHash: requestHash, isGenerating: generateHashInFlight } = useGenerateSearchHash({
-        onSuccess: (newHash) => {
-            // update the URL with the received hash
-            const newQueryParams = combineQueryParams(query, { hash: newHash });
-            navigate(`${'/search'}${getQueryParamString(newQueryParams)}`, { replace: true });
-        },
+        // update the URL with the received hash
+        onSuccess: (newHash) => navigateToHash(newHash),
         onError: (err) => console.error(err)
     });
 
@@ -172,6 +176,21 @@ const SearchContainer = () => {
     }, [appliedFilters, generateHashInFlight]);
 
     useEffect(() => {
+        if (result) {
+            // Smart Assist filters were restored from a saved hash, so use the filter search result as the
+            // URL hash instead of generating a new one. The id is one-shot: it is consumed here,
+            // so any later change to the filters generates a hash as usual.
+            // generateHash does this too; the results views wait on it before loading
+            dispatch(setAppliedFilterEmptiness(false));
+            if (urlHash !== result) {
+                navigateToHash(result);
+            }
+            dispatch(setResult(null));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [result]);
+
+    useEffect(() => {
         /**
          * Conditions where we generate a new hash:
          * (1) First Search: applied filters have changed & are no longer empty
@@ -185,6 +204,10 @@ const SearchContainer = () => {
             areFiltersSelected(appliedFilters) &&
             areFiltersDifferent(appliedFilters, prevAppliedFilters)
         );
+        if (result) {
+            // the filter search result supplies the hash (see the effect above)
+            return;
+        }
         if (
             (!urlHash && filtersChangedAndAreSelected) ||
             (

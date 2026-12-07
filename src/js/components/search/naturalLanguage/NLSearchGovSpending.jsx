@@ -16,9 +16,10 @@ import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitiz
 import * as Icons from 'components/sharedComponents/icons/Icons';
 import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from '../collapsibleSidebar/NLConstants';
 import useRequestNLSearch from '../collapsibleSidebar/useRequestNLSearch';
+import { setResult } from 'redux/actions/search/searchViewActions';
 import { restoreUrlHash, parseRemoteFilters } from 'helpers/searchHelper';
+import restoreFiltersWithHash from 'helpers/search/restoreFiltersWithHash';
 import { setIsNLSearchComplete, setSidebarContent, setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
-import { restoreHashedFilters } from 'redux/actions/search/searchHashActions';
 import Analytics from '../../../helpers/analytics/Analytics';
 import { NATURAL_LANGUAGE } from '../collapsibleSidebar/SidebarConstants';
 
@@ -108,11 +109,12 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                         const filtersInImmutableStructure = parseRemoteFilters(res.data.filter);
 
                         if (filtersInImmutableStructure) {
-                            // apply the filters to both the staged and applied stores
-                            dispatch(restoreHashedFilters(filtersInImmutableStructure));
+                            restoreFiltersWithHash(dispatch, nlHash, filtersInImmutableStructure);
                         }
                         else {
                             console.error('Error fetching filters from hash');
+                            // don't leave a previous search's id behind
+                            dispatch(setResult(null));
                             // TODO: corrupt hash redirect to error page.
                             // No such page as /hash-error, need to update
                             navigate('/hash-error', { replace: true });
