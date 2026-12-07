@@ -1,0 +1,28 @@
+
+.query-preview {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 15px;
+    margin-top: 20px;
+
+    h3 {
+        margin: 0 0 10px 0;
+        font-size: 1rem;
+        color: #495057;
+    }
+
+    &__code {
+        display: block;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 12px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.875rem;
+        color: #212529;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+}

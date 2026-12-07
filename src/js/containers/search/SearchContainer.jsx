@@ -15,7 +15,7 @@ import {
 import { restoreHashedFilters } from 'redux/actions/search/searchHashActions';
 import { clearAllFilters } from 'redux/actions/search/searchFilterActions';
 import {
-    setAppliedFilterEmptiness, resetAppliedFilters
+    setAppliedFilterEmptiness, resetAppliedFilters, applyStagedFilters
 } from 'redux/actions/search/appliedFilterActions';
 import {
     areFiltersDifferent,
@@ -125,6 +125,29 @@ const SearchContainer = () => {
     } = useRequestDownloadCount(
         appliedFilters, urlHash, areAppliedFiltersEmpty, spendingLevel
     );
+    const handleApplyStagedFilters = useCallback(() => {
+        // Pass stagedFilters to the action
+        dispatch(applyStagedFilters(stagedFilters));  // ← Pass stagedFilters here
+        dispatch(setAppliedFilterEmptiness(false));
+
+        // Analytics
+        const events = convertFiltersToAnalyticEvents(stagedFilters);
+        sendFieldCombinations(events);
+        sendAnalyticEvents(events);
+    }, [dispatch, stagedFilters]);
+
+
+    const handleResetFilters = useCallback(() => {
+        dispatch(resetAppliedFilters());
+        dispatch(clearAllFilters());
+        dispatch(setAppliedFilterEmptiness(true));
+
+        // Remove hash from URL
+        searchURLParams.delete("hash");
+        setSearchURLParams(searchURLParams);
+    }, [dispatch, searchURLParams, setSearchURLParams]);
+
+
 
     useEffect(() => {
         areAppliedFiltersEmptyRef.current = areAppliedFiltersEmpty;
@@ -288,7 +311,9 @@ const SearchContainer = () => {
             transactionsCount={transactionsCount}
             subawardsCount={subawardsCount}
             queryParam={location.state}
-            spending_level={spending_level} />
+            spending_level={spending_level}
+            applyStagedFilters={handleApplyStagedFilters}  // ← Add this
+            resetFilters={handleResetFilters}        />
     );
 };
 

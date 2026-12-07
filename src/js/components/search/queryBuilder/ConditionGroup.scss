@@ -1,0 +1,80 @@
+// components/search/queryBuilder/ConditionGroup.scss
+.condition-group {
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 10px 0;
+    background: white;
+    transition: all 0.2s;
+
+    &.drag-over {
+        border-color: #0071bc;
+        background: #e7f3ff;
+    }
+
+    &.root {
+        border-color: #0071bc;
+        border-width: 3px;
+    }
+
+    &__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #dee2e6;
+
+        .remove-group-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+
+            &:hover {
+                background: #c82333;
+            }
+        }
+    }
+
+    &__content {
+        min-height: 60px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+
+        .empty-group {
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border: 2px dashed #dee2e6;
+            border-radius: 4px;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #dee2e6;
+
+        .add-group-btn {
+            padding: 6px 12px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+
+            &:hover {
+                background: #e9ecef;
+            }
+        }
+    }
+}

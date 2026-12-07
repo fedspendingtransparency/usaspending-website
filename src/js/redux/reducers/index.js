@@ -8,6 +8,7 @@ import { combineReducers } from 'redux';
 import filtersReducer from './search/searchFiltersReducer';
 import appliedFiltersReducer from './search/appliedFiltersReducer';
 import searchViewReducer from './search/searchViewReducer';
+import queryBuilderReducer from './search/queryBuilderReducer';  // ← ADD THIS LINE
 import awardReducer from './award/awardReducer';
 import accountReducer from './account/accountReducer';
 import explorerReducer from './explorer/explorerReducer';
@@ -37,6 +38,7 @@ const appReducer = combineReducers({
     filters: filtersReducer,
     appliedFilters: appliedFiltersReducer,
     searchView: searchViewReducer,
+    queryBuilder: queryBuilderReducer,
     titleBarFilter: titleBarFilterReducer,
     download: downloadReducer,
     award: awardReducer,

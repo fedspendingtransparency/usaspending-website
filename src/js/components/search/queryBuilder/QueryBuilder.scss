@@ -1,0 +1,143 @@
+// components/search/queryBuilder/QueryBuilder.scss
+
+.query-builder {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-bottom: 20px;
+
+    &__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e9ecef;
+
+        h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: #212529;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    &__add-group-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 4px;
+    }
+
+    &__add-group-btn {
+        padding: 8px 16px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border: 2px solid;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: #fff;  // ← White background
+
+        &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        &:active {
+            transform: translateY(0);
+        }
+
+        // AND button - Green
+        &--and {
+            border-color: #28a745;
+            color: #28a745;  // ← Green text
+
+            &:hover {
+                background: #28a745;
+                color: #fff;
+            }
+        }
+
+        // OR button - Yellow/Orange
+        &--or {
+            border-color: #ffc107;
+            color: #d39e00;  // ← Dark yellow text
+
+            &:hover {
+                background: #ffc107;
+                color: #212529;
+            }
+        }
+
+        // NOT button - Red
+        &--not {
+            border-color: #dc3545;
+            color: #dc3545;  // ← Red text
+
+            &:hover {
+                background: #dc3545;
+                color: #fff;
+            }
+        }
+    }
+
+    &__submit-btn {
+        padding: 10px 24px;
+        font-size: 1rem;
+        font-weight: 600;
+        background: #0071bc;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+
+        &:hover {
+            background: #005a94;
+        }
+
+        &:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+    }
+
+    &__reset-btn {
+        padding: 10px 24px;
+        font-size: 1rem;
+        font-weight: 600;
+        background: #fff;
+        color: #dc3545;
+        border: 2px solid #dc3545;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+            background: #dc3545;
+            color: #fff;
+        }
+    }
+
+    &__content {
+        min-height: 200px;
+    }
+
+    &__empty {
+        padding: 40px;
+        text-align: center;
+        color: #6c757d;
+        font-size: 1rem;
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        border-radius: 4px;
+    }
+}

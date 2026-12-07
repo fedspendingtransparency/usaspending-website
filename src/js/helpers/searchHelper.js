@@ -18,6 +18,27 @@ const checkboxTreeFilters = [
     'tasCodes'
 ];
 
+export const performBooleanSearch = (params) => apiRequest({
+    url: 'v2/search/spending_by_award_advanced/',
+    method: 'post',
+    data: {
+        filters: params.filters,
+        fields: params.fields || [
+            "Award ID",
+            "Recipient Name",
+            "Award Amount",
+            "Start Date",
+            "End Date",
+            "Awarding Agency",
+            "Award Type"
+        ],
+        page: params.page || 1,
+        limit: params.limit || 100,
+        order: params.order || "desc",
+        sort: params.sort || "Award Amount"
+    }
+});
+
 // Agency search for autocomplete
 export const fetchLocations = (req) => apiRequest({
     url: 'v2/autocomplete/location/',

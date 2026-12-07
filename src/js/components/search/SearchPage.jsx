@@ -20,6 +20,8 @@ import ResultsView from "./resultsView/ResultsView";
 import CollapsibleSidebar from "./collapsibleSidebar/SidebarWrapper";
 import MobileFilterButton from "./mobile/MobileFilterButton";
 import searchPageToolBarComponents from "./header/SearchPageToolBarComponents";
+import QueryBuilder from 'components/search/queryBuilder/QueryBuilder';
+
 
 require('pages/search/searchPage.scss');
 
@@ -35,7 +37,10 @@ const propTypes = {
     awardsCount: PropTypes.number,
     transactionsCount: PropTypes.number,
     subawardsCount: PropTypes.number,
-    spending_level: PropTypes.array
+    spending_level: PropTypes.array,
+    applyStagedFilters: PropTypes.func,
+    resetFilters: PropTypes.func
+
 };
 
 const SearchPage = ({
@@ -49,7 +54,10 @@ const SearchPage = ({
     awardsCount,
     transactionsCount,
     subawardsCount,
-    spending_level
+    spending_level,
+    applyStagedFilters,
+    resetFilters
+
 }) => {
     const [tooltipData, setTooltipData] = useState({
         top: 0, left: 0, display: 'none', tooltip: <></>
@@ -104,6 +112,9 @@ const SearchPage = ({
             }
             filters={appliedFilters}>
             <div id="main-content" role="main">
+                <QueryBuilder
+                    onSubmit={applyStagedFilters}
+                    onReset={resetFilters} />
                 <div className="search-contents v2" ref={searchContents}>
                     <TooltipContext value={(tt) => setTooltipData(tt)}>
                         <CollapsibleSidebar

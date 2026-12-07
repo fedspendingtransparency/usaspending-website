@@ -113,6 +113,7 @@ const SearchSidebarSubmit = ({
                     fireSearchEvent();
                     applyStagedFilters();
                 }} />
+            <div>HELLO WORLD</div>
             <Button
                 additionalClassnames="reset-button"
                 copy="Reset filters"

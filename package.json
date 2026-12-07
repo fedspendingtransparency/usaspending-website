@@ -330,6 +330,8 @@
     "react-aria-modal": "^5.0.2",
     "react-copy-to-clipboard": "^5.0.1",
     "react-custom-scrollbars": "^4.1.2",
+    "react-dnd": "^16.0.1",
+    "react-dnd-html5-backend": "^16.0.1",
     "react-dom": "^19.2.7",
     "react-flip-toolkit": "^7.0.17",
     "react-frame-component": "^5.2.7",

@@ -1,0 +1,57 @@
+// components/search/queryBuilder/FilterChip.scss
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #e7f3ff;
+    border: 1px solid #0071bc;
+    border-radius: 20px;
+    cursor: move;
+    transition: all 0.2s;
+
+    &.dragging {
+        opacity: 0.5;
+    }
+
+    &:hover {
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    &__content {
+        display: flex;
+        gap: 4px;
+    }
+
+    &__label {
+        font-weight: 600;
+        color: #0071bc;
+    }
+
+    &__values {
+        color: #333;
+
+        .filter-value {
+            &:not(:last-child)::after {
+                content: ', ';
+            }
+        }
+    }
+
+    &__remove {
+        background: none;
+        border: none;
+        color: #dc3545;
+        cursor: pointer;
+        padding: 0;
+        width: 16px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+            color: #c82333;
+        }
+    }
+}

@@ -62,6 +62,11 @@ export const clearFilterType = (state) => ({
     filterType: state
 });
 
+export const applyStagedFilters = () => ({
+    type: 'APPLY_STAGED_FILTERS'
+});
+
+
 export const clearAllFilters = () => ({
     type: 'CLEAR_SEARCH_FILTER_ALL'
 });
