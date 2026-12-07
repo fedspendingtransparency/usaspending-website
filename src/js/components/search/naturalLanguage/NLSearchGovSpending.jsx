@@ -14,7 +14,7 @@ import { searchGovSpendingData } from './NLData';
 import PropTypes from 'prop-types';
 import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitizeNLInput';
 import * as Icons from 'components/sharedComponents/icons/Icons';
-import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from '../collapsibleSidebar/NLConstants';
+import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS, SMART_ASSIST_ROUTE } from '../collapsibleSidebar/NLConstants';
 import useRequestNLSearch from '../collapsibleSidebar/useRequestNLSearch';
 import { restoreUrlHash, parseRemoteFilters } from 'helpers/searchHelper';
 import { setIsNLSearchComplete, setSidebarContent, setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
@@ -49,7 +49,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
             action: 'Learning Resource Clicked',
             label: 'learn_about_usaspending_ai'
         });
-        navigate('/search/smart-assist');
+        navigate(SMART_ASSIST_ROUTE);
     };
 
     const handleInputChange = (event) => {

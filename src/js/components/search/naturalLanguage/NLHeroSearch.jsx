@@ -8,20 +8,19 @@ import { useNavigate } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useDispatch } from 'react-redux';
 import { FlexGridRow } from 'data-transparency-ui';
-import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitizeNLInput';
 import * as Icons from 'components/sharedComponents/icons/Icons';
-import { NL_INPUT_MAX_CHARS } from '../collapsibleSidebar/NLConstants';
-import { setIsNLSearchComplete, setSidebarContent, setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
-import Analytics from '../../../helpers/analytics/Analytics';
+import { sanitizeNLInput } from 'helpers/search/naturalLanguage/sanitizeNLInput';
+import Analytics from 'helpers/analytics/Analytics';
+import { setIsNLSearchComplete, setSidebarContent, setIsSearchActive } from 'redux/actions/sidebar/sidebarActions';
+import { NL_INPUT_MAX_CHARS, SMART_ASSIST_ROUTE, SMART_ASSIST_QUERY_ANALYTICS } from '../collapsibleSidebar/NLConstants';
 import { NATURAL_LANGUAGE } from '../collapsibleSidebar/SidebarConstants';
-
-const DEFAULT_ICON_PATH = '../../../../img/magnifying-glass-white.svg';
+import SearchIcon from '../../../../img/magnifying-glass-white.svg';
 
 const PROMPTS = [
     { label: 'Recipient', value: 'Show awards that went to [recipient].' },
     { label: 'Time Period', value: 'Show federal spending during [time period].' },
     { label: 'Location', value: 'Show awards with a place of performance in [location].' },
-    { label: 'Industry', value: 'Show federal spending  in the [industry].' },
+    { label: 'Industry', value: 'Show federal spending in the [industry].' },
     { label: 'Award Type', value: 'Show me [award type(s)] over the past 5 years.' }
 ];
 
@@ -31,15 +30,13 @@ const NLHeroSearch = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const MAX_CHARS = NL_INPUT_MAX_CHARS;
-
     const handleSmartAssistClick = () => {
         Analytics.event({
             category: 'Smart Assist - Help',
             action: 'Learning Resource Clicked',
             label: 'learn_about_usaspending_ai'
         });
-        navigate('/search/smart-assist');
+        navigate(SMART_ASSIST_ROUTE);
     };
 
     const handleInputChange = (event) => {
@@ -56,24 +53,26 @@ const NLHeroSearch = () => {
         setActivePrompt(null);
         setInputValue('');
         Analytics.event({
-            category: 'Smart Assist - Query',
-            action: 'Input Cleared',
+            category: SMART_ASSIST_QUERY_ANALYTICS.category,
+            action: SMART_ASSIST_QUERY_ANALYTICS.cleared,
             label: 'widget'
         });
     };
 
-    const onClick = () => {
+    const handleSubmit = (event) => {
+        event.preventDefault();
         const query = inputValue?.trim();
         if (!query) {
             return;
         }
         Analytics.event({
-            category: 'Smart Assist - Query',
-            action: 'Query Submitted',
+            category: SMART_ASSIST_QUERY_ANALYTICS.category,
+            action: SMART_ASSIST_QUERY_ANALYTICS.submitted,
             label: 'widget'
         });
         // The search page's SidebarWrapper picks the query up from the navigation
         // state and runs the request, showing its own loading state.
+        // set before navigating so the sidebar renders in its loading state
         dispatch(setSidebarContent(NATURAL_LANGUAGE));
         dispatch(setIsSearchActive(true));
         dispatch(setIsNLSearchComplete(false));
@@ -100,11 +99,14 @@ const NLHeroSearch = () => {
                 </span>
             </h1>
 
-            <div className="hero-smart-assist__input-container">
+            <form className="hero-smart-assist__input-container" onSubmit={handleSubmit}>
                 <div className="hero-smart-assist__clear-container">
+                    <label htmlFor="nl-input" className="usa-sr-only">
+                        Search government spending using Smart Assist
+                    </label>
                     <input
-                        maxLength={MAX_CHARS}
-                        name="search gov spending input"
+                        maxLength={NL_INPUT_MAX_CHARS}
+                        name="smart-assist-input"
                         className="hero-smart-assist__input"
                         type="text"
                         id="nl-input"
@@ -113,31 +115,37 @@ const NLHeroSearch = () => {
                         placeholder="Type a request for award information, or choose from a category below." />
                     {inputValue.length > 0 && (
                         <button
+                            type="button"
                             className="clear-button"
                             id="nl-clear-button"
                             aria-label="Clear Input"
                             title="Clear Input"
                             onClick={handleClear}>
-                            <Icons.Close alt="Clear search input" />
+                            <Icons.Close alt="" />
                         </button>
                     )}
                 </div>
-                <button onClick={onClick} className="hero-smart-assist__input-button">
-                    <img src={DEFAULT_ICON_PATH} alt="Icon for Search Button" />
+                <button
+                    type="submit"
+                    aria-label="Search"
+                    className="hero-smart-assist__input-button">
+                    <img src={SearchIcon} alt="" />
                 </button>
-            </div>
+            </form>
 
             <div className="hero-smart-assist__prompt-container">
                 <div className="hero-smart-assist__tablet-prompt-wrapper">
-                    <span className="hero-smart-assist__prompt-title">BUILD A PROMPT AROUND:</span>
+                    <span id="nl-prompt-title" className="hero-smart-assist__prompt-title">BUILD A PROMPT AROUND:</span>
                 </div>
 
-                <div className="hero-smart-assist__button-container">
+                <div
+                    className="hero-smart-assist__button-container"
+                    role="group"
+                    aria-labelledby="nl-prompt-title">
                     {PROMPTS.map(({ label, value }) => (
                         <button
                             key={label}
                             type="button"
-                            value={value}
                             aria-pressed={activePrompt === label}
                             onClick={() => handlePromptClick(label, value)}
                             className={`hero-smart-assist__prompt-button${activePrompt === label ? ' active' : ''}`}>

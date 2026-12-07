@@ -48,7 +48,17 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
 
     useFilterChangeAnalytics();
 
-    const [text, setText] = useState('');
+    // query submitted from the homepage hero (NLHeroSearch) arrives through router state
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [heroQuery] = useState(() => (
+        location.state?.nlQuery ?
+            sanitizeNLInput(location.state.nlQuery).trim().slice(0, NL_INPUT_MAX_CHARS) :
+            ''
+    ));
+    const heroQueryHandled = useRef(false);
+
+    const [text, setText] = useState(heroQuery);
     const [hash, setHash] = useState();
 
     const dispatch = useDispatch();
@@ -84,14 +94,14 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         }
     };
 
-    const startNLSearch = () => {
-        if (text?.trim() && typeof fetchNLSearch === 'function') {
+    const runNLSearch = (query) => {
+        if (query?.trim() && typeof fetchNLSearch === 'function') {
             wasCancelled.current = false;
             clearNLCache();
             // reset so an identical hash from a repeated search will trigger
             // a fetch to the hash endpoint
             setHash(undefined);
-            fetchNLSearch();
+            fetchNLSearch(query);
             dispatch(setIsNLSearchComplete(false));
             dispatch(setIsNLSearchError(false));
         }
@@ -102,35 +112,22 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         });
     };
 
+    const startNLSearch = () => runNLSearch(text);
+
     const request = useRef();
     const wasCancelled = useRef(false);
 
-    // query submitted from the homepage hero (NLHeroSearch), consumed once on mount
-    const location = useLocation();
-    const navigate = useNavigate();
-    const initialQuery = useRef(
-        location.state?.nlQuery ?
-            sanitizeNLInput(location.state.nlQuery).trim().slice(0, NL_INPUT_MAX_CHARS) :
-            ''
-    );
-
+    // run the hero's query once on mount; the ref guards against StrictMode's double effect
     useEffect(() => {
-        if (initialQuery.current) {
-            setText(initialQuery.current);
-        }
-    }, []);
-
-    // wait until `text` has rendered so the request is built with the hero's query
-    useEffect(() => {
-        if (initialQuery.current && text === initialQuery.current) {
-            initialQuery.current = '';
+        if (heroQuery && !heroQueryHandled.current) {
+            heroQueryHandled.current = true;
             // drop the hero's query from the history entry so a refresh or back/forward
             // doesn't re-run it; the URL keeps only its query params (e.g. ?hash=)
             navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
-            startNLSearch();
+            runNLSearch(heroQuery);
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [text]);
+    }, []);
 
     const handleCancelQuery = () => {
         wasCancelled.current = true;

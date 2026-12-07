@@ -60,3 +60,11 @@ export const responseLookup = {
         icon: ['far', 'circle-xmark']
     }
 };
+
+export const SMART_ASSIST_ROUTE = '/search/smart-assist';
+
+export const SMART_ASSIST_QUERY_ANALYTICS = {
+    category: 'Smart Assist - Query',
+    submitted: 'Query Submitted',
+    cleared: 'Input Cleared'
+};
