@@ -172,7 +172,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                 </div>
                 {isFilters && (
                     <>
-                        <span className="search-gov-spending__question">Find information about contracts, grants, loans, and other government spending</span>
+                        <span className="search-gov-spending__question">Find information about contracts, grants, loans, and other government spending.</span>
                         <div className="search-gov-spending__input-container">
                             <div className="search-gov-spending__clear-container">
                                 <input

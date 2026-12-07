@@ -149,7 +149,7 @@ const NLSidebarContent = ({
                 </div>
             ) : (
                 <div className="sidebar-nl-container">
-                    <p className="sidebar-text">Start a USAspending search in your own words, or use one of the prompts below to help you get started. <button className="sidebar-nl-tutorial-start" onClick={handleStartTutorial}>Begin tutorial</button></p>
+                    <p className="sidebar-text">Describe the award spending you’d like to find, and Smart Assist will make filter selections for you <button className="sidebar-nl-tutorial-start" onClick={handleStartTutorial}>Begin tutorial</button></p>
                     <div id="animated-tour-step3" className="sidebar-body-row">
                         <span className="sidebar-example">Example Prompts: </span>
                         <NLDefaultHint
@@ -174,7 +174,7 @@ const NLSidebarContent = ({
                             value={text}
                             rows="3"
                             cols="50"
-                            placeholder="Type a question about government spending, or choose an example above."
+                            placeholder="Begin typing, or choose an example above."
                             onKeyDown={handleKeyDown} />
                         <div className="textarea-char-row">
                             <button
