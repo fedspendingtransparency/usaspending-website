@@ -35,36 +35,56 @@ const InPageNav = ({
     const [isMobile, setIsMobile] = useState(window.innerWidth < mediumScreen);
     const navBar = useRef(null);
     const [sectionPositions, setSectionPositions] = useState([]);
-    const visibleSections = new Set();
+    const visibleSections = useRef(new Set());
+    const isNavScrolling = useRef(false);
+    const navScrollCleanup = useRef(null);
 
     const observerOptions = {
         rootMargin: rootMargin || `-140px 0px 0px 0px`,
         threshold: threshold || [0, 0.25, 0.5, 0.75, 1]
     };
 
-    const initialLoadRef = useRef(true);
+    const inNavClick = useCallback((option) => {
+        navScrollCleanup.current?.();
+        isNavScrolling.current = true;
+
+        const finish = () => {
+            isNavScrolling.current = false;
+            window.removeEventListener('scrollend', finish);
+            clearTimeout(fallback);
+            navScrollCleanup.current = null;
+        };
+        // Fallback for browsers without `scrollend`, or when no scroll happens
+        // (the page is already at the target, so `scrollend` never fires)
+        const fallback = setTimeout(finish, 1000);
+        window.addEventListener('scrollend', finish, { once: true });
+        navScrollCleanup.current = finish;
+
+        jumpToSection(option.section);
+        setActiveSection(option.section);
+    }, [jumpToSection]);
+
     const prefix = `${pageName}-`;
+    const sectionIds = sections.map((s) => `${prefix}${s.section}`).join(',');
 
     const callbackFunction = useCallback((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
-                visibleSections.add(entry.target);
+                visibleSections.current.add(entry.target);
             }
             else {
-                visibleSections.delete(entry.target);
-            }
-
-            const visible = [...visibleSections];
-
-            if (visible.length) {
-                const topMost = visible.reduce((best, el) => (el.getBoundingClientRect().top < best.getBoundingClientRect().top ? el : best));
-
-                const section = topMost.id.replace(prefix, '');
-
-                setActiveSection(section);
+                visibleSections.current.delete(entry.target);
             }
         });
-    });
+        // Keep the Set current, but don't override the section the user just clicked
+        if (isNavScrolling.current) return;
+
+        const visible = [...visibleSections.current];
+        if (!visible.length) return;
+
+        const topMost = visible.reduce((best, el) => (el.getBoundingClientRect().top < best.getBoundingClientRect().top ? el : best));
+        setActiveSection(topMost.id.replace(prefix, ''));
+    }, [prefix]);
     // detect if the element is overflowing on the left or the right
     const checkIsOverflowHidden = () => {
         const ulEl = navBar?.current?.querySelector('ul');
@@ -233,19 +253,48 @@ const InPageNav = ({
     }, []);
 
     useEffect(() => {
-        if (observerSupported && initialLoadRef.current) {
-            initialLoadRef.current = false;
-            const targets = document.querySelectorAll(`[id*='${prefix}']`);
-            const observer = new IntersectionObserver(callbackFunction, observerOptions);
-            targets.forEach((i) => {
-                if (i) {
-                    observer.observe(i);
+        if (!observerSupported) return undefined;
+
+        const intersectionObserver = new IntersectionObserver(callbackFunction, observerOptions);
+        const ids = sectionIds ? sectionIds.split(',') : [];
+        // Section id -> the element currently being observed for it
+        const observed = new Map();
+        let frame = null;
+
+        const syncTargets = () => {
+            frame = null;
+            ids.forEach((id) => {
+                const current = document.getElementById(id);
+                const previous = observed.get(id);
+                if (previous === current) return;
+
+                // Element was removed or replaced by a remount: stop observing the old one
+                if (previous) {
+                    intersectionObserver.unobserve(previous);
+                    visibleSections.current.delete(previous);
+                    observed.delete(id);
+                }
+                if (current) {
+                    intersectionObserver.observe(current);
+                    observed.set(id, current);
                 }
             });
+        };
 
-            return () => observer.disconnect();
-        }
-    }, [observerSupported, loading]);
+        syncTargets();
+
+        const mutationObserver = new MutationObserver(() => {
+            if (frame === null) frame = requestAnimationFrame(syncTargets);
+        });
+        mutationObserver.observe(document.body, { childList: true, subtree: true });
+
+        return () => {
+            if (frame !== null) cancelAnimationFrame(frame);
+            mutationObserver.disconnect();
+            intersectionObserver.disconnect();
+            visibleSections.current.clear();
+        };
+    }, [observerSupported, prefix, sectionIds, loading]);
 
     useEffect(() => {
         if (detectActiveSection && sectionPositions.length === 0) {
@@ -285,8 +334,8 @@ const InPageNav = ({
                                 role="button"
                                 tabIndex="0"
                                 key={`in-page-nav-link-${section.label}`}
-                                onKeyDown={(e) => (e.key === 'Enter' ? jumpToSection(section.section) : '')}
-                                onClick={() => jumpToSection(section.section)}>
+                                onKeyDown={(e) => (e.key === 'Enter' ? inNavClick(section) : '')}
+                                onClick={() => inNavClick(section)}>
                                 {section.label}
                             </a>
                         </li>
