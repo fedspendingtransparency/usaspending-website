@@ -34,10 +34,18 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const { parsedData, fetchNLSearch, clearNLCache, isFetching } = useRequestNLSearch(inputValue, 'widget');
+    const { parsedData, fetchNLSearch, isFetching } = useRequestNLSearch(inputValue, 'widget');
+    // The stream cache is shared with the sidebar and outlives this widget, so on mount it can hold the
+    // previous search's completed result. Only act on a result once this instance has started a request;
+    // otherwise remounting (e.g. after "Reset Filters") would re-apply the old search's filters.
+    const hasRequested = useRef(false);
     const startNLSearch = () => {
         if (inputValue?.trim() && typeof fetchNLSearch === 'function') {
-            clearNLCache();
+            hasRequested.current = true;
+            // Don't clear the cache here: this widget is unmounted by the results view right after submitting,
+            // and removing the query would leave the new request observed only by this widget. TanStack
+            // cancels a request whose last observer unmounts, before the sidebar can attach to it. Refetching
+            // the existing query keeps the sidebar attached and already resets the previous stream.
             fetchNLSearch();
         }
     };
@@ -74,7 +82,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
             return;
         }
 
-        if (!isFetching && parsedData && Object.keys(parsedData).length > 0) {
+        if (hasRequested.current && !isFetching && parsedData && Object.keys(parsedData).length > 0) {
             const done = parsedData.find((res) => {
                 if (res.type === RESPONSE_TYPE.SEARCH_COMPLETE) {
                     return res;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useQuery, experimental_streamedQuery as streamedQuery, useQueryClient } from '@tanstack/react-query';
 import GlobalConstants from 'GlobalConstants';
 import Analytics from '../../../helpers/analytics/Analytics';
@@ -17,12 +17,15 @@ const startTimer = () => {
     return () => Math.round(performance.now() - start);
 };
 
-const useRequestNLSearch = (prompt, method) => {
-    // unique key per hook instance so a remounted page (e.g. arriving from the homepage hero)
-    // never picks up the previous search's cached stream
-    const id = useId();
-    const queryKey = ['nl-search-stream', id];
+// Every consumer shares this key on purpose: the homepage/landing widget (NLSearchGovSpending) starts a
+// request and is unmounted right away (the results view shows its loading state), while the sidebar's
+// SidebarWrapper keeps observing the same stream and applies the result.
+const QUERY_KEY = ['nl-search-stream'];
 
+// cleanupOnUnmount: abort the in-flight stream and drop the cached result when the consumer unmounts.
+// Only the long-lived consumer (the sidebar) should set it, so a returning visit never sees the previous
+// search's stream; short-lived consumers must not, or they would cancel the request they started.
+const useRequestNLSearch = (prompt, method, { cleanupOnUnmount = false } = {}) => {
     // the stream reads the prompt from a ref so a caller can submit a query that
     // hasn't been rendered into `prompt` yet (e.g. the one passed from the homepage hero)
     const promptRef = useRef(prompt);
@@ -31,7 +34,7 @@ const useRequestNLSearch = (prompt, method) => {
     }, [prompt]);
 
     const { data, refetch, isFetching, isError, isSuccess } = useQuery({
-        queryKey,
+        queryKey: QUERY_KEY,
         enabled: false,
         retry: false,
         queryFn: streamedQuery({
@@ -90,19 +93,23 @@ const useRequestNLSearch = (prompt, method) => {
     const queryClient = useQueryClient();
 
     const cancelQuery = useCallback(() => {
-        queryClient.cancelQueries({ queryKey: ['nl-search-stream', id] })
-            .then(() => queryClient.setQueryData(['nl-search-stream', id], []));
-    }, [queryClient, id]);
+        queryClient.cancelQueries({ queryKey: QUERY_KEY })
+            .then(() => queryClient.setQueryData(QUERY_KEY, []));
+    }, [queryClient]);
 
     const clearNLCache = useCallback(() => {
-        queryClient.removeQueries({ queryKey: ['nl-search-stream', id], exact: true });
-    }, [queryClient, id]);
+        queryClient.removeQueries({ queryKey: QUERY_KEY, exact: true });
+    }, [queryClient]);
 
-    // abort any in-flight stream and drop this instance's cache entry on unmount
-    useEffect(() => () => {
-        queryClient.cancelQueries({ queryKey: ['nl-search-stream', id], exact: true });
-        queryClient.removeQueries({ queryKey: ['nl-search-stream', id], exact: true });
-    }, [queryClient, id]);
+    useEffect(() => {
+        if (!cleanupOnUnmount) {
+            return undefined;
+        }
+        return () => {
+            queryClient.cancelQueries({ queryKey: QUERY_KEY, exact: true });
+            queryClient.removeQueries({ queryKey: QUERY_KEY, exact: true });
+        };
+    }, [queryClient, cleanupOnUnmount]);
 
     // optionally accepts the prompt to send, otherwise uses the latest rendered `prompt`
     const fetchNLSearch = useCallback((overridePrompt) => {
