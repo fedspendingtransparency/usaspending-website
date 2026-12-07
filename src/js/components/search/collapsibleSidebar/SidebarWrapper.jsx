@@ -5,6 +5,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import PropTypes from 'prop-types';
@@ -47,7 +48,17 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
 
     useFilterChangeAnalytics();
 
-    const [text, setText] = useState('');
+    // query submitted from the homepage hero (NLHeroSearch) arrives through router state
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [heroQuery] = useState(() => (
+        location.state?.nlQuery ?
+            sanitizeNLInput(location.state.nlQuery).trim().slice(0, NL_INPUT_MAX_CHARS) :
+            ''
+    ));
+    const heroQueryHandled = useRef(false);
+
+    const [text, setText] = useState(heroQuery);
     const [hash, setHash] = useState();
 
     const dispatch = useDispatch();
@@ -55,7 +66,7 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
     const isDesktopFilters = sidebarContent === FILTERS;
     const isMobileFilters = mobileSidebarContent === FILTERS;
 
-    const { parsedData, fetchNLSearch, cancelQuery, isFetching, fetchingError, isSuccess, clearNLCache } = useRequestNLSearch(text, 'side panel');
+    const { parsedData, fetchNLSearch, cancelQuery, isFetching, fetchingError, isSuccess, clearNLCache } = useRequestNLSearch(text, 'side panel', { cleanupOnUnmount: true });
 
     const toggleOpened = (e) => {
         e.preventDefault();
@@ -83,14 +94,14 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         }
     };
 
-    const startNLSearch = () => {
-        if (text?.trim() && typeof fetchNLSearch === 'function') {
+    const runNLSearch = (query) => {
+        if (query?.trim() && typeof fetchNLSearch === 'function') {
             wasCancelled.current = false;
             clearNLCache();
             // reset so an identical hash from a repeated search will trigger
             // a fetch to the hash endpoint
             setHash(undefined);
-            fetchNLSearch();
+            fetchNLSearch(query);
             dispatch(setIsNLSearchComplete(false));
             dispatch(setIsNLSearchError(false));
         }
@@ -100,6 +111,8 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             label: 'side panel'
         });
     };
+
+    const startNLSearch = () => runNLSearch(text);
 
     const request = useRef();
     const wasCancelled = useRef(false);
@@ -142,6 +155,20 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             loadResultsView();
         }
     }, [hash]);
+
+    // run the hero's query once on mount. Keep this after the effects above that dispatch
+    // setIsNLSearchComplete on mount, otherwise they would mark the new search as complete.
+    // The ref guards against StrictMode's double effect.
+    useEffect(() => {
+        if (heroQuery && !heroQueryHandled.current) {
+            heroQueryHandled.current = true;
+            // drop the hero's query from the history entry so a refresh or back/forward
+            // doesn't re-run it; the URL keeps only its query params (e.g. ?hash=)
+            navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+            runNLSearch(heroQuery);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         if (wasCancelled.current) {

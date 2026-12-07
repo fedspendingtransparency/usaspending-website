@@ -3,9 +3,10 @@
  * Created by Kevin Li 5/30/17
  */
 
-import React, { useEffect, useCallback, useRef } from 'react';
+import React, { useEffect, useCallback, useRef, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { isEmpty, omit } from 'lodash-es';
 import { QAT, LLM_HEADER_VALUE } from 'GlobalConstants';
 import { combineQueryParams, getQueryParamString } from 'helpers/queryParams';
 import {
@@ -235,6 +236,14 @@ const SearchContainer = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [appliedFilters, stagedFilters]);
 
+    // location.state is also used by the homepage Smart Assist hero to pass `nlQuery`;
+    // that is not a search param and must not reach FilterAwardToggle, which would
+    // switch the view to subawards and overwrite the URL params
+    const navQueryParam = useMemo(() => {
+        const restState = omit(location.state, 'nlQuery');
+        return isEmpty(restState) ? undefined : restState;
+    }, [location.state]);
+
     return (
         <SearchPage
             download={download}
@@ -246,7 +255,7 @@ const SearchContainer = () => {
             awardsCount={awardsCount}
             transactionsCount={transactionsCount}
             subawardsCount={subawardsCount}
-            queryParam={location.state}
+            queryParam={navQueryParam}
             spending_level={spending_level} />
     );
 };

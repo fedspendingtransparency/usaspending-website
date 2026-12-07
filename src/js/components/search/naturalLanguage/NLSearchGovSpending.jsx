@@ -3,7 +3,7 @@
  * Created by Trey Morgan 8/12/2026
  */
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { isCancel } from 'axios';
 import { useNavigate } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -14,7 +14,7 @@ import { searchGovSpendingData } from './NLData';
 import PropTypes from 'prop-types';
 import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitizeNLInput';
 import * as Icons from 'components/sharedComponents/icons/Icons';
-import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from '../collapsibleSidebar/NLConstants';
+import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS, SMART_ASSIST_ROUTE } from '../collapsibleSidebar/NLConstants';
 import useRequestNLSearch from '../collapsibleSidebar/useRequestNLSearch';
 import { setResult } from 'redux/actions/search/searchViewActions';
 import { restoreUrlHash, parseRemoteFilters } from 'helpers/searchHelper';
@@ -34,10 +34,19 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const { data, refetch, isFetching } = useRequestNLSearch(inputValue, 'widget');
+    const { parsedData, fetchNLSearch, isFetching } = useRequestNLSearch(inputValue, 'widget');
+    // The stream cache is shared with the sidebar and outlives this widget, so on mount it can hold the
+    // previous search's completed result. Only act on a result once this instance has started a request;
+    // otherwise remounting (e.g. after "Reset Filters") would re-apply the old search's filters.
+    const hasRequested = useRef(false);
     const startNLSearch = () => {
-        if (inputValue?.trim() && typeof refetch === 'function') {
-            refetch();
+        if (inputValue?.trim() && typeof fetchNLSearch === 'function') {
+            hasRequested.current = true;
+            // Don't clear the cache here: this widget is unmounted by the results view right after submitting,
+            // and removing the query would leave the new request observed only by this widget. TanStack
+            // cancels a request whose last observer unmounts, before the sidebar can attach to it. Refetching
+            // the existing query keeps the sidebar attached and already resets the previous stream.
+            fetchNLSearch();
         }
     };
 
@@ -49,7 +58,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
             action: 'Learning Resource Clicked',
             label: 'learn_about_usaspending_ai'
         });
-        navigate('/search/smart-assist');
+        navigate(SMART_ASSIST_ROUTE);
     };
 
     const handleInputChange = (event) => {
@@ -68,16 +77,12 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
     const request = useRef();
     const wasCancelled = useRef(false);
 
-    const parsedData = useMemo(() => data?.split('\n')
-        .filter((line) => line.trim() !== '')
-        .map((line) => JSON.parse(line)),
-    [data]);
     useEffect(() => {
         if (wasCancelled.current) {
             return;
         }
 
-        if (!isFetching && parsedData && Object.keys(parsedData).length > 0) {
+        if (hasRequested.current && !isFetching && parsedData && Object.keys(parsedData).length > 0) {
             const done = parsedData.find((res) => {
                 if (res.type === RESPONSE_TYPE.SEARCH_COMPLETE) {
                     return res;
