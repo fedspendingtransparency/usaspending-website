@@ -105,3 +105,23 @@ describe('SidebarWrapper', () => {
         expect(fetchNLSearch).not.toHaveBeenCalled();
     });
 });
+
+describe('SidebarWrapper hero hand-off status', () => {
+    it('leaves the search in progress (not complete) after starting the hero query', async () => {
+        useRequestNLSearch.mockReturnValue({
+            parsedData: undefined,
+            fetchNLSearch: jest.fn(),
+            cancelQuery: jest.fn(),
+            clearNLCache: jest.fn(),
+            isFetching: false,
+            isSuccess: false,
+            fetchingError: null
+        });
+        const store = createStore(reducer);
+
+        setup(store, { nlQuery: 'show awards to Acme' });
+
+        await waitFor(() => expect(useRequestNLSearch).toHaveBeenCalled());
+        expect(store.getState().sidebar.isNLSearchComplete).toBe(false);
+    });
+});

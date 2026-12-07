@@ -117,18 +117,6 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
     const request = useRef();
     const wasCancelled = useRef(false);
 
-    // run the hero's query once on mount; the ref guards against StrictMode's double effect
-    useEffect(() => {
-        if (heroQuery && !heroQueryHandled.current) {
-            heroQueryHandled.current = true;
-            // drop the hero's query from the history entry so a refresh or back/forward
-            // doesn't re-run it; the URL keeps only its query params (e.g. ?hash=)
-            navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
-            runNLSearch(heroQuery);
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
     const handleCancelQuery = () => {
         wasCancelled.current = true;
         if (request.current) {
@@ -167,6 +155,20 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             loadResultsView();
         }
     }, [hash]);
+
+    // run the hero's query once on mount. Keep this after the effects above that dispatch
+    // setIsNLSearchComplete on mount, otherwise they would mark the new search as complete.
+    // The ref guards against StrictMode's double effect.
+    useEffect(() => {
+        if (heroQuery && !heroQueryHandled.current) {
+            heroQueryHandled.current = true;
+            // drop the hero's query from the history entry so a refresh or back/forward
+            // doesn't re-run it; the URL keeps only its query params (e.g. ?hash=)
+            navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+            runNLSearch(heroQuery);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         if (wasCancelled.current) {
