@@ -33,7 +33,7 @@ const bannerContent = [
         page: 'site wide', // use 'site wide' to display a banner across the entire site
         type: 'general', // three options "general", "warning", "warning-resolved"
         startDate: '2026-12-01', // optional - banner will not show before this date
-        endDate: '2026-12-07' // optional - banner will not show after this date
+        endDate: '2026-12-09' // optional - banner will not show after this date
     }
 ];
 
