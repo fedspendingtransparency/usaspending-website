@@ -1,0 +1,73 @@
+// small uppercase labels that name each part of the Smart Assist panel
+.sidebar-nl-label {
+  display: block;
+  color: $gray-60;
+  font-size: $font-size-12;
+  line-height: 150%;
+  text-transform: uppercase;
+  font-weight: $font-semibold;
+  margin: 0 0 rem(4) 0;
+}
+
+.sidebar-nl-label {
+  padding: 0 rem(16);
+  @media (min-width: $medium-screen) {
+    padding: 0 rem(24);
+  }
+
+  &.progress {
+    margin-top: rem(8);
+    padding-top: rem(12);
+    border-top: rem(1) solid $gray-5;
+  }
+}
+
+// how a search that ended without running turned out: an info card under the Results label
+.nl-search-notice {
+  margin-bottom: rem(12);
+
+  .nl-search-notice__section {
+    padding: 0 rem(16);
+    @media (min-width: $medium-screen) {
+      padding: 0 rem(24);
+    }
+  }
+
+  .nl-search-notice__card {
+    display: flex;
+    align-items: flex-start;
+    gap: rem(16);
+    background: $cyan-5;
+    border: rem(1) solid $cyan-50v;
+    border-radius: rem(4);
+    padding: rem(16);
+
+    p {
+      margin: 0;
+      font-size: $font-size-14;
+      line-height: 150%;
+      color: $gray-90;
+    }
+  }
+
+  .nl-search-notice__card--error {
+    background: $error-lighter;
+    border-color: $error;
+
+    .nl-search-notice__icon {
+      color: $error;
+    }
+  }
+
+  .nl-search-notice__icon {
+    flex-shrink: 0;
+    margin-top: rem(2);
+    color: $cyan-50v;
+    font-size: $font-size-20;
+  }
+
+  .nl-search-notice__title {
+    font-weight: $font-semibold;
+    margin-bottom: rem(8);
+  }
+}

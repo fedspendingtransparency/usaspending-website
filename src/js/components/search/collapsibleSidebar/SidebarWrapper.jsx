@@ -19,10 +19,8 @@ import NLSidebarContent from './NLSidebarContent';
 import { FILTERS } from './SidebarConstants';
 import Analytics from '../../../helpers/analytics/Analytics';
 import useRequestNLSearch from './useRequestNLSearch';
-import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS, QUERY_ASSISTANT_VERDICT, QUERY_ASSISTANT_STATUS } from './NLConstants';
-import useQueryAssistant from './useQueryAssistant';
-import { sanitizeNLInput } from 'helpers/search/naturalLanguage/sanitizeNLInput';
-import { setIsNLSearchComplete, setIsNLSearchError, setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
+import { RESPONSE_TYPE } from './NLConstants';
+import { setIsNLSearchComplete, setIsNLSearchError } from '../../../redux/actions/sidebar/sidebarActions';
 import useFetchDataFromHash from './useFetchDataFromHash';
 
 const propTypes = {
@@ -47,16 +45,15 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
 
     const [text, setText] = useState('');
     const [hash, setHash] = useState();
-    // the query sent to filter search: the original text, or the reworded query once the user approves it
+    // the query sent to filter search; the nonce lets the same query be searched again
     const [searchQuery, setSearchQuery] = useState();
-    const [assistantState, setAssistantState] = useState({ status: QUERY_ASSISTANT_STATUS.IDLE, result: null });
+    const [searchNonce, setSearchNonce] = useState(0);
 
     const dispatch = useDispatch();
 
     const isDesktopFilters = sidebarContent === FILTERS;
     const isMobileFilters = mobileSidebarContent === FILTERS;
 
-    const { checkQuery, cancelCheck } = useQueryAssistant();
     const { parsedData, fetchNLSearch, cancelQuery, isFetching, fetchingError, isSuccess, clearNLCache } = useRequestNLSearch(searchQuery ?? text, 'side panel');
 
     const toggleOpened = (e) => {
@@ -82,9 +79,9 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
     const request = useRef();
     const wasCancelled = useRef(false);
 
-    // first ask the query assistant whether the query can be searched; filter search starts from the
-    // searchQuery effect below once the query is answerable (or the user approves the reworded query)
-    const runSearchFor = async (query) => {
+    // The filter search stream starts with the query review, which can end the stream (out_of_scope) or reword the
+    // query. The reworded query is reported in the search_start event, so there is nothing to approve here.
+    const runSearchFor = (query) => {
         Analytics.event({
             category: 'Smart Assist - Query',
             action: 'Query Submitted',
@@ -97,69 +94,16 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             // reset so an identical hash from a repeated search will trigger
             // a fetch to the hash endpoint
             setHash(undefined);
-            setSearchQuery(undefined);
-            setAssistantState({ status: QUERY_ASSISTANT_STATUS.CHECKING, result: null });
             dispatch(setIsNLSearchComplete(false));
             dispatch(setIsNLSearchError(false));
-
-            let result;
-            try {
-                result = await checkQuery(trimmed);
-            }
-            catch {
-                // a newer check or a cancel replaced this one
-                return;
-            }
-            if (wasCancelled.current) {
-                return;
-            }
-
-            setAssistantState({ status: QUERY_ASSISTANT_STATUS.DONE, result });
-            if (result.verdict === QUERY_ASSISTANT_VERDICT.ANSWERABLE) {
-                setSearchQuery(trimmed);
-            }
-            else {
-                // wait for the user: approve/edit a rewrite, or pick a suggestion
-                dispatch(setIsNLSearchComplete(true));
-            }
-            Analytics.event({
-                category: 'Smart Assist - Query Assistant',
-                action: 'Verdict',
-                label: result.verdict
-            });
+            setSearchQuery(trimmed);
+            setSearchNonce((previous) => previous + 1);
         }
     };
 
     const startNLSearch = () => runSearchFor(text);
 
-    const approveRewrite = (rewrittenQuery) => {
-        Analytics.event({
-            category: 'Smart Assist - Query Assistant',
-            action: 'Rewrite Approved',
-            label: 'side panel'
-        });
-        setAssistantState((previous) => ({ ...previous, status: QUERY_ASSISTANT_STATUS.APPROVED }));
-        dispatch(setIsNLSearchComplete(false));
-        setSearchQuery(rewrittenQuery);
-    };
-
-    const editRewrite = (rewrittenQuery) => {
-        Analytics.event({
-            category: 'Smart Assist - Query Assistant',
-            action: 'Rewrite Edited',
-            label: 'side panel'
-        });
-        setAssistantState({ status: QUERY_ASSISTANT_STATUS.IDLE, result: null });
-        setText(sanitizeNLInput(rewrittenQuery).trim().slice(0, NL_INPUT_MAX_CHARS));
-        dispatch(setIsSearchActive(false));
-    };
-
     const selectSuggestion = (suggestion) => {
-        Analytics.event({
-            category: 'Smart Assist - Query Assistant',
-            action: 'Suggestion Selected',
-            label: 'side panel'
-        });
         setText(suggestion);
         runSearchFor(suggestion);
     };
@@ -169,12 +113,10 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             fetchNLSearch();
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [searchQuery]);
+    }, [searchNonce]);
 
     const handleCancelQuery = () => {
         wasCancelled.current = true;
-        cancelCheck();
-        setAssistantState({ status: QUERY_ASSISTANT_STATUS.IDLE, result: null });
         if (request.current) {
             request.current.cancel();
             request.current = null;
@@ -268,9 +210,6 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
                         startNLSearch={startNLSearch}
                         data={parsedData}
                         cancelQuery={handleCancelQuery}
-                        assistantState={assistantState}
-                        onApproveRewrite={approveRewrite}
-                        onEditRewrite={editRewrite}
                         onSelectSuggestion={selectSuggestion} />
                 )}
         </div>
@@ -316,9 +255,6 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
                         startNLSearch={startNLSearch}
                         data={parsedData}
                         cancelQuery={handleCancelQuery}
-                        assistantState={assistantState}
-                        onApproveRewrite={approveRewrite}
-                        onEditRewrite={editRewrite}
                         onSelectSuggestion={selectSuggestion} />
                 )}
         </div>

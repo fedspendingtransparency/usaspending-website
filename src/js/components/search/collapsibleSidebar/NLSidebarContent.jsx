@@ -9,11 +9,11 @@ import PropTypes from 'prop-types';
 import NLDefaultHint from './NLDefaultHint';
 import NLSearchButton from './NLSearchButton';
 import NLSearchSuggestionsIcon from '../naturalLanguage/NLSearchSuggestionsIcon';
-import QueryAssistantResponse from '../naturalLanguage/QueryAssistantResponse';
+import NLSearchNotice from '../naturalLanguage/NLSearchNotice';
 import { setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
 import { buildResponseState } from '../../../helpers/search/naturalLanguage/searchResponseHelper';
 import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitizeNLInput';
-import { NL_INPUT_MAX_CHARS } from './NLConstants';
+import { NL_INPUT_MAX_CHARS, RESPONSE_TYPE } from './NLConstants';
 import animatedTour from './NLAnimatedTour';
 import Analytics from '../../../helpers/analytics/Analytics';
 
@@ -23,18 +23,17 @@ const EXAMPLE_PROMPTS = [
     'Climate research awards from the Department of Energy'
 ];
 
+const NOTICE_TITLES = {
+    [RESPONSE_TYPE.OUT_OF_SCOPE]: 'Out of scope',
+    [RESPONSE_TYPE.SEARCH_BLOCKED]: 'Can’t fulfill request'
+};
+
 const propTypes = {
     text: PropTypes.string,
     setText: PropTypes.func,
     startNLSearch: PropTypes.func,
     data: PropTypes.array,
     cancelQuery: PropTypes.func,
-    assistantState: PropTypes.shape({
-        status: PropTypes.string,
-        result: PropTypes.object
-    }),
-    onApproveRewrite: PropTypes.func,
-    onEditRewrite: PropTypes.func,
     onSelectSuggestion: PropTypes.func
 };
 
@@ -44,9 +43,6 @@ const NLSidebarContent = ({
     startNLSearch,
     data,
     cancelQuery,
-    assistantState = {},
-    onApproveRewrite,
-    onEditRewrite,
     onSelectSuggestion
 }) => {
     const isSearchActive = useSelector((state) => state.sidebar.isSearchActive);
@@ -57,6 +53,12 @@ const NLSidebarContent = ({
     const MAX_CHARS = NL_INPUT_MAX_CHARS;
     const responseState = useMemo(
         () => buildResponseState(data),
+        [data]
+    );
+
+    // a search the query review turned away, or that content moderation blocked, ends with a message to show
+    const notice = useMemo(
+        () => data?.find((event) => [RESPONSE_TYPE.OUT_OF_SCOPE, RESPONSE_TYPE.SEARCH_BLOCKED].includes(event?.type)),
         [data]
     );
 
@@ -142,12 +144,6 @@ const NLSidebarContent = ({
                 <div className="sidebar-nl-container response">
                     <span className="sidebar-nl-label">Your search</span>
                     <p className="sidebar-text semibold">{text}</p>
-                    <QueryAssistantResponse
-                        status={assistantState.status}
-                        result={assistantState.result}
-                        onApprove={onApproveRewrite}
-                        onEdit={onEditRewrite}
-                        onSelectSuggestion={onSelectSuggestion} />
                     {responseState.items.length > 0 && (
                         <>
                             <span className="sidebar-nl-label progress">Progress</span>
@@ -160,6 +156,12 @@ const NLSidebarContent = ({
                                 ))}
                             </div>
                         </>
+                    )}
+                    {notice?.message && (
+                        <NLSearchNotice
+                            title={NOTICE_TITLES[notice.type]}
+                            message={notice.message}
+                            variant={notice.type === RESPONSE_TYPE.SEARCH_BLOCKED ? 'error' : 'info'} />
                     )}
                 </div>
             ) : (

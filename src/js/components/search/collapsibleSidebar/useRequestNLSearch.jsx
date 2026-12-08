@@ -52,7 +52,7 @@ const useRequestNLSearch = (prompt, method) => {
                         for (const line of lines) {
                             if (!line.trim()) continue;
                             const parsed = JSON.parse(line);
-                            if (parsed.type === RESPONSE_TYPE.SEARCH_ERROR) {
+                            if (parsed.type === RESPONSE_TYPE.SEARCH_ERROR || parsed.type === RESPONSE_TYPE.SEARCH_BLOCKED) {
                                 yield parsed;
                                 throw new Error(parsed.message ?? 'Search failed');
                             }
