@@ -50,7 +50,7 @@ const renderContent = (text, { searchActive = false, searchComplete = false } = 
     return {
         store,
         startNLSearch,
-        textarea: screen.queryByPlaceholderText(/Type a question/),
+        textarea: screen.queryByPlaceholderText(/Begin typing/),
         submitButton: document.querySelector('.natural-language-submit')
     };
 };
