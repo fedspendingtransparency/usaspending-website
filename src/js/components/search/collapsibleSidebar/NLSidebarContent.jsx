@@ -181,9 +181,9 @@ const NLSidebarContent = ({
                     <p className="sidebar-text">Describe the award spending you’d like to find, and Smart Assist will make filter selections for you. <button className="sidebar-nl-tutorial-start" onClick={handleStartTutorial}>Begin tutorial</button></p>
                     <div id="animated-tour-step3" className="sidebar-body-row">
                         <h3 className="sidebar-example">Example Prompts: </h3>
-                        <NLDefaultHint onClick={hintOnClick} hint={<p>Grants to universities in <span tabIndex={-1} className="hint-user-replace">[state]</span> in fiscal year <span tabIndex={-1} className="hint-user-replace">[YYYY]</span></p>} />
-                        <NLDefaultHint onClick={hintOnClick} hint={<p>Department of Defense contracts over <span tabIndex={-1} className="hint-user-replace">[award amount]</span> in <span tabIndex={-1} className="hint-user-replace">[state]</span></p>} />
-                        <NLDefaultHint onClick={hintOnClick} hint={<p><span tabIndex={-1} className="hint-user-replace">[Spending category] </span>awards from <span tabIndex={-1} className="hint-user-replace">[agency]</span></p>} />
+                        <NLDefaultHint onClick={hintOnClick} hint={<p>Grants to universities in Texas in fiscal year 2024</p>} />
+                        <NLDefaultHint onClick={hintOnClick} hint={<p>Department of Defense contracts over $10,000,000 in Virginia</p>} />
+                        <NLDefaultHint onClick={hintOnClick} hint={<p>Climate research awards from the Department of Energy</p>} />
                     </div>
                     <div className="sidebar-body-row">
                         <textarea
@@ -196,11 +196,18 @@ const NLSidebarContent = ({
                             value={text}
                             rows="3"
                             cols="50"
-                            placeholder="Type a question about government spending, or choose an example above."
+                            placeholder="Begin typing, or choose an example above."
                             onKeyDown={handleKeyDown} />
                         <div className="textarea-char-row">
-                            <button type="reset" className={`textarea-reset ${text.length <= 0 && 'text-area-reset-hidden'}`} onClick={reset}>Clear Input</button>
-                            <span className="textarea-char-count">{text.length} / {MAX_CHARS}</span>
+                            <button
+                                type="reset"
+                                className={`textarea-reset ${text.length <= 0 && 'text-area-reset-hidden'}`}
+                                onClick={reset}>
+                                Clear Input
+                            </button>
+                            <span className="textarea-char-count">
+                                {text.length} / {MAX_CHARS}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -221,7 +228,10 @@ const NLSidebarContent = ({
                     loadingState={isSearchActive && !isNLSearchComplete} />
             </div>
             <div className="sidebar-body-row">
-                <span className="sidebar-ai-blurb">This is a new AI feature on USAspending.gov. AI can make mistakes, so be sure to check the results.</span>
+                <span className="sidebar-ai-blurb">
+                    Smart Assist is a feature that utilizes a large language model (LLM).
+                    LLMs can make mistakes, so be sure to check the results.
+                </span>
             </div>
         </>
     );

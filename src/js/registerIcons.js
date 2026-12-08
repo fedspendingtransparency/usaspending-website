@@ -2,12 +2,12 @@
  * registerIcons.js
  * Created by Max Kendall 12/8/2020
  */
-import { faFacebookSquare, faLinkedin, faGithub, faYoutube } from "@fortawesome/free-brands-svg-icons";
+import { faFacebookSquare, faLinkedin, faGithub, faYoutube } from '@fortawesome/free-brands-svg-icons';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import {
     faXmark, faCircleCheck, faCircleXmark
 } from '@fortawesome/pro-regular-svg-icons';
-import { faWandMagicSparkles } from "@fortawesome/pro-regular-svg-icons";
+import { faWandMagicSparkles } from '@fortawesome/pro-regular-svg-icons';
 import {
     faAngleDoubleDown,
     faAngleDown,
@@ -53,6 +53,7 @@ import {
     faCubes,
     faDatabase,
     faDownload,
+    faEarthAmericas,
     faEllipsisH,
     faEnvelope,
     faExclamationCircle,
@@ -115,6 +116,7 @@ import {
     faStar,
     faTable,
     faTag,
+    faTelescope,
     faTh,
     faThLarge,
     faTimes,
@@ -132,7 +134,7 @@ import {
     faArrowsRotate,
     faChartColumn,
     faCircleInfo
-} from "@fortawesome/pro-solid-svg-icons";
+} from '@fortawesome/pro-solid-svg-icons';
 
 export default function registerIcons() {
     library.add(
@@ -180,6 +182,7 @@ export default function registerIcons() {
         faCubes,
         faDatabase,
         faDownload,
+        faEarthAmericas,
         faEllipsisH,
         faEnvelope,
         faExclamationCircle,
@@ -245,6 +248,7 @@ export default function registerIcons() {
         faStar,
         faTable,
         faTag,
+        faTelescope,
         faTh,
         faThLarge,
         faTimes,
