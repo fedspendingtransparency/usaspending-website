@@ -333,10 +333,22 @@
         font-weight: $font-normal;
         margin: 0;
 
-        .sidebar-nl-feedback__link{
-          @include button-unstyled;
-          color: $blue-60v;
+        &--inline {
+          display: inline;
+          width: auto;
         }
+      }
+      .sidebar-nl-feedback__message {
+        color: $gray-90;
+        line-height: $base-line-height;
+        font-size: $font-size-14;
+        font-weight: $font-normal;
+      }
+      .sidebar-nl-feedback__link {
+        @include button-unstyled;
+        color: $blue-60v;
+        font-size: inherit;
+        line-height: inherit;
       }
       .sidebar-nl-feedback__icons-container {
         display: flex;

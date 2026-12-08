@@ -50,18 +50,19 @@ const NLFeedback = () => {
             </div>
             <div role="status">
                 {clickedResponse !== '' && (
-                    <p className="sidebar-nl-feedback__text">
-                        Thank you for your response! If you&rsquo;d like to provide additional input, please use
+                    <div className="sidebar-nl-feedback__message">
+                        <p className="sidebar-nl-feedback__text sidebar-nl-feedback__text--inline">
+                            Thank you for your response! If you&rsquo;d like to provide additional input, please use
+                        </p>
                         {' '}
                         {/*  Once the survey ticket lands, use <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer">. React Router's Link is meant for in-app routes. */}
                         <Link
                             to="."
                             className="sidebar-nl-feedback__link"
                             onClick={clickedLink}>
-                            this brief 3-question survey
+                            this brief 3-question survey.
                         </Link>
-                        .
-                    </p>
+                    </div>
                 )}
             </div>
         </div>

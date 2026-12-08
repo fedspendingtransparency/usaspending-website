@@ -24,8 +24,8 @@ describe('NLFeedback', () => {
         renderComponent();
 
         expect(screen.getByText('Was this response helpful?')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Helpful' })).toHaveAttribute('aria-pressed', 'false');
-        expect(screen.getByRole('button', { name: 'Not helpful' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'Was helpful' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'Was not helpful' })).toHaveAttribute('aria-pressed', 'false');
         expect(screen.queryByText(/Thank you for your response/)).not.toBeInTheDocument();
     });
 
@@ -39,24 +39,24 @@ describe('NLFeedback', () => {
         const user = userEvent.setup();
         renderComponent();
 
-        await user.click(screen.getByRole('button', { name: 'Helpful' }));
+        await user.click(screen.getByRole('button', { name: 'Was helpful' }));
 
-        expect(screen.getByRole('button', { name: 'Helpful' })).toHaveAttribute('aria-pressed', 'true');
-        expect(screen.getByRole('button', { name: 'Not helpful' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'Was helpful' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Was not helpful' })).toHaveAttribute('aria-pressed', 'false');
         expect(screen.getAllByTestId('icon')[0]).toHaveAttribute('data-icon', 'fas thumbs-up');
         expect(screen.getByRole('status')).toHaveTextContent(/Thank you for your response/);
-        expect(screen.getByRole('link', { name: 'this brief 3-question survey' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'this brief 3-question survey.' })).toBeInTheDocument();
     });
 
     it('moves the pressed state when the other button is clicked', async () => {
         const user = userEvent.setup();
         renderComponent();
 
-        await user.click(screen.getByRole('button', { name: 'Helpful' }));
-        await user.click(screen.getByRole('button', { name: 'Not helpful' }));
+        await user.click(screen.getByRole('button', { name: 'Was helpful' }));
+        await user.click(screen.getByRole('button', { name: 'Was not helpful' }));
 
-        expect(screen.getByRole('button', { name: 'Helpful' })).toHaveAttribute('aria-pressed', 'false');
-        expect(screen.getByRole('button', { name: 'Not helpful' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Was helpful' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'Was not helpful' })).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getAllByTestId('icon')[1]).toHaveAttribute('data-icon', 'fas thumbs-down');
     });
 
@@ -68,6 +68,6 @@ describe('NLFeedback', () => {
         await user.tab();
         await user.keyboard('{Enter}');
 
-        expect(screen.getByRole('button', { name: 'Not helpful' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Was not helpful' })).toHaveAttribute('aria-pressed', 'true');
     });
 });
