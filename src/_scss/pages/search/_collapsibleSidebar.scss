@@ -146,7 +146,7 @@
 
     .sidebar-nl-container {
       min-height: rem(392);
-      margin: rem(10) 0 rem(12) 0;
+      margin-top: rem(10);
       overflow-y: auto;
       width: 100%;
 
@@ -324,6 +324,63 @@
           color: $gray-90;
         }
       }
+      .sidebar-nl-feedback__text {
+        color: $gray-90;
+        line-height: $base-line-height;
+        font-size: $font-size-14;
+        width: 100%;
+        resize: none;
+        font-weight: $font-normal;
+        margin: 0;
+
+        &--inline {
+          display: inline;
+          width: auto;
+        }
+      }
+      .sidebar-nl-feedback__message {
+        color: $gray-90;
+        line-height: $base-line-height;
+        font-size: $font-size-14;
+        font-weight: $font-normal;
+      }
+      .sidebar-nl-feedback__link {
+        @include button-unstyled;
+        color: $blue-60v;
+        font-size: inherit;
+        line-height: inherit;
+      }
+      .sidebar-nl-feedback__icons-container {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: rem(12);
+        align-self: stretch;
+        margin-top: rem(4);
+        margin-bottom: rem(12);
+
+        .sidebar-nl-feedback__button {
+          @include button-unstyled;
+          display: flex;
+          line-height: 1;
+          cursor: pointer;
+        }
+
+        svg {
+          height: rem(20);
+          width: rem(20);
+          color: $blue-60v;
+
+          &:hover {
+            color: $cyan-50v;
+          }
+          &.active {
+            color: $cyan-50v;
+            fill: $cyan-50v;
+          }
+        }
+      }
+
       .natural-language-submit {
         margin: 0;
         display: flex;
@@ -346,6 +403,7 @@
           $cyan-50v 35%,
           $blue-60v 100%
         );
+        margin-top: $global-margin * 4;
 
         &:hover {
           background: $cyan-50v;
