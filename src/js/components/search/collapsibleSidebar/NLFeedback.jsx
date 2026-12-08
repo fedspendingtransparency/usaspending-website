@@ -9,14 +9,15 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link } from 'react-router';
 
 const FEEDBACK_OPTIONS = [
-    { value: 'like', label: 'Helpful', icon: 'thumbs-up' },
-    { value: 'dislike', label: 'Not helpful', icon: 'thumbs-down' }
+    { value: 'like', label: 'Was helpful', icon: 'thumbs-up' },
+    { value: 'dislike', label: 'Was not helpful', icon: 'thumbs-down' }
 ];
 
 const NLFeedback = () => {
     const [clickedResponse, setClickedResponse] = useState('');
 
-    const fireResponse = (type) => {
+    const fireResponse = (e, type) => {
+        e.preventDefault();
         setClickedResponse(type);
         // Google Analytics to come in future ticket
     };
@@ -38,7 +39,7 @@ const NLFeedback = () => {
                             className="sidebar-nl-feedback__button"
                             aria-label={label}
                             aria-pressed={isSelected}
-                            onClick={() => fireResponse(value)}>
+                            onClick={(e) => fireResponse(e, value)}>
                             <FontAwesomeIcon
                                 aria-hidden="true"
                                 className={`feedback__icon ${isSelected ? 'active' : ''}`}
@@ -52,6 +53,7 @@ const NLFeedback = () => {
                     <p className="sidebar-nl-feedback__text">
                         Thank you for your response! If you&rsquo;d like to provide additional input, please use
                         {' '}
+                        {/*  Once the survey ticket lands, use <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer">. React Router's Link is meant for in-app routes. */}
                         <Link
                             to="."
                             className="sidebar-nl-feedback__link"
