@@ -3,7 +3,7 @@
  * Created by Kevin Li 4/13/17
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { isCancel } from 'axios';
@@ -40,14 +40,16 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
     const [error, setError] = useState(false);
     const [total, setTotal] = useState(0);
     const [resultLimit, setResultLimit] = useState(10);
-    const [isLoadingNextPage, setLoadNextPage] = useState(false);
+    // bumped whenever the filters change and the tab counts are in, to force a fresh search
+    const [searchVersion, setSearchVersion] = useState(0);
     // eslint-disable-next-line no-unused-vars
     const [searchParams, setSearchParams] = useState(new AccountAwardSearchOperation());
 
     const tabCountRequest = useRef(null);
     const searchRequest = useRef(null);
 
-    const performSearch = useCallback((newSearch = false) => {
+    // only called from the effect below so it always sees current state
+    const performSearch = () => {
         if (searchRequest.current) {
             // a request is currently in-flight, cancel it
             searchRequest.current.cancel();
@@ -66,12 +68,6 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
         setInFlight(true);
         setError(false);
 
-        let pageNumber = page;
-        if (newSearch) {
-            // a new search (vs just getting more pages of an existing search) requires resetting
-            // the page number
-            pageNumber = 1;
-        }
         newParams.filters.award_type_codes = awardTypeGroups[tableType];
 
         const requestFields = [];
@@ -91,7 +87,7 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
         newParams.fields = requestFields;
         newParams.limit = resultLimit;
         newParams.order = sort.direction;
-        newParams.page = pageNumber;
+        newParams.page = page;
 
         // sort field
         newParams.sort = sort.field;
@@ -111,18 +107,14 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
                 // don't clear records if we're appending (not the first page)
                 newState.results = parsedResults;
 
-                if (newSearch) {
-                    setTotal(newState.results.length);
-                }
+                setTotal(newState.results.length);
 
                 // request is done
                 searchRequest.current = null;
-                newState.page = res.data.page_metadata.page;
                 newState.lastPage = !res.data.page_metadata.hasNext;
                 setInFlight(newState.inFlight);
                 setTableInstance(newState.tableInstance);
                 setResults(newState.results);
-                setPage(newState.page);
                 setLastPage(newState.lastPage);
             })
             .catch((err) => {
@@ -133,7 +125,7 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
                     console.log(err);
                 }
             });
-    });
+    };
 
     const updateFilters = () => {
         // the searchParams state var is now only used in the
@@ -142,8 +134,9 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
         newSearch.fromState(filters);
         setSearchParams(newSearch);
 
+        // the search itself runs from the effect once page/version state updates
         setPage(1);
-        performSearch(true);
+        setSearchVersion((version) => version + 1);
     };
 
     const switchTab = (tab) => {
@@ -240,7 +233,7 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
         // create an object that integrates with the expected column data structure used by
         // the table component
 
-        // BODGE: Temporarily only allow descending columns
+        // columns start out sorted descending on first click; the header toggles direction after that
         const direction = 'desc';
         const width = col.customWidth || measureTableHeader(col.displayName || col.title);
 
@@ -286,16 +279,16 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
         if (!lastPage) {
             // more pages are available, load them
             setPage(page + 1);
-            setLoadNextPage(true);
         }
     };
 
     const updateSort = (field, direction) => {
-        setSort(Object.assign({
+        // the search is triggered by the effect watching `sort`, so it runs with the updated value
+        setSort({
             field,
             direction
-        }));
-        performSearch(true);
+        });
+        setPage(1);
     };
 
     useEffect(() => {
@@ -308,18 +301,13 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filters]);
 
+    // the single place searches are started; wait for the first tab counts before searching
     useEffect(() => {
-        if (isLoadingNextPage) {
+        if (searchVersion > 0) {
             performSearch();
-            setLoadNextPage(false);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoadingNextPage]);
-
-    useEffect(() => {
-        performSearch();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tableType, resultLimit, page]);
+    }, [tableType, resultLimit, page, sort, searchVersion]);
 
     if (Object.keys(columns).length === 0) {
         return null;
