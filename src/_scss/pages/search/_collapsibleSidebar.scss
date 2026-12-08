@@ -356,6 +356,13 @@
         margin-top: rem(4);
         margin-bottom: rem(12);
 
+        .sidebar-nl-feedback__button {
+          @include button-unstyled;
+          display: flex;
+          line-height: 1;
+          cursor: pointer;
+        }
+
         svg {
           height: rem(20);
           width: rem(20);
