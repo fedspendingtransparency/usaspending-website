@@ -176,6 +176,7 @@ const NLSidebarContent = ({
                         {resultItems.length > 0 && <h3 className="sidebar-example">Results</h3>}
                         {resultItems.map(renderItem)}
                     </div>
+                    {isNLSearchComplete && <NLFeedback />}
                 </div>
             ) : (
                 <div className="sidebar-nl-container">
@@ -213,7 +214,6 @@ const NLSidebarContent = ({
                     </button>
                 </div>
             )}
-            {isSearchActive && isNLSearchComplete && <NLFeedback />}
             <div className="sidebar-body-row">
                 <NLSearchButton
                     startNLSearch={submit}
