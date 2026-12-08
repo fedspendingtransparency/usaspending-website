@@ -9,6 +9,7 @@ import PropTypes from 'prop-types';
 import { hasSidebarMessage, isResponseComplete } from 'helpers/search/collapsiblesidebarHelper';
 import NLDefaultHint from './NLDefaultHint';
 import NLSearchButton from './NLSearchButton';
+import NLFeedback from './NLFeedback';
 import NLSearchSuggestionsIcon from '../naturalLanguage/NLSearchSuggestionsIcon';
 import { setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
 import { buildResponseState } from '../../../helpers/search/naturalLanguage/searchResponseHelper';
@@ -212,6 +213,7 @@ const NLSidebarContent = ({
                     </button>
                 </div>
             )}
+            {isSearchActive && isNLSearchComplete && <NLFeedback />}
             <div className="sidebar-body-row">
                 <NLSearchButton
                     startNLSearch={submit}
