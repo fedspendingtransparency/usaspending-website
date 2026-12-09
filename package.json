@@ -119,6 +119,7 @@
     "strip-ansi": "^4.0.0",
     "style-loader": "^3.3.1",
     "supports-color": "^11.0.0",
+    "terser": "5.51.4",
     "terser-webpack-plugin": "^5.3.17",
     "webidl-conversions": "^8.0.1",
     "webpack": "^5.105.0",
