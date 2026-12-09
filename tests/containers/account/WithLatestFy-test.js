@@ -23,15 +23,28 @@ import reducer from 'redux/reducers/index';
 import * as helper from 'apis/account';
 import * as actions from 'redux/actions/account/accountActions';
 import * as hooks from 'containers/account/WithLatestFy';
-import { getLatestPeriod } from 'helpers/accountHelper';
 import { mockSubmissions } from '../../mockData/helpers/aboutTheDataHelper';
 
 let mockFetch;
 let store;
 
+// independent of the helpers under test: the mock submissions' latest revealed period is FY 2020
+// period 12, which ended 2020-09-30
+const LATEST = { year: 2020, period: 12, asOfDate: Date.UTC(2020, 8, 30) };
+
 // real store + query client so the hook is exercised as it runs in the app
 const createWrapper = (initialUrl = '/') => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // mirrors the defaults set in app.jsx, except retries are off so failures surface immediately
+    const queryClient = new QueryClient({
+        defaultOptions: {
+            queries: {
+                staleTime: Infinity,
+                refetchOnWindowFocus: false,
+                refetchOnMount: false,
+                retry: false
+            }
+        }
+    });
     // eslint-disable-next-line react/prop-types,react/display-name
     return ({ children }) => (
         <QueryClientProvider client={queryClient}>
@@ -73,30 +86,28 @@ describe('useLatestAccountData', () => {
     });
 
     test('derives latest period and moment from the store once populated', async () => {
-        const expected = getLatestPeriod(mockSubmissions);
         const { result } = renderHook(() => hooks.useLatestAccountData(), { wrapper: createWrapper() });
 
         // empty fallback before data arrives
         expect(result.current[2].year).toBeNull();
 
-        await waitFor(() => expect(result.current[2].year).toEqual(expected.year));
+        await waitFor(() => expect(result.current[2].year).toEqual(LATEST.year));
         const [latestMoment, submissionPeriods, latestPeriod] = result.current;
-        expect(latestPeriod.period).toEqual(expected.period);
-        expect(latestMoment.valueOf()).toEqual(expected.asOfDate.valueOf());
+        expect(latestPeriod.period).toEqual(LATEST.period);
+        expect(latestMoment.valueOf()).toEqual(LATEST.asOfDate);
         expect(submissionPeriods.size).toEqual(mockSubmissions.length);
     });
 
     test('does not fetch when the store is populated, and still returns real latest values', () => {
         store.dispatch(actions.setSubmissionPeriods(mockSubmissions));
-        const expected = getLatestPeriod(mockSubmissions);
 
         const { result } = renderHook(() => hooks.useLatestAccountData(), { wrapper: createWrapper() });
 
         expect(mockFetch).not.toHaveBeenCalled();
         expect(result.current[1]).toEqual(new List(mockSubmissions));
-        expect(result.current[2].year).toEqual(expected.year);
-        expect(result.current[2].period).toEqual(expected.period);
-        expect(result.current[0].valueOf()).toEqual(expected.asOfDate.valueOf());
+        expect(result.current[2].year).toEqual(LATEST.year);
+        expect(result.current[2].period).toEqual(LATEST.period);
+        expect(result.current[0].valueOf()).toEqual(LATEST.asOfDate);
         expect(result.current[3]).toBe(false);
     });
 
@@ -174,13 +185,11 @@ describe('useValidTimeBasedQueryParams', () => {
     }), { wrapper: createWrapper(url) });
 
     test('fills in the latest fy and period when the URL has none', async () => {
-        const latest = getLatestPeriod(mockSubmissions);
         const { result } = renderValidated('/');
 
         await waitFor(() => {
-            expect(result.current.location.search).toContain(`fy=${latest.year}`);
+            expect(result.current.location.search).toEqual('?fy=2020&period=12');
         });
-        expect(result.current.location.search).toContain(`period=${latest.period}`);
     });
 
     test('does not change the URL before periods have loaded', () => {
@@ -194,11 +203,50 @@ describe('useValidTimeBasedQueryParams', () => {
     });
 
     test('replaces an invalid fy with the latest available fy', async () => {
-        const latest = getLatestPeriod(mockSubmissions);
         const { result } = renderValidated('/?fy=1900', '1900', null, ['fy']);
 
         await waitFor(() => {
-            expect(result.current.location.search).toEqual(`?fy=${latest.year}`);
+            expect(result.current.location.search).toEqual('?fy=2020');
+        });
+    });
+
+    test('keeps a valid fy and selectable period', async () => {
+        const { result } = renderValidated('/?fy=2019&period=6', '2019', '6');
+
+        await waitFor(() => expect(result.current.validated[0]).toEqual('2019'));
+        expect(result.current.location.search).toEqual('?fy=2019&period=6');
+    });
+
+    test('replaces an out-of-range period with the latest period', async () => {
+        const { result } = renderValidated('/?fy=2020&period=99', '2020', '99');
+
+        await waitFor(() => {
+            expect(result.current.location.search).toEqual('?fy=2020&period=12');
+        });
+    });
+
+    test('moves a period that is not selectable to the last period of its quarter', async () => {
+        // FY 2020 has no period 5 submission, but periods through 12 are visible
+        const { result } = renderValidated('/?fy=2020&period=5', '2020', '5');
+
+        await waitFor(() => {
+            expect(result.current.location.search).toEqual('?fy=2020&period=6');
+        });
+    });
+
+    test('uses the latest fy and period when the fy has no submissions', async () => {
+        const { result } = renderValidated('/?fy=1900&period=5', '1900', '5');
+
+        await waitFor(() => {
+            expect(result.current.location.search).toEqual('?fy=2020&period=12');
+        });
+    });
+
+    test('adds the latest period when only the fy is in the URL', async () => {
+        const { result } = renderValidated('/?fy=2020', '2020', null);
+
+        await waitFor(() => {
+            expect(result.current.location.search).toEqual('?fy=2020&period=12');
         });
     });
 });

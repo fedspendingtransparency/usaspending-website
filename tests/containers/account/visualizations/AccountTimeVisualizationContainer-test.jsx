@@ -90,13 +90,14 @@ describe('AccountTimeVisualizationContainer', () => {
         expect(useFetchQuarters).toHaveBeenLastCalledWith(123, expect.anything(), 'sum', false);
     });
 
-    it('does not rerender when changePeriod is called with the current period', () => {
+    it('switches back to the quarter period after changing to sum', () => {
         renderWithoutRouter(<AccountTimeVisualizationContainer />, { initialState: buildState() });
-        const callsBefore = useFetchQuarters.mock.calls.length;
+
+        fireEvent.click(screen.getByRole('button', { name: 'sum' }));
+        expect(screen.getByTestId('period')).toHaveTextContent('sum');
 
         fireEvent.click(screen.getByRole('button', { name: 'quarter' }));
-
-        expect(useFetchQuarters).toHaveBeenCalledTimes(callsBefore);
         expect(screen.getByTestId('period')).toHaveTextContent('quarter');
+        expect(useFetchQuarters).toHaveBeenLastCalledWith(123, expect.anything(), 'quarter', false);
     });
 });

@@ -6,6 +6,12 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 
 import BarChartStacked from 'components/account/visualizations/time/chart/BarChartStacked';
+import { buildYRange } from 'components/account/visualizations/time/chart/calculations';
+
+jest.mock('components/account/visualizations/time/chart/calculations', () => {
+    const actual = jest.requireActual('components/account/visualizations/time/chart/calculations');
+    return { ...actual, buildYRange: jest.fn(actual.buildYRange) };
+});
 
 const stacks = [
     { name: 'outlay', type: 'line', color: '#fba302' },
@@ -30,7 +36,7 @@ const data = {
         {
             outlay: point('Outlay', 50, 50, 50),
             obligation: point('Obligation', 100, 0, 100),
-            unobligated: point('Unobligated', 200, 100, 100)
+            unobligated: point('Unobligated', 250, 100, 150)
         },
         {
             outlay: point('Outlay', 60, 60, 60),
@@ -125,10 +131,11 @@ describe('BarChartStacked', () => {
             const { container } = setup();
             const bars = container.querySelectorAll('g.bar-group')[0]
                 .querySelectorAll('rect.stacked-bar-item');
-            const heights = Array.from(bars).map((bar) => Number(bar.getAttribute('height')));
-            // stack is reversed for rendering: unobligated first, obligation last
-            expect(heights[0]).toBeCloseTo((100 / 300) * 350);
-            expect(heights[1]).toBeCloseTo((100 / 300) * 350);
+            // stack is reversed for rendering: unobligated (100 - 250) first, obligation (0 - 100) last
+            expect(Number(bars[0].getAttribute('height'))).toBeCloseTo((150 / 300) * 350);
+            expect(Number(bars[0].getAttribute('y'))).toBeCloseTo(350 - ((250 / 300) * 350));
+            expect(Number(bars[1].getAttribute('height'))).toBeCloseTo((100 / 300) * 350);
+            expect(Number(bars[1].getAttribute('y'))).toBeCloseTo(350 - ((100 / 300) * 350));
         });
 
         it('applies each stack color', () => {
@@ -160,6 +167,14 @@ describe('BarChartStacked', () => {
             expect(legendGroup.getAttribute('transform')).toMatch(/^translate\(100,\s*380\)$/);
             const yAxis = container.querySelector('g.bar-axis');
             expect(yAxis).toHaveAttribute('transform', 'translate(100,0)');
+        });
+
+        it('shrinks the graph height by the bottom padding', () => {
+            // graph height is 400 - 80 = 320, y range is 0 - 300
+            const { container } = setup({ padding: { left: 70, bottom: 80 } });
+            const bars = container.querySelectorAll('g.bar-group')[0]
+                .querySelectorAll('rect.stacked-bar-item');
+            expect(Number(bars[1].getAttribute('height'))).toBeCloseTo((100 / 300) * 320);
         });
     });
 
@@ -224,6 +239,29 @@ describe('BarChartStacked', () => {
     });
 
     describe('updates', () => {
+        beforeEach(() => {
+            buildYRange.mockClear();
+        });
+
+        it('does not recalculate the chart when only unrelated props change', () => {
+            const { rerender } = setup();
+            expect(buildYRange).toHaveBeenCalledTimes(1);
+
+            // new handler functions on every render, same data, size and (default) padding
+            rerender(
+                <BarChartStacked
+                    width={800}
+                    height={400}
+                    data={data}
+                    legend={legend}
+                    showTooltip={jest.fn()}
+                    hideTooltip={jest.fn()}
+                    toggleTooltip={jest.fn()} />
+            );
+
+            expect(buildYRange).toHaveBeenCalledTimes(1);
+        });
+
         it('recalculates the chart when width changes', () => {
             const { container, rerender } = setup();
             const before = container.querySelector('g.bar-axis').outerHTML;
