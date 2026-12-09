@@ -5,18 +5,19 @@
 
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import NLSearchSuggestionsIcon from './NLSearchSuggestionsIcon';
-import Analytics from '../../../helpers/analytics/Analytics';
-import { closeOtherSlideouts } from '../../../helpers/slideoutHelper';
-import storeSingleton from 'redux/storeSingleton';
-import * as glossaryActions from '../../../redux/actions/glossary/glossaryActions';
-import * as aboutTheDataActions from '../../../redux/actions/aboutTheDataSidebar/aboutTheDataActions';
-import { initialState as defaultFilters } from '../../../redux/reducers/search/searchFiltersReducer';
-import { awardTypeGroups } from '../../../dataMapping/search/awardType';
-import { REQUEST_VERSION } from '../../../GlobalConstants';
-import { defCodeGroups } from '../../../dataMapping/search/defCodes';
 
-const overline = 'IF YOU WANT TO KNOW:';
+import Analytics from 'helpers/analytics/Analytics';
+import { closeOtherSlideouts } from 'helpers/slideoutHelper';
+import storeSingleton from 'redux/storeSingleton';
+import * as glossaryActions from 'redux/actions/glossary/glossaryActions';
+import * as aboutTheDataActions from 'redux/actions/aboutTheDataSidebar/aboutTheDataActions';
+import { initialState as defaultFilters } from 'redux/reducers/search/searchFiltersReducer';
+import { awardTypeGroups } from 'dataMapping/search/awardType';
+import { REQUEST_VERSION } from 'GlobalConstants';
+import { defCodeGroups } from 'dataMapping/search/defCodes';
+import NLSearchSuggestionsIcon from './NLSearchSuggestionsIcon';
+
+const overline = 'IF YOU WANT TO SEE:';
 const filterByHeader = 'FILTER BY:';
 const id = crypto.randomUUID();
 import dayjs from 'dayjs';
@@ -27,11 +28,7 @@ export const searchCardData = [
     {
         id: id + 1,
         overline,
-        headline: (
-            <>
-                How much federal funding did <strong>my state</strong> receive last year?
-            </>
-        ),
+        headline: (<>Federal funding spent in <strong>your state</strong></>),
         filterByHeader,
         icons: [
             <NLSearchSuggestionsIcon
@@ -43,24 +40,20 @@ export const searchCardData = [
                 key={`location-${id}`}
                 variant="location"
                 label="Location"
-                icon="location-dot" />
+                icon="earth-americas" />
         ]
     },
     {
         id: id + 2,
         overline,
-        headline: (
-            <>
-                How much federal funding are <strong>national defense corporations</strong> receiving?
-            </>
-        ),
+        headline: (<>Federal spending on <strong>national defense corporations</strong></>),
         filterByHeader,
         icons: [
             <NLSearchSuggestionsIcon
                 key={`keyword-${id}`}
                 variant="keyword"
                 label="Keyword"
-                icon="search" />,
+                icon="telescope" />,
             <NLSearchSuggestionsIcon
                 key={`recipient-${id}`}
                 variant="recipient"
@@ -71,11 +64,7 @@ export const searchCardData = [
     {
         id: id + 3,
         overline,
-        headline: (
-            <>
-                What federal <strong>grants</strong> have been awarded for <strong>health care</strong>?
-            </>
-        ),
+        headline: (<>Federal <strong>grants</strong> awarded for <strong>health care</strong></>),
         filterByHeader,
         icons: [
             <NLSearchSuggestionsIcon
@@ -181,17 +170,15 @@ export const searchGovSpendingData = [
         icon: (
             <NLSearchSuggestionsIcon
                 variant="ask-questions"
-                label="Ask questions"
+                label="Request award data"
                 icon="question"
                 description={(
                     <>
                         Enter your
                         {' '}
-                        <strong>question</strong>
+                        <strong>request</strong>
                         {' '}
-                        or select from
-                        {' '}
-                        our
+                        or select from our
                         {' '}
                         <strong>templates</strong>
                         {' '}
@@ -205,15 +192,15 @@ export const searchGovSpendingData = [
         icon: (
             <NLSearchSuggestionsIcon
                 variant="analyzing-response"
-                label="Analyzing Response"
+                label="Analyzing response"
                 icon="arrows-rotate"
                 description={(
                     <>
-                        Let our model do it’s work to
+                        Let our model do its work to find the
                         {' '}
-                        generate your
+                        <strong>data</strong>
                         {' '}
-                        <strong>data.</strong>
+                        you requested.
                     </>
                 )} />
         )
@@ -223,15 +210,13 @@ export const searchGovSpendingData = [
         icon: (
             <NLSearchSuggestionsIcon
                 variant="get-the-data"
-                label="Get the Data"
+                label="Review the data"
                 icon="chart-column"
                 description={(
                     <>
                         Get downloadable
                         {' '}
-                        <strong>federal award</strong>
-                        {' '}
-                        <strong>data</strong>
+                        <strong>federal award data</strong>
                         {' '}
                         relevant to your search!
                     </>

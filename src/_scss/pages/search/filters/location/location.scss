@@ -249,6 +249,7 @@
 
     .autocomplete-md {
       font-size: $smallest-font-size;
+
       &:disabled {
         opacity: 0.5;
       }

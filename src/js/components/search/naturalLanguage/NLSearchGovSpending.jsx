@@ -3,7 +3,7 @@
  * Created by Trey Morgan 8/12/2026
  */
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { isCancel } from 'axios';
 import { useNavigate } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -14,15 +14,26 @@ import { searchGovSpendingData } from './NLData';
 import PropTypes from 'prop-types';
 import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitizeNLInput';
 import * as Icons from 'components/sharedComponents/icons/Icons';
-import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from '../collapsibleSidebar/NLConstants';
+import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS, SMART_ASSIST_ROUTE } from '../collapsibleSidebar/NLConstants';
 import useRequestNLSearch from '../collapsibleSidebar/useRequestNLSearch';
+import { setResult } from 'redux/actions/search/searchViewActions';
 import { restoreUrlHash, parseRemoteFilters } from 'helpers/searchHelper';
+import restoreFiltersWithHash from 'helpers/search/restoreFiltersWithHash';
 import { setIsNLSearchComplete, setSidebarContent, setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
-import { restoreHashedFilters } from 'redux/actions/search/searchHashActions';
 import Analytics from '../../../helpers/analytics/Analytics';
 import { NATURAL_LANGUAGE } from '../collapsibleSidebar/SidebarConstants';
 
 const DEFAULT_ICON_PATH = '../../../../img/magnifying-glass-white.svg';
+
+const promptTemplates = [
+    'Show awards that went to [recipient].',
+    'Show federal spending during [time period].',
+    'Show awards with a place of performance in [location].',
+    'Show federal spending in [industry].',
+    'Show me [award type(s)] over the past 5 years.'
+];
+
+const placeholdersDisableArray = promptTemplates.map((str) => str.match(/\[[^\]]+]/)[0]);
 
 const propTypes = {
     isFilters: PropTypes.bool
@@ -33,10 +44,19 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const { data, refetch, isFetching } = useRequestNLSearch(inputValue, 'widget');
+    const { parsedData, fetchNLSearch, isFetching } = useRequestNLSearch(inputValue, 'widget');
+    // The stream cache is shared with the sidebar and outlives this widget, so on mount it can hold the
+    // previous search's completed result. Only act on a result once this instance has started a request;
+    // otherwise remounting (e.g. after "Reset Filters") would re-apply the old search's filters.
+    const hasRequested = useRef(false);
     const startNLSearch = () => {
-        if (inputValue?.trim() && typeof refetch === 'function') {
-            refetch();
+        if (inputValue?.trim() && typeof fetchNLSearch === 'function') {
+            hasRequested.current = true;
+            // Don't clear the cache here: this widget is unmounted by the results view right after submitting,
+            // and removing the query would leave the new request observed only by this widget. TanStack
+            // cancels a request whose last observer unmounts, before the sidebar can attach to it. Refetching
+            // the existing query keeps the sidebar attached and already resets the previous stream.
+            fetchNLSearch();
         }
     };
 
@@ -48,7 +68,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
             action: 'Learning Resource Clicked',
             label: 'learn_about_usaspending_ai'
         });
-        navigate('/search/smart-assist');
+        navigate(SMART_ASSIST_ROUTE);
     };
 
     const handleInputChange = (event) => {
@@ -67,16 +87,12 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
     const request = useRef();
     const wasCancelled = useRef(false);
 
-    const parsedData = useMemo(() => data?.split('\n')
-        .filter((line) => line.trim() !== '')
-        .map((line) => JSON.parse(line)),
-    [data]);
     useEffect(() => {
         if (wasCancelled.current) {
             return;
         }
 
-        if (!isFetching && parsedData && Object.keys(parsedData).length > 0) {
+        if (hasRequested.current && !isFetching && parsedData && Object.keys(parsedData).length > 0) {
             const done = parsedData.find((res) => {
                 if (res.type === RESPONSE_TYPE.SEARCH_COMPLETE) {
                     return res;
@@ -98,11 +114,12 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                         const filtersInImmutableStructure = parseRemoteFilters(res.data.filter);
 
                         if (filtersInImmutableStructure) {
-                            // apply the filters to both the staged and applied stores
-                            dispatch(restoreHashedFilters(filtersInImmutableStructure));
+                            restoreFiltersWithHash(dispatch, nlHash, filtersInImmutableStructure);
                         }
                         else {
                             console.error('Error fetching filters from hash');
+                            // don't leave a previous search's id behind
+                            dispatch(setResult(null));
                             // TODO: corrupt hash redirect to error page.
                             // No such page as /hash-error, need to update
                             navigate('/hash-error', { replace: true });
@@ -128,13 +145,16 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
         dispatch(setSidebarContent(NATURAL_LANGUAGE));
         dispatch(setIsSearchActive(true));
     };
+
+    const disableNLSearchButton = placeholdersDisableArray.some((sub) => inputValue.includes(sub));
+
     return (
         <section className={`search-gov-spending__section ${isFilters ? ' filter-spacing' : ''}`}>
             <FlexGridRow className="search-gov-spending__row">
                 <div className="search-gov-spending__label-icon-container">
                     <NLSearchSuggestionsIcon
                         variant="gov-spending"
-                        label="Search government spending using AI"
+                        label="Search government spending using Smart Assist"
                         icon="sparkles" />
                 </div>
                 <div id="animated-tour-step5" className="search-gov-spending__link">
@@ -157,7 +177,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                 </div>
                 {isFilters && (
                     <>
-                        <span className="search-gov-spending__question">What questions do you have about federal award spending data?</span>
+                        <span className="search-gov-spending__question">Find information about contracts, grants, loans, and other government spending.</span>
                         <div className="search-gov-spending__input-container">
                             <div className="search-gov-spending__clear-container">
                                 <input
@@ -168,7 +188,7 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                                     id="nl-input"
                                     value={inputValue}
                                     onChange={handleInputChange}
-                                    placeholder="Type a question about government spending, or choose a sample prompt below." />
+                                    placeholder="Type a request for award information, or choose from a category below." />
                                 {inputValue.length > 0 && (
                                     <button
                                         className="clear-button"
@@ -180,7 +200,13 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
                                     </button>
                                 )}
                             </div>
-                            <button onClick={onClick} className="search-gov-spending__input-button">
+                            <button
+                                onClick={onClick}
+                                className="search-gov-spending__input-button"
+                                disabled={disableNLSearchButton}
+                                aria-label={`Smart Assist search button.${
+                                    disableNLSearchButton ? ' Replace the [bracketed] text to search.' : ''
+                                }`}>
                                 <img src={DEFAULT_ICON_PATH} alt="Icon for Search Button" />
                             </button>
                         </div>
@@ -191,31 +217,31 @@ const NLSearchGovSpending = ({ isFilters = false }) => {
 
                             <div className="search-gov-spending__button-container">
                                 <button
-                                    value="How much federal spending went to [recipient]?"
+                                    value={promptTemplates[0]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Recipient
                                 </button>
                                 <button
-                                    value="What agencies received funding during [time period]?"
+                                    value={promptTemplates[1]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Time Period
                                 </button>
                                 <button
-                                    value="How much federal funding did [my state] receive?"
+                                    value={promptTemplates[2]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Location
                                 </button>
                                 <button
-                                    value="How much federal funding went to [industry]?"
+                                    value={promptTemplates[3]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Industry
                                 </button>
                                 <button
-                                    value="What [contracts/grants] did the Health Care Industry receive?"
+                                    value={promptTemplates[4]}
                                     onClick={handleInputChange}
                                     className="search-gov-spending__prompt-button">
                                     Award Type

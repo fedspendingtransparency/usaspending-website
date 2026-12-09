@@ -23,6 +23,11 @@ export const setSpendingLevel = (state) => ({
     value: state
 });
 
+export const setResult = (state) => ({
+    type: 'SET_RESULT',
+    value: state
+});
+
 export const setSmartAssistIsVisible = (state) => ({
     type: 'SET_SMART_ASSIST_IS_VISIBLE',
     value: state

@@ -35,12 +35,12 @@ $special-var-for-mobile-screens: 450px;
   justify-content: flex-end;
 
   // only for mobile sizes
-  height: rem(840);
+  height: rem(600);
 
   @media (min-width: $special-var-for-mobile-screens) {
     flex-direction: row;
     justify-content: center;
-    height: unset;
+    height: rem(500);
   }
 
   .homepage-hero-content {
@@ -49,7 +49,7 @@ $special-var-for-mobile-screens: 450px;
     z-index: 100;
 
     // only for mobile sizes
-    margin-bottom: rem(160);
+    margin-bottom: rem(50);
 
     @media (min-width: $special-var-for-mobile-screens) {
       padding: rem(40) 0;
@@ -186,27 +186,281 @@ $special-var-for-mobile-screens: 450px;
         }
       }
     }
+
+      
+    .hero-smart-assist__content {
+      flex-direction: column;
+      text-align: center;
+      padding: rem(40);
+      align-items: center;
+      max-width: rem(890);
+      border-radius: 12px;
+      position: relative;
+      // background not a variable for opacity of only background
+      background: rgba(255, 255, 255, 0.86);
+
+      // gradient border: a gradient layer masked down to a 1px ring so the
+      // translucent background above isn't tinted by the gradient
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        padding: rem(1);
+        border-radius: inherit;
+        background: linear-gradient(to right, $cyan-10v 0%, $cyan-50v 50%, $blue-60v 100%);
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#fff 0 0) content-box exclude,
+          linear-gradient(#fff 0 0);
+          pointer-events: none;
+      }
+
+      .hero-smart-assist__top-title {
+        color: $gray-60;
+        font-size: $small-font-size;
+        font-weight: $font-semibold;
+        line-height: $base-line-height
+      }
+      
+      .hero-smart-assist__main-title {
+        color: $gray-90;
+        font-size: $h1-font-size;
+        font-weight: $font-semibold;
+        line-height: $heading-line-height;
+        margin-top: rem(8);
+        margin-bottom: 0;
+        text-align: center;
+
+        .title-icon {
+          display: inline-flex;
+          vertical-align: middle;
+          align-items: center;
+          justify-content: center;
+          width: rem(28);
+          height: rem(28);
+          margin-right: rem(8);
+
+          svg {
+            color: $cyan-50v;
+          }
+        }
+
+        .title-hello {
+          color: $cyan-50v;
+        }
+
+        // keep "Smart Assist" + BETA together so they wrap as one unit
+        .title-product {
+          display: inline-flex;
+          align-items: center;
+          gap: rem(8);
+          white-space: nowrap;
+        }
+
+        // wide: force Smart Assist onto its own line
+        .title-break {
+          display: block;
+        }
+
+        // narrow: intro already wraps, so let Smart Assist flow after it
+        @media (max-width: 900px) {
+          .title-break {
+            display: none;
+          }
+        }
+
+        span.beta-label {
+          display: flex;
+          padding: rem(4) rem(8);
+          justify-content: center;
+          align-items: center;
+          gap: rem(10);
+          border-radius: 4px;
+          background: $blue-vivid-5v;
+          color: $gray-90;
+
+          /* Smallest/smallest-semibold */
+          font-size: $smallest-font-size;
+          line-height: $base-line-height;
+        }
+      }
+
+      .hero-smart-assist__input-container {
+        width: 100%;
+        display: flex;
+        flex: 1 1 0;
+        margin-top: rem(24);
+        margin-bottom: rem(16);
+        height: rem(47);
+
+        .hero-smart-assist__clear-container {
+          width: 100%;
+          display: flex;
+          flex: 1 1 0;
+          
+          .hero-smart-assist__input {
+            anchor-name: --input-anchor;
+            position: relative;
+            width: 100%;
+            line-height: $base-line-height;
+            padding: rem(4) rem(16);
+            border-radius: rem(4) 0 0 rem(4);
+            border: rem(1) solid $gray-20;
+            background: $color-white;
+            color: $gray-60;
+            font-size: $font-size-14;
+            height: rem(40);
+            margin: 0;
+          }
+          
+          .clear-button {
+            @include button-unstyled;
+            position: absolute;
+            position-anchor: --input-anchor;
+            position-area: center start;
+            left: anchor(right);
+            transform: translateX(-36px);
+            margin-top: rem(8);
+            margin-bottom: rem(8);
+            margin-right: rem(12);
+            width: rem(24);
+            height: rem(24);
+            margin-left: auto;
+            
+            svg {
+              width: rem(16);
+              height: rem(16);
+              fill: black;
+            }
+
+            &:hover,
+            &:active {
+              svg {
+                fill: black;
+              }
+            }
+          }
+        }
+
+        .hero-smart-assist__input-button {
+          margin: 0;
+          border-radius: 0 rem(4) rem(4) 0;
+          background: linear-gradient(
+            134deg,
+            $cyan-60v 0%,
+            $cyan-50v 33.91%,
+            $blue-60v 97.96%
+          );
+          padding: rem(4) rem(12);
+          justify-content: center;
+          align-items: center;
+        }
+      }
+
+      .hero-smart-assist__prompt-container {
+        width: 100%;
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        row-gap: rem(8);
+        margin-bottom: rem(16);
+
+        .hero-smart-assist__tablet-prompt-wrapper,
+        .hero-smart-assist__button-container {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: center;
+          row-gap: rem(8);
+        }
+
+        .hero-smart-assist__prompt-title {
+          line-height: $base-line-height;
+          font-size: $font-size-12;
+          font-weight: $font-semibold;
+          color: $gray-70;
+          margin-right: rem(16);
+        }
+        .hero-smart-assist__prompt-button {
+          background-color: $cyan-10v;
+          font-size: $font-size-12;
+          font-weight: $font-semibold;
+          color: $gray-70;
+          padding: rem(8) rem(16);
+          margin-right: rem(16);
+          margin-top: 0;
+          margin-bottom: 0;
+          border-radius: rem(4);
+
+          &:last-of-type {
+            margin-right: 0;
+          }
+          &:hover {
+            border: rem(1) solid $cyan-50v;
+            background: $cyan-50v;
+            color: $color-white;
+          }
+          &:active,
+          &.active {
+            border: rem(1) solid $cyan-60v;
+            background: $cyan-60v;
+            color: $color-white;
+          }
+        }
+      }
+
+      .hero-smart-assist__link {
+        display: flex;
+        justify-content: center;
+
+        .hero-smart-assist__link-button {
+          @include button-unstyled;
+          color: $blue-60v;
+          font-size: $font-size-14;
+          font-weight: $font-semibold;
+          line-height: $base-line-height;
+          text-decoration: none;
+
+          &:hover,
+          &:focus {
+            color: $cyan-50v;
+          }
+        }
+      }
+    }
   }
 }
 
 .homepage-hero-graphic-container {
   width: 140%;
 
-  @media (min-width: 768px) {
-    margin-top: 40px;
+  @media (min-width: $tablet-screen) {
+    margin-top: rem(40);
   }
-  @media (min-width: 992px) {
+  @media (min-width: $medium-screen) {
     margin-right: -250px;
     margin-left: -250px;
   }
 
   .homepage-hero-graphic {
     position: relative;
-    min-height: 660px;
+    min-height: rem(480);
     width: 100%;
     overflow-y: hidden;
-    max-width: 2000px;
+    max-width: rem(2000);
     margin: 0 auto;
+    
+
+    @media (min-width: $special-var-for-mobile-screens) {
+      min-height: rem(500);
+    }
+    // @media (min-width: $medium-screen) {
+    //   min-height: rem(580);
+    // }
 
     .hero__graphic-layer-background {
       position: absolute;

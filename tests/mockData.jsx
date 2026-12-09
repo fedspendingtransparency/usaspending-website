@@ -6,21 +6,26 @@ export const RESPONSE_TYPE = {
     SEARCH_START: 'search_start',
     SEARCH_COMPLETE: 'search_complete',
     SEARCH_ERROR: 'search_error',
+    SEARCH_BLOCKED: 'search_blocked',
     TOOL_START: 'tool_start',
     TOOL_COMPLETE: 'tool_complete',
-    TOOL_ERROR: 'tool_error' 
+    TOOL_ERROR: 'tool_error',
+    OUT_OF_SCOPE: 'out_of_scope'
 };
 
 export const OPERATION = {
     SEARCH: 'search',
-    TOOL: 'tool'
+    TOOL: 'tool',
+    FALLBACK: 'fallback'
 };
 
 export const VARIANT = {
     INIT: 'initialize',
     START: 'start',
     COMPLETE: 'complete',
-    ERROR: 'error'
+    ERROR: 'error',
+    BLOCKED: 'blocked',
+    UNSUPPORTED: 'unsupported'
 };
 
 export const mockGlossary = {
@@ -113,8 +118,8 @@ export const mockComboBox = [
     { value: "yuzu", text: "Yuzu" }
 ];
 
-const {SEARCH, TOOL} = OPERATION;
-const {INIT, START, COMPLETE, ERROR} = VARIANT;
+const { SEARCH, TOOL, FALLBACK } = OPERATION;
+const { INIT, START, COMPLETE, ERROR, BLOCKED, UNSUPPORTED } = VARIANT;
 
 const responseLookup = {
     [RESPONSE_TYPE.SEARCH_START]: {
@@ -130,26 +135,36 @@ const responseLookup = {
 
     [RESPONSE_TYPE.SEARCH_ERROR]: {
         operation: SEARCH,
-        variant: ERROR, 
-        icon: ['far','circle-xmark']
+        variant: ERROR,
+        icon: ['far', 'circle-xmark']
+    },
+
+    [RESPONSE_TYPE.SEARCH_BLOCKED]: {
+        operation: SEARCH,
+        variant: BLOCKED
     },
 
     [RESPONSE_TYPE.TOOL_START]: {
         operation: TOOL,
-        variant: START, 
+        variant: START,
         icon: 'sparkles'
     },
 
     [RESPONSE_TYPE.TOOL_COMPLETE]: {
         operation: TOOL,
-        variant: COMPLETE, 
-        icon: ['far','circle-check']
+        variant: COMPLETE,
+        icon: ['far', 'circle-check']
     },
 
     [RESPONSE_TYPE.TOOL_ERROR]: {
         operation: TOOL,
         variant: ERROR,
         icon: ['far', 'circle-xmark']
+    },
+
+    [RESPONSE_TYPE.OUT_OF_SCOPE]: {
+        operation: FALLBACK,
+        variant: UNSUPPORTED
     }
 };
 
@@ -157,22 +172,22 @@ export const buildSearchTestState = (data = []) => {
     const state = {
         items: []
     };
-        
+
     data.forEach((event) => {
         const {
-            search_id, 
-            tool_use_id, 
-            type, 
-            message, 
+            search_id,
+            tool_use_id,
+            type,
+            message,
             result
         } = event ?? {};
-               
+
         const response = responseLookup[type];
-        
+
         if (!response) {
             return;
         }
-        
+
         const item = {
             searchId: search_id,
             ...(tool_use_id && {
@@ -186,31 +201,31 @@ export const buildSearchTestState = (data = []) => {
                 result
             })
         };
-        
+
         // Search messages are always new display items
         if (response.operation === OPERATION.SEARCH) {
             state.items.push(item);
-            return; 
+            return;
         }
-        
+
         const toolId = tool_use_id;
-        
+
         if (!toolId) {
             return;
         }
-        
+
         // Tool start creates a new display item
         if (type === RESPONSE_TYPE.TOOL_START) {
             state.items.push(item);
             return;
         }
-        
+
         // Tool complete/error updates the existing item
         const itemIndex = state.items.findIndex(
-            (existingItem) => existingItem.toolId === toolId
-            && message === undefined
+            (existingItem) => existingItem.toolId === toolId &&
+                message === undefined
         );
-        
+
         if (itemIndex !== -1) {
             state.items[itemIndex] = {
                 ...state.items[itemIndex],
@@ -221,7 +236,7 @@ export const buildSearchTestState = (data = []) => {
             state.items.push(item);
         }
     });
-        
+
     return state;
 };
 
@@ -231,7 +246,7 @@ export const searchTestData = [
         type: RESPONSE_TYPE.SEARCH_START,
         message: "Thinking..."
     },
-    {   
+    {
         search_id: '502',
         tool_use_id: 1522,
         type: RESPONSE_TYPE.TOOL_START,
@@ -253,7 +268,6 @@ export const searchTestData = [
         tool_use_id: 1523,
         type: RESPONSE_TYPE.TOOL_COMPLETE
     },
-  
     {
         search_id: '502',
         tool_use_id: 1524,
@@ -292,10 +306,60 @@ export const searchTestData = [
                 receive over $500,000 in federal <br />
                 funding
             </>
-            
+
         ),
-       
         result: '16ebdca405791cb0f23d4c7120606fa1'
     }
 
+];
+
+export const smartAssistQueryReviewTestData = [
+    {
+        search_id: '503',
+        tool_use_id: 1526,
+        type: RESPONSE_TYPE.TOOL_START,
+        message: 'Checking your search'
+    },
+    {
+        search_id: '503',
+        tool_use_id: 1526,
+        type: RESPONSE_TYPE.TOOL_COMPLETE,
+        message: 'Review complete'
+    },
+    {
+        search_id: '503',
+        type: RESPONSE_TYPE.SEARCH_START,
+        message: 'Searching awards for SNAP in 2022'
+    },
+    {
+        search_id: '503',
+        tool_use_id: 1527,
+        type: RESPONSE_TYPE.TOOL_START,
+        message: 'Selecting fiscal year 2022'
+    },
+    {
+        search_id: '503',
+        tool_use_id: 1527,
+        type: RESPONSE_TYPE.TOOL_COMPLETE,
+        message: 'Success'
+    },
+    {
+        search_id: '503',
+        tool_use_id: 1528,
+        type: RESPONSE_TYPE.TOOL_START,
+        message: 'Selecting assistance listings for SNAP'
+    },
+    {
+        search_id: '503',
+        tool_use_id: 1528,
+        type: RESPONSE_TYPE.TOOL_COMPLETE,
+        message: 'Success'
+    },
+    {
+        search_id: '503',
+        type: RESPONSE_TYPE.SEARCH_COMPLETE,
+        message: `Showing results for SNAP awards in fiscal 
+                    year 2022.`,
+        result: '26ebdca405791cb0f23d4c7120606fa1'
+    }
 ];
