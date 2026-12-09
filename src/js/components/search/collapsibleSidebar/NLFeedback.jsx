@@ -16,14 +16,14 @@ const FEEDBACK_OPTIONS = [
 const NLFeedback = () => {
     const [clickedResponse, setClickedResponse] = useState('');
 
-    const fireResponse = (e, type) => {
-        e.preventDefault();
+    const fireResponse = (type) => {
         setClickedResponse(type);
         // Google Analytics to come in future ticket
     };
 
-    const clickedLink = () => {
+    const clickedLink = (e) => {
         // to be completed in a later ticket
+        e.preventDefault();
     };
 
     return (
@@ -39,7 +39,7 @@ const NLFeedback = () => {
                             className="sidebar-nl-feedback__button"
                             aria-label={label}
                             aria-pressed={isSelected}
-                            onClick={(e) => fireResponse(e, value)}>
+                            onClick={() => fireResponse(value)}>
                             <FontAwesomeIcon
                                 aria-hidden="true"
                                 className={`feedback__icon ${isSelected ? 'active' : ''}`}
@@ -59,7 +59,7 @@ const NLFeedback = () => {
                         <Link
                             to="."
                             className="sidebar-nl-feedback__link"
-                            onClick={clickedLink}>
+                            onClick={(e) => clickedLink(e)}>
                             this brief 3-question survey.
                         </Link>
                     </div>
