@@ -3,18 +3,19 @@
  * Created by Trey Morgan 7/2/2026
  */
 
-import React, { useState } from "react";
-import { useNavigate } from "react-router";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import useIsMobile from "hooks/useIsMobile";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FlexGridRow, FlexGridCol, CardContainer, CardBody, Button } from 'data-transparency-ui';
-import Analytics from "../../../helpers/analytics/Analytics";
-import { searchCardData } from "./NLData";
 
-import { Swiper, SwiperSlide } from "swiper/react";
+import { Swiper, SwiperSlide } from 'swiper/react';
 import { Keyboard, A11y, Pagination } from 'swiper/modules';
-import "swiper/css/bundle";
-import "swiper/css";
+import 'swiper/css/bundle';
+import 'swiper/css';
+
+import useIsMobile from 'hooks/useIsMobile';
+import Analytics from 'helpers/analytics/Analytics';
+import { searchCardData } from './NLData';
 
 const NLSearchSuggestions = () => {
     const navigate = useNavigate();
@@ -28,7 +29,7 @@ const NLSearchSuggestions = () => {
             action: 'Link',
             label: 'search suggestions'
         });
-        navigate("/training-videos");
+        navigate('/training-videos');
     };
 
     const onSlideChange = (d) => {

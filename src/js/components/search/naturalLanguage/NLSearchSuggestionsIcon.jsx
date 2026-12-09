@@ -4,9 +4,9 @@
  * Created by Trey Morgan 7/8/2026
  */
 
-import React from "react";
+import React from 'react';
 import PropTypes from 'prop-types';
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 const propTypes = {
     variant: PropTypes.string,
