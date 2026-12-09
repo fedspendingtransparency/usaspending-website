@@ -11,7 +11,7 @@ import {
     faWandMagicSparkles,
     faThumbsUp,
     faThumbsDown,
-    frfaLightbulb as faLightbulbReg
+    faLightbulb as faLightbulbReg
 } from '@fortawesome/pro-regular-svg-icons';
 import {
     faAngleDoubleDown,
