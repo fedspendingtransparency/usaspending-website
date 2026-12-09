@@ -2,21 +2,20 @@
  * AccountAwardsContainer.jsx
  * Created by Kevin Li 4/13/17
  */
-
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { isCancel } from 'axios';
 import { uniqueId } from 'lodash-es';
 import { SectionHeader } from 'data-transparency-ui';
 
 import { measureTableHeader } from 'helpers/textMeasurement';
-import * as SearchHelper from 'helpers/searchHelper';
+import { getDefaultTab, getEffectiveSort } from 'helpers/accountAwardsTabHelper';
 import { awardTableColumnTypes } from 'dataMapping/search/awardTableColumnTypes';
 import { awardTypeGroups } from 'dataMapping/search/awardType';
 import { defaultColumns, defaultSort } from 'dataMapping/search/awardTableColumns';
 import { tableTypes, subTypes } from 'dataMapping/search/resultsView/table';
 import AccountAwardSearchOperation from 'models/v1/account/queries/AccountAwardSearchOperation';
+import useResultsCount from 'containers/search/resultsView/useResultsCount';
 import useResultsTableSearch from 'containers/search/resultsView/useResultsTableSearch';
 import ResultsTableSection from 'components/search/resultsView/table/ResultsTableSection';
 
@@ -29,29 +28,53 @@ const propTypes = {
 const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) => {
     const [tableInstance] = useState(`${uniqueId()}`);
     const [columns, setColumns] = useState({});
-    const [sort, setSort] = useState({
+    const [requestedSort, setSort] = useState({
         field: 'Award Amount',
         direction: 'desc'
     });
-    const [counts, setCounts] = useState({});
-    const [tableType, setTableType] = useState('contracts');
-    const [tabCountInFlight, setTabCountInFlight] = useState(true);
-    const [tabCountError, setTabCountError] = useState(false);
+    const [selectedTab, setSelectedTab] = useState(null);
+    const [prevFilters, setPrevFilters] = useState(filters);
     const [page, setPage] = useState(1);
     const [resultLimit, setResultLimit] = useState(10);
 
-    const tabCountRequest = useRef(null);
+    // new filters mean a new set of counts, so go back to picking the default tab
+    if (filters !== prevFilters) {
+        setPrevFilters(filters);
+        setSelectedTab(null);
+        setPage(1);
+    }
 
-    // build the account-specific API filters for the current tab
-    const accountFilters = useMemo(() => {
+    // build the account-specific API filters
+    const baseFilters = useMemo(() => {
         const searchOperation = new AccountAwardSearchOperation(account.id);
         searchOperation.fromState(filters);
-        searchOperation.awardType = awardTypeGroups[tableType];
 
-        const params = searchOperation.spendingByAwardTableParams({ account, filters });
-        params.filters.award_type_codes = awardTypeGroups[tableType];
-        return params.filters;
-    }, [account, filters, tableType]);
+        return searchOperation.spendingByAwardTableParams({ account, filters }).filters;
+    }, [account, filters]);
+
+    const {
+        data: countData,
+        error: countError,
+        isLoading: countLoading
+    } = useResultsCount(filters, 'awards', undefined, baseFilters);
+
+    const counts = countData?.data?.results ?? {};
+    const tableType = selectedTab ?? getDefaultTab(counts, tableTypes);
+
+    // wait for the counts (which decide the default tab) before requesting rows
+    const accountFilters = useMemo(() => {
+        if (!countData) return null;
+
+        return { ...baseFilters, award_type_codes: awardTypeGroups[tableType] };
+    }, [baseFilters, countData, tableType]);
+
+    const defaultField = defaultSort(tableType);
+    const sort = getEffectiveSort(
+        requestedSort,
+        columns[tableType]?.data,
+        defaultField,
+        awardTableColumnTypes[defaultField]
+    );
 
     const {
         isLoading,
@@ -63,107 +86,12 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
         filters, tableType, 'awards', resultLimit, sort, false, page, columns, accountFilters
     );
 
-    const inFlight = tabCountInFlight || isLoading;
-    const error = tabCountError || !!searchError;
-
-    const updateFilters = () => {
-        setPage(1);
-    };
+    const inFlight = countLoading || isLoading;
+    const error = !!countError || !!searchError;
 
     const switchTab = (tab) => {
-        const newState = { tableType: tab };
-
-        const currentSortField = sort.field;
-
-        // check if the current sort field is available in the table type
-        const availableFields = columns[tab].data;
-        if (!Object.prototype.hasOwnProperty.call(availableFields, currentSortField)) {
-            // the sort field doesn't exist, use the table type's default field
-            const field = defaultSort(tab);
-            const fieldType = awardTableColumnTypes[field];
-            let direction = 'desc';
-
-            if (fieldType === 'number') {
-                direction = 'asc';
-            }
-
-            newState.sort = {
-                field,
-                direction
-            };
-        }
-
-        setTableType(tab);
+        setSelectedTab(tab);
         setPage(1);
-
-        if (newState.sort) {
-            setSort(Object.assign(newState.sort));
-        }
-    };
-
-    const parseTabCounts = (data) => {
-        const awardCounts = data.results;
-        let firstAvailable = '';
-        let i = 0;
-
-        const availableTabs = spendingLevel === 'subawards' ? subTypes : tableTypes;
-
-        // Set the first available award type to the first non-zero entry in the
-        while (firstAvailable === '' && i < availableTabs.length) {
-            const tableTypeTemp = availableTabs[i].internal;
-
-            if (awardCounts[tableTypeTemp] > 0) {
-                firstAvailable = tableTypeTemp;
-            }
-
-            i += 1;
-        }
-
-        // If none of the award types are populated, set the first available tab to be the
-        // first tab in the table
-        if (firstAvailable === '') {
-            firstAvailable = availableTabs[0].internal;
-        }
-
-        setCounts(Object.assign({}, counts, awardCounts));
-        switchTab(firstAvailable);
-        updateFilters();
-    };
-
-    const pickDefaultTab = () => {
-        // get the award counts for the current filter set
-        if (tabCountRequest.current) {
-            tabCountRequest.current.cancel();
-        }
-        setTabCountInFlight(true);
-        setTabCountError(false);
-
-        const searchOperation = new AccountAwardSearchOperation(account.id);
-        searchOperation.fromState(filters);
-        searchOperation.awardType = awardTypeGroups[tableType];
-        const searchParamsTemp = searchOperation.spendingByAwardTableParams({ account, filters });
-        const filtersLocal = { ...searchParamsTemp.filters };
-
-        // no need to check if spending level is subawards for data type as
-        // speningByAwardTableParams sets data type to awards.
-        tabCountRequest.current = SearchHelper.performSpendingByAwardTabCountSearch({
-            filters: filtersLocal
-        });
-
-        tabCountRequest.current.promise
-            .then((res) => {
-                parseTabCounts(res.data);
-                setTabCountInFlight(false);
-                tabCountRequest.current = null;
-            })
-            .catch((err) => {
-                if (!isCancel(err)) {
-                    setTabCountInFlight(false);
-                    setTabCountError(true);
-                    tabCountRequest.current = null;
-                    console.log(err);
-                }
-            });
     };
 
     const createColumn = (col) => {
@@ -231,11 +159,6 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
         loadColumns();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-
-    useEffect(() => {
-        pickDefaultTab();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filters]);
 
     if (Object.keys(columns).length === 0) {
         return null;

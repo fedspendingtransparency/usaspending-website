@@ -93,9 +93,10 @@ const useResultsTableSearch = (
     const { sort, order } = getSortOrder(searchOrder, grouped);
 
     // pages with their own filter model (e.g. federal account awards) can supply pre-built
-    // API filters instead of deriving them from the search page's redux filters
+    // API filters instead of deriving them from the search page's redux filters; null means the
+    // caller isn't ready to search yet, so the query stays disabled
     let filters = filtersOverride;
-    if (!filters) {
+    if (filtersOverride === undefined) {
         const filtersTemp = new SearchAwardsOperation();
 
         // get initial searchParams from state
