@@ -87,7 +87,7 @@ const ComboBox = memo(function ComboBox({
         setInputValue('');
         setOpenOptions(false);
         onClearSelect();
-    }, []);
+    }, [onClearSelect]);
 
     const onClickToggle = () => setOpenOptions((prevState) => !prevState);
 
@@ -133,6 +133,7 @@ const ComboBox = memo(function ComboBox({
                 <div className="combo-box__input-container">
                     <input
                         value={inputValue}
+                        title={inputValue || undefined}
                         type="text"
                         className="combo-box__input"
                         name={formName}
