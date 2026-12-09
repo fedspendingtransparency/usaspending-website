@@ -1,11 +1,11 @@
 // eslint-disable-next-line no-unused-vars
-import React from "react";
-import { useQuery } from "@tanstack/react-query";
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { intersection, uniqueId } from 'lodash-es';
 
 import {
     performSpendingByAwardSearch, performSpendingBySubawardGrouped
-} from "helpers/searchHelper";
+} from 'helpers/searchHelper';
 import SearchAwardsOperation from 'models/v1/search/SearchAwardsOperation';
 import {
     awardTypeGroups, subawardTypeGroups
@@ -15,7 +15,7 @@ import { apiFieldByTableColumnName } from 'dataMapping/search/awardTableColumns'
 const getAwardTypeGroup = (spendingLevel, tableType, awardType) => {
     // generate an array of award type codes representing the current table tab we're showing
     // and use a different mapping if we're showing a subaward table vs a prime award table
-    const awardTypeGroup = spendingLevel === "subawards" ?
+    const awardTypeGroup = spendingLevel === 'subawards' ?
         subawardTypeGroups[tableType] :
         awardTypeGroups[tableType];
 
@@ -51,7 +51,7 @@ const getFields = (tableType, columns) => {
     }
 
     columnVisibility.forEach((field) => {
-        if (!fields.includes(field) && field !== "Action Date") {
+        if (!fields.includes(field) && field !== 'Action Date') {
             // Prevent duplicates in the list of fields to request
             if (Object.keys(apiFieldByTableColumnName).includes(field)) {
                 fields.push(apiFieldByTableColumnName[field]);
@@ -60,7 +60,7 @@ const getFields = (tableType, columns) => {
                 fields.push(field);
             }
         }
-        else if (field === "Action Date") {
+        else if (field === 'Action Date') {
             fields.push('Sub-Award Date');
         }
     });
@@ -85,27 +85,34 @@ const getSortOrder = (searchOrder, grouped) => {
 };
 
 const useResultsTableSearch = (
-    searchFilters, tableType, spendingLevel, limit, searchOrder, grouped, page, columns
+    searchFilters, tableType, spendingLevel, limit, searchOrder, grouped, page, columns,
+    filtersOverride
 ) => {
     const fields = getFields(tableType, columns);
 
     const { sort, order } = getSortOrder(searchOrder, grouped);
 
-    const filtersTemp = new SearchAwardsOperation();
+    // pages with their own filter model (e.g. federal account awards) can supply pre-built
+    // API filters instead of deriving them from the search page's redux filters
+    let filters = filtersOverride;
+    if (!filters) {
+        const filtersTemp = new SearchAwardsOperation();
 
-    // get initial searchParams from state
-    filtersTemp.fromState(searchFilters);
+        // get initial searchParams from state
+        filtersTemp.fromState(searchFilters);
 
-    // if subawards is true, newAwardsOnly cannot be true, so we remove
-    // dateType for this request; also has to be done for the tabCounts request
-    if (spendingLevel === "subawards" && filtersTemp.dateType) {
-        delete filtersTemp.dateType;
+        // if subawards is true, newAwardsOnly cannot be true, so we remove
+        // dateType for this request; also has to be done for the tabCounts request
+        if (spendingLevel === 'subawards' && filtersTemp.dateType) {
+            delete filtersTemp.dateType;
+        }
+        filtersTemp.awardType = getAwardTypeGroup(
+            spendingLevel, tableType, searchFilters.awardType
+        );
+
+        filters = filtersTemp.awardType ? filtersTemp.toParams() : null;
     }
-    filtersTemp.awardType = getAwardTypeGroup(
-        spendingLevel, tableType, searchFilters.awardType
-    );
 
-    const filters = filtersTemp.toParams();
     const params = {
         auditTrail: 'Results Table - Spending by award search',
         filters,
@@ -127,7 +134,8 @@ const useResultsTableSearch = (
             spendingLevel,
             grouped,
             tableType,
-            searchFilters
+            searchFilters,
+            filtersOverride
         ],
         queryFn: () => {
             if (grouped) {
@@ -140,8 +148,7 @@ const useResultsTableSearch = (
                 spending_level: spendingLevel
             }).promise;
         },
-        staleTime: 60000,
-        enabled: !!filtersTemp.awardType
+        enabled: !!filters && !!fields
     });
 
     const results = data?.data ?
