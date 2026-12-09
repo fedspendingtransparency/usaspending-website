@@ -14,7 +14,9 @@ const AccountTimeVisualizationContainer = () => {
     const accountId = useSelector((state) => state.account.account.id);
     const [visualizationPeriod, setVisualizationPeriod] = useState('quarter');
 
-    const hasFilteredObligated = reduxFilters.objectClass.count() > 0 || reduxFilters.programActivity.count() > 0;
+    const hasFilteredObligated =
+        reduxFilters.objectClass.count() > 0 ||
+        reduxFilters.programActivity.count() > 0;
 
     const changePeriod = (period) => {
         if (visualizationPeriod !== period) {

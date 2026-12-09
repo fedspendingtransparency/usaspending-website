@@ -2,9 +2,8 @@
  * AccountAwardsContainer.jsx
  * Created by Kevin Li 4/13/17
  */
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useId } from 'react';
 import { useSelector } from 'react-redux';
-import { uniqueId } from 'lodash-es';
 import { SectionHeader } from 'data-transparency-ui';
 
 import { buildAccountColumns } from 'helpers/accountAwardsColumnsHelper';
@@ -19,10 +18,12 @@ import useResultsCount from 'containers/search/resultsView/useResultsCount';
 import useResultsTableSearch from 'containers/search/resultsView/useResultsTableSearch';
 import ResultsTableSection from 'components/search/resultsView/table/ResultsTableSection';
 
+const columns = buildAccountColumns();
+
 const AccountAwardsContainer = () => {
     const account = useSelector((state) => state.account.account);
     const filters = useSelector((state) => state.account.filters);
-    const [tableInstance] = useState(`${uniqueId()}`);
+    const tableInstance = useId();
     const [requestedSort, setSort] = useState({
         field: 'Award Amount',
         direction: 'desc'
@@ -31,8 +32,6 @@ const AccountAwardsContainer = () => {
     const [prevFilters, setPrevFilters] = useState(filters);
     const [page, setPage] = useState(1);
     const [resultLimit, setResultLimit] = useState(10);
-
-    const columns = useMemo(() => buildAccountColumns(), []);
 
     // new filters mean a new set of counts, so go back to picking the default tab
     if (filters !== prevFilters) {
@@ -102,15 +101,12 @@ const AccountAwardsContainer = () => {
         // check if more pages are available
         if (!lastPage) {
             // more pages are available, load them
-            setPage(page + 1);
+            setPage((prevState) => prevState + 1);
         }
     };
 
     const updateSort = (field, direction) => {
-        setSort(Object.assign({
-            field,
-            direction
-        }));
+        setSort({ field, direction });
         setPage(1);
     };
 
