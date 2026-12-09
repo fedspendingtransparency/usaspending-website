@@ -84,7 +84,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "extend-shallow": "^3.0.2",
     "find-cache-dir": "^3.3.2",
-    "find-up": "^4.1.0",
+    "find-up": "^8.0.0",
     "git-revision-webpack-plugin": "^5.0.0",
     "glob-parent": "^6.0.2",
     "globals": "^17.6.0",
