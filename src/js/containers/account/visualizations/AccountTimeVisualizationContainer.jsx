@@ -3,31 +3,20 @@
  * Created by Kevin Li 3/20/17
  */
 
-import React, { useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
-import { bindActionCreators } from 'redux';
-import { connect } from 'react-redux';
-
+import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 import AccountTimeVisualizationSection from
     'components/account/visualizations/time/AccountTimeVisualizationSection';
-import * as accountFilterActions from 'redux/actions/account/accountFilterActions';
-import useFetchQuarters from "./useFetchAccountTimeVisualization";
+import useFetchQuarters from './useFetchAccountTimeVisualization';
 
-const propTypes = {
-    reduxFilters: PropTypes.object,
-    account: PropTypes.object
-};
-
-const AccountTimeVisualizationSectionContainer = ({ reduxFilters, account }) => {
+const AccountTimeVisualizationContainer = () => {
+    const reduxFilters = useSelector((state) => state.account.filters);
+    const accountId = useSelector((state) => state.account.account.id);
     const [visualizationPeriod, setVisualizationPeriod] = useState('quarter');
-    const [hasFilteredObligated, setHasFilteredObligated] = useState(false);
 
-    const setUpdateStateAndFetch = () => {
-        setHasFilteredObligated((
-            (reduxFilters.objectClass.count() > 0) ||
-            (reduxFilters.programActivity.count() > 0)
-        ));
-    };
+    const hasFilteredObligated =
+        reduxFilters.objectClass.count() > 0 ||
+        reduxFilters.programActivity.count() > 0;
 
     const changePeriod = (period) => {
         if (visualizationPeriod !== period) {
@@ -36,16 +25,11 @@ const AccountTimeVisualizationSectionContainer = ({ reduxFilters, account }) => 
     };
 
     const { result: data, loading } = useFetchQuarters(
-        account.id,
+        accountId,
         reduxFilters,
         visualizationPeriod,
         hasFilteredObligated
     );
-
-    useEffect(() => {
-        setUpdateStateAndFetch();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [reduxFilters, account.id]);
 
     return (
         <AccountTimeVisualizationSection
@@ -57,12 +41,4 @@ const AccountTimeVisualizationSectionContainer = ({ reduxFilters, account }) => 
     );
 };
 
-AccountTimeVisualizationSectionContainer.propTypes = propTypes;
-
-export default connect(
-    (state) => ({
-        reduxFilters: state.account.filters,
-        account: state.account.account
-    }),
-    (dispatch) => bindActionCreators(accountFilterActions, dispatch)
-)(AccountTimeVisualizationSectionContainer);
+export default AccountTimeVisualizationContainer;
