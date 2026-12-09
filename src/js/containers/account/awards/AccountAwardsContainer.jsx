@@ -2,32 +2,27 @@
  * AccountAwardsContainer.jsx
  * Created by Kevin Li 4/13/17
  */
-import React, { useState, useEffect, useMemo } from 'react';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
+import React, { useState, useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { uniqueId } from 'lodash-es';
 import { SectionHeader } from 'data-transparency-ui';
 
-import { measureTableHeader } from 'helpers/textMeasurement';
+import { buildAccountColumns } from 'helpers/accountAwardsColumnsHelper';
 import { getDefaultTab, getEffectiveSort } from 'helpers/accountAwardsTabHelper';
 import { awardTableColumnTypes } from 'dataMapping/search/awardTableColumnTypes';
 import { awardTypeGroups } from 'dataMapping/search/awardType';
-import { defaultColumns, defaultSort } from 'dataMapping/search/awardTableColumns';
-import { tableTypes, subTypes } from 'dataMapping/search/resultsView/table';
+import { defaultSort } from 'dataMapping/search/awardTableColumns';
+import { tableTypes } from 'dataMapping/search/resultsView/table';
+
 import AccountAwardSearchOperation from 'models/v1/account/queries/AccountAwardSearchOperation';
 import useResultsCount from 'containers/search/resultsView/useResultsCount';
 import useResultsTableSearch from 'containers/search/resultsView/useResultsTableSearch';
 import ResultsTableSection from 'components/search/resultsView/table/ResultsTableSection';
 
-const propTypes = {
-    account: PropTypes.object,
-    filters: PropTypes.object,
-    spendingLevel: PropTypes.string
-};
-
-const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) => {
+const AccountAwardsContainer = () => {
+    const account = useSelector((state) => state.account.account);
+    const filters = useSelector((state) => state.account.filters);
     const [tableInstance] = useState(`${uniqueId()}`);
-    const [columns, setColumns] = useState({});
     const [requestedSort, setSort] = useState({
         field: 'Award Amount',
         direction: 'desc'
@@ -36,6 +31,8 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
     const [prevFilters, setPrevFilters] = useState(filters);
     const [page, setPage] = useState(1);
     const [resultLimit, setResultLimit] = useState(10);
+
+    const columns = useMemo(() => buildAccountColumns(), []);
 
     // new filters mean a new set of counts, so go back to picking the default tab
     if (filters !== prevFilters) {
@@ -69,9 +66,10 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
     }, [baseFilters, countData, tableType]);
 
     const defaultField = defaultSort(tableType);
+
     const sort = getEffectiveSort(
         requestedSort,
-        columns[tableType]?.data,
+        columns[tableType].data,
         defaultField,
         awardTableColumnTypes[defaultField]
     );
@@ -92,45 +90,6 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
     const switchTab = (tab) => {
         setSelectedTab(tab);
         setPage(1);
-    };
-
-    const createColumn = (col) => {
-        // create an object that integrates with the expected column data structure used by
-        // the table component
-
-        // BODGE: Temporarily only allow descending columns
-        const direction = 'desc';
-        const width = col.customWidth || measureTableHeader(col.displayName || col.title);
-
-        return {
-            columnName: col.title,
-            displayName: col.displayName || col.title,
-            subtitle: col.subtitle || '',
-            width,
-            background: col.background || '',
-            defaultDirection: direction,
-            right: col.right || false
-        };
-    };
-
-    const loadColumns = () => {
-        // in the future, this will be an API call, but for now, read the local data file
-        // load every possible table column up front, so we don't need to deal with this when
-        // switching tabs
-        const columnsTemp = tableTypes.concat(subTypes).reduce((cols, type) => {
-            const visibleColumns = defaultColumns(type.internal).map((data) => data.title);
-            const parsedColumns = defaultColumns(type.internal).reduce((parsedCols, data) => Object.assign({}, parsedCols, {
-                [data.title]: createColumn(data)
-            }), {});
-
-            return Object.assign(cols, {
-                [type.internal]: {
-                    visibleOrder: visibleColumns,
-                    data: parsedColumns
-                }
-            });
-        }, {});
-        setColumns(Object.assign(columns, columnsTemp));
     };
 
     const loadNextPage = () => {
@@ -154,15 +113,6 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
         }));
         setPage(1);
     };
-
-    useEffect(() => {
-        loadColumns();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    if (Object.keys(columns).length === 0) {
-        return null;
-    }
 
     const tabsWithCounts = tableTypes.map((type) => ({
         ...type,
@@ -189,7 +139,7 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
                 switchTab={switchTab}
                 updateSort={updateSort}
                 loadNextPage={loadNextPage}
-                spendingLevel={spendingLevel}
+                spendingLevel="awards"
                 page={page}
                 setPage={setPage}
                 total={total}
@@ -201,11 +151,4 @@ const AccountAwardsContainer = ({ account, filters, spendingLevel = 'awards' }) 
     );
 };
 
-AccountAwardsContainer.propTypes = propTypes;
-
-export default connect(
-    (state) => ({
-        account: state.account.account,
-        filters: state.account.filters
-    })
-)(AccountAwardsContainer);
+export default AccountAwardsContainer;
