@@ -35,7 +35,10 @@
       font-size: $small-font-size;
       line-height: $base-line-height;
       color: $gray-60;
-      padding: $global-padding rem(10);
+      // right padding reserves room for the absolutely-positioned clear/chevron
+      // buttons (~67px) so long values truncate before reaching them.
+      padding: $global-padding rem(72) $global-padding rem(10);
+      text-overflow: ellipsis;
       border: rem(1) solid $gray-20;
       border-radius: rem(3);
 
