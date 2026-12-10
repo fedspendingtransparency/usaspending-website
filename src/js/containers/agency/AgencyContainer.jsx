@@ -15,7 +15,6 @@ import { useValidTimeBasedQueryParams, useLatestAccountData } from
     "containers/account/WithLatestFy";
 import AgencyPage from "components/agency/AgencyPage";
 import useQueryParams from "../../hooks/useQueryParams";
-import useAgencySlugs from "../../hooks/useAgencySlugs";
 
 export const AgencyProfileV2 = () => {
     const { agencySlug } = useParams();
@@ -25,25 +24,23 @@ export const AgencyProfileV2 = () => {
 
     // Use a custom hook to get the { agency slug: toptier code } mapping,
     // or request it if not yet available
-    const [agencySlugs, , , slugsLoading, slugsError] = useAgencySlugs();
     const [isLoading, setLoading] = useState(true);
     const [isError, setError] = useState(false);
-    const [errorMessage, setErrorMessage] = useState("");
+    const [errorMessage, setErrorMessage] = useState('');
     const [redirect, setRedirect] = useState(false);
     const request = useRef(null);
     const dispatch = useDispatch();
-    const [toptierCode, setToptierCode] = useState(agencySlugs[agencySlug]);
 
     useEffect(() => {
-        if (selectedFy && toptierCode) {
+        if (selectedFy && agencySlug) {
             if (request.current) {
                 request.current.cancel();
             }
             setLoading(true);
             setError(false);
-            setErrorMessage("");
+            setErrorMessage('');
             // request overview data for this agency
-            request.current = fetchAgencyOverview(toptierCode, selectedFy);
+            request.current = fetchAgencyOverview(agencySlug, selectedFy);
             request.current.promise
                 .then((res) => {
                     setLoading(false);
@@ -53,31 +50,20 @@ export const AgencyProfileV2 = () => {
                 })
                 .catch((err) => {
                     if (!isCancel(err)) {
-                        setError(true);
-                        setErrorMessage(err.message);
+                        if (err.response?.status === 400 || err.response?.status === 404) {
+                            setRedirect(true);
+                        }
+                        else {
+                            setError(true);
+                            setErrorMessage(err.message);
+                        }
                         setLoading(false);
                         request.current = null;
                         console.error(err);
                     }
                 });
         }
-    }, [toptierCode, selectedFy, dispatch]);
-
-    useEffect(() => {
-        if (!slugsLoading && !slugsError) {
-            // Lookup the toptier code for this agency and validate it
-            const code = agencySlugs[agencySlug];
-            if (code) {
-                setToptierCode(code);
-            }
-            else {
-                setRedirect(true);
-            }
-        }
-        else if (slugsError) {
-            setError(true);
-        }
-    }, [agencySlugs, slugsLoading, slugsError, agencySlug]);
+    }, [agencySlug, selectedFy, dispatch]);
 
     useEffect(
         () => () => {
