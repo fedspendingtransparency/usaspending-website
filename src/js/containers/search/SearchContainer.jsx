@@ -18,6 +18,7 @@ import {
     setAppliedFilterEmptiness, resetAppliedFilters
 } from 'redux/actions/search/appliedFilterActions';
 import { setSmartAssistIsVisible, setResult } from 'redux/actions/search/searchViewActions';
+
 import {
     areFiltersDifferent,
     areFiltersEmpty, areFiltersEqual,
