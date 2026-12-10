@@ -15,20 +15,23 @@ const EMPTY = '';
 
 const ALL_OPTION = { text: 'All', id: ALL, value: ALL };
 
+// These objects are stored by reference in Redux, so they are frozen to guard
+// against accidental mutation.
+
 // Value each filter resets to when cleared.
-const CLEARED = {
-    budgetFunction: { code: EMPTY, title: 'Select a Budget Function' },
-    budgetSubfunction: { code: EMPTY, title: 'Select a Budget Sub-Function' },
-    agency: { id: EMPTY, name: 'Select an Agency' },
-    federalAccount: { id: EMPTY, name: 'Select a Federal Account' }
-};
+const CLEARED = Object.freeze({
+    budgetFunction: Object.freeze({ code: EMPTY, title: 'Select a Budget Function' }),
+    budgetSubfunction: Object.freeze({ code: EMPTY, title: 'Select a Budget Sub-Function' }),
+    agency: Object.freeze({ id: EMPTY, name: 'Select an Agency' }),
+    federalAccount: Object.freeze({ id: EMPTY, name: 'Select a Federal Account' })
+});
 
 // `isDefault` marks a value the app filled in automatically (not chosen by the user),
 // so it can be undone when the filter it was defaulted for is cleared.
-const DEFAULT_BUDGET_FUNCTION = { code: ALL, title: 'All', isDefault: true };
-const DEFAULT_BUDGET_SUBFUNCTION = { code: ALL, title: 'All' };
-const DEFAULT_AGENCY = { id: ALL, name: 'All', isDefault: true };
-const DEFAULT_FEDERAL_ACCOUNT = { id: ALL, name: 'All' };
+const DEFAULT_BUDGET_FUNCTION = Object.freeze({ code: ALL, title: 'All', isDefault: true });
+const DEFAULT_BUDGET_SUBFUNCTION = Object.freeze({ code: ALL, title: 'All' });
+const DEFAULT_AGENCY = Object.freeze({ id: ALL, name: 'All', isDefault: true });
+const DEFAULT_FEDERAL_ACCOUNT = Object.freeze({ id: ALL, name: 'All' });
 
 const propTypes = {
     budgetFunctions: PropTypes.array.isRequired,
