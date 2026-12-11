@@ -19,7 +19,7 @@
 
   .dsm__container,
   .resources__container {
-    @include display(flex);
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: rem(12);
@@ -66,7 +66,7 @@
     }
 
     .other-resources__link__container {
-      @include display(flex);
+      display: flex;
       align-items: flex-start;
       gap: rem(24);
       padding-left: rem(10);
@@ -112,7 +112,7 @@
   }
 
   .more-information__container {
-    @include display(flex);
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: rem(24);

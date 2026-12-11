@@ -5,7 +5,7 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { bindActionCreators } from 'redux';
+import { bindActionCreators } from "redux";
 import { connect } from 'react-redux';
 import { orderBy } from 'lodash-es';
 
@@ -15,7 +15,7 @@ import { topFilterGroupGenerator } from
 
 import * as accountFilterActions from 'redux/actions/account/accountFilterActions';
 
-const dayjs = require('dayjs');
+import dayjs from 'dayjs';
 
 const propTypes = {
     reduxFilters: PropTypes.object,

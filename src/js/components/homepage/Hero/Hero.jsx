@@ -6,8 +6,11 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { throttle } from 'lodash-es';
+import { mediumScreen } from '../../../dataMapping/shared/mobileBreakpoints';
+import homepageHeroMobileMobileHeroGraphicBackgroundRightHill2x from 'img/homepage-hero/mobile/mobile-hero-graphic-background-right-hill@2x.webp';
+import homepageHeroMobileMobileHeroGraphicBackgroundLeftHill2x from 'img/homepage-hero/mobile/mobile-hero-graphic-background-left-hill@2x.webp';
+import homepageHeroMobileMobileHeroGraphicForeground2x from 'img/homepage-hero/mobile/mobile-hero-graphic-foreground@2x.webp';
 import { QAT, LLM_HEADER_VALUE } from 'GlobalConstants';
-import { mediumScreen } from 'dataMapping/shared/mobileBreakpoints';
 import useQueryParams from 'hooks/useQueryParams';
 import { setSmartAssistIsVisible } from 'redux/actions/search/searchViewActions';
 import NLHeroSearch from 'components/search/naturalLanguage/NLHeroSearch';
@@ -88,19 +91,19 @@ const Hero = () => {
                         <div className="hero__graphic-layer-windmills">
                             <img
                                 role="presentation"
-                                src="../../../../img/homepage-hero/mobile/mobile-hero-graphic-background-right-hill@2x.webp"
+                                src={homepageHeroMobileMobileHeroGraphicBackgroundRightHill2x}
                                 alt="" />
                         </div>
                         <div className="hero__graphic-layer-background">
                             <img
                                 role="presentation"
-                                src="../../../../img/homepage-hero/mobile/mobile-hero-graphic-background-left-hill@2x.webp"
+                                src={homepageHeroMobileMobileHeroGraphicBackgroundLeftHill2x}
                                 alt="" />
                         </div>
                         <div className="hero__graphic-layer-foreground">
                             <img
                                 role="presentation"
-                                src="../../../../img/homepage-hero/mobile/mobile-hero-graphic-foreground@2x.webp"
+                                src={homepageHeroMobileMobileHeroGraphicForeground2x}
                                 alt="" />
                         </div>
                     </div>

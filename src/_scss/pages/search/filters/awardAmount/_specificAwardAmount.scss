@@ -81,7 +81,7 @@
     }
 
     input {
-      @include placeholder {
+      &::placeholder {
         color: $gray-60;
       }
 
@@ -92,7 +92,7 @@
     }
 
     .award-amount-submit {
-      @import "dtui-overrides";
+      @import "../../../../dtui-overrides";
 
       margin: 0;
       flex: 0 0 auto;
@@ -100,9 +100,9 @@
     }
 
     @media only screen and (min-width: 1342px) {
-      @include display(flex);
-      @include justify-content(space-between);
-      @include align-items(center);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
 
       input {
         width: 100%;

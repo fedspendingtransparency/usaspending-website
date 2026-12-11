@@ -1,22 +1,22 @@
 &.usda-table__cell_right {
   border-right: solid 1px $color-gray-lighter;
   .action-cell {
-    @include justify-content(flex-end);
+    justify-content: flex-end;
   }
 }
 .action-cell {
-  @include display(flex);
-  @include justify-content(space-between);
-  @include align-items(center);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   color: $color-base;
   .action-cell__text {
     padding-right: 0.8rem;
   }
   .action-cell__button {
-    @include display(flex);
+    display: flex;
     @include button-unstyled;
-    @include align-self(center);
-    @include justify-content(center);
+    align-self: center;
+    justify-content: center;
     color: $color-primary;
     width: 2.8rem;
     height: 2.8rem;
@@ -35,7 +35,7 @@
   &:hover {
     .action-cell__button {
       svg {
-        @include display(flex);
+        display: flex;
       }
     }
   }

@@ -11,7 +11,7 @@
     position: relative;
     // inherit from the standard tooltip arrow style
     $color-tooltip-border: $color-secondary-light;
-    @import "components/visualizations/tooltip/_arrow";
+    @import "../../../components/visualizations/tooltip/_arrow";
     .tooltip-pointer {
       // override the coloring
       &:after {
@@ -22,10 +22,10 @@
       right: rem(2);
     }
     .download-tooltip__content {
-      @include display(flex);
-      @include flex-direction(row);
-      @include justify-content(center);
-      @include align-items(center);
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
       position: relative;
       box-shadow: $box-shadow;
       background-color: $color-secondary-lightest;
@@ -33,8 +33,8 @@
       padding: rem(15);
 
       .download-tooltip__icon {
-        @include flex(0 0 auto);
-        @include align-self(flex-start);
+        flex: 0 0 auto;
+        align-self: flex-start;
         margin-right: rem(10);
         width: rem(20);
         height: rem(20);
@@ -45,7 +45,7 @@
         }
       }
       .download-tooltip__message {
-        @include flex(1 1 auto);
+        flex: 1 1 auto;
         text-align: left;
         font-size: $small-font-size;
         .download-tooltip__list {

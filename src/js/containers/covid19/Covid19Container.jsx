@@ -5,14 +5,14 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import BaseOverview from 'models/v2/covid19/BaseOverview';
-import { fetchOverview, fetchAwardAmounts } from 'apis/disaster';
-import { useDefCodes } from 'hooks/WithDefCodes';
-import { setOverview, setTotals, setDefcParams, resetOverview } from 'redux/actions/covid19/covid19Actions';
-import Covid19Page from 'components/covid19/Covid19Page';
+import BaseOverview from '../../models/v2/covid19/BaseOverview';
+import { fetchOverview, fetchAwardAmounts } from '../../apis/disaster';
+import { useDefCodes } from '../../hooks/WithDefCodes';
+import { setOverview, setTotals, setDefcParams, resetOverview } from '../../redux/actions/covid19/covid19Actions';
+import Covid19Page from '../../components/covid19/Covid19Page';
 import useAgencySlugs from "../../hooks/useAgencySlugs";
 
-require('pages/covid19/index.scss');
+import 'pages/covid19/index.scss';
 
 const Covid19Container = () => {
     const [, areDefCodesLoading, defCodes] = useDefCodes();

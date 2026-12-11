@@ -6,10 +6,10 @@
   right: rem(45);
 
   .hover-content {
-    @include display(flex);
-    @include flex-direction(row);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
     position: relative;
 
     background-color: $color-primary-alt-lightest;
@@ -19,8 +19,8 @@
     padding: rem(5) rem(10);
 
     .icon {
-      @include flex(0 0 auto);
-      @include align-self(flex-start);
+      flex: 0 0 auto;
+      align-self: flex-start;
       width: rem(15);
       height: rem(15);
       margin-right: rem(10);
@@ -33,8 +33,8 @@
 
     button {
       @include button-unstyled;
-      @include flex(0 0 auto);
-      @include align-self(flex-start);
+      flex: 0 0 auto;
+      align-self: flex-start;
       width: rem(13);
       height: rem(13);
       margin-top: rem(3);
@@ -46,7 +46,7 @@
     }
 
     .message {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       text-align: left;
       color: $color-base;
       font-size: $smallest-font-size;

@@ -2,16 +2,16 @@
   &.award__col {
     padding-bottom: 0;
   }
-  @include display(flex);
-  @include flex-wrap(wrap);
+  display: flex;
+  flex-wrap: wrap;
   @include media($tablet-screen) {
-    @include flex-wrap(nowrap);
+    flex-wrap: nowrap;
   }
   .award__heading-icon {
-    @include display(inline-flex);
+    display: inline-flex;
     padding-left: rem(10);
     svg {
-      @include display(flex);
+      display: flex;
       height: rem(20);
       width: rem(20);
     }

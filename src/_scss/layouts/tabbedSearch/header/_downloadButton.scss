@@ -13,17 +13,17 @@
     padding: rem(8) rem(20);
     cursor: pointer;
 
-    @include display(flex);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    justify-content: center;
+    align-items: center;
     position: relative;
     border: none;
     background-color: $color-primary;
 
-    @include transition(opacity 0.2s ease-in-out);
+    transition: opacity 0.2s ease-in-out;
 
     .label {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       text-align: center;
       color: $color-white;
       text-transform: uppercase;

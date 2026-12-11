@@ -1,15 +1,15 @@
 @use "sass:math";
 
 .usa-da-interactive-data-sources-page {
-  @import "all";
-  @import "layouts/default/default";
-  @import "components/pageLoading";
-  @import "layouts/default/stickyHeader/header";
+  @import "../../all";
+  @import "../../layouts/default/default";
+  @import "../../components/pageLoading";
+  @import "../../layouts/default/stickyHeader/header";
 
-  @include display(flex);
-  @include justify-content(flex-start);
-  @include align-items(center);
-  @include flex-direction(column);
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: column;
 
   min-height: 100vh;
 
@@ -32,7 +32,7 @@
     }
 
     .usda__flex-row {
-      @include display(flex);
+      display: flex;
 
       .usda__flex-col {
         display: flex;
@@ -41,7 +41,7 @@
     }
 
     .interactive-data-sources__row {
-      @include display(flex);
+      display: flex;
       max-width: rem(1400);
       margin: auto;
 
@@ -63,8 +63,8 @@
       }
 
       .interactive-data-sources__col {
-        @include display(flex);
-        @include flex-direction(column);
+        display: flex;
+        flex-direction: column;
         padding: 0;
         background: $color-white;
 
@@ -101,7 +101,7 @@
           }
         }
         .usda-section__container {
-          @include display(flex);
+          display: flex;
 
           hr {
             height: rem(2);

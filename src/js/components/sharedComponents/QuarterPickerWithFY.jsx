@@ -11,11 +11,11 @@ import { getLatestSubmissionPeriodInFy } from 'helpers/downloadHelper';
 import {
     periods,
     getPeriodsPerQuarterByFy
-} from 'containers/explorer/detail/helpers/explorerQuarters';
+} from '../../containers/explorer/detail/helpers/explorerQuarters';
 import NewQuarterPicker from "./pickers/NewQuarterPicker";
 import ComboBox from "./ComboBox";
 import { QuarterPicker } from "data-transparency-ui";
-import FYPicker from 'components/sharedComponents/pickers/FYPicker';
+import FYPicker from '../../components/sharedComponents/pickers/FYPicker';
 
 const propTypes = {
     handlePickedYear: PropTypes.func,

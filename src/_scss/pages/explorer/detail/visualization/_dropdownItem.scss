@@ -1,15 +1,15 @@
 .dropdown-option {
   @include button-unstyled;
-  @include display(flex);
-  @include justify-content(center);
-  @include align-items(center);
+  display: flex;
+  justify-content: center;
+  align-items: center;
   position: relative;
 
   padding: rem(15) rem(25);
   width: 100%;
 
   .dropdown-option__icon {
-    @include flex(0 0 auto);
+    flex: 0 0 auto;
     width: rem(15);
     height: rem(15);
 
@@ -23,7 +23,7 @@
   }
 
   .dropdown-option__label {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     color: $color-base;
     font-size: $font-size-16;
     line-height: $base-line-height;

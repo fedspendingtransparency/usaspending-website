@@ -5,9 +5,9 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import SVGLine from 'components/sharedComponents/SVGLine';
+import SVGLine from '../../../../components/sharedComponents/SVGLine';
 
-const dayjs = require('dayjs');
+import dayjs from 'dayjs';
 
 const propTypes = {
     xScale: PropTypes.func,

@@ -12,7 +12,7 @@
       }
     }
     .fy-picker__dropdown-container {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
     }
     .fy-picker__button {
       border-bottom: solid rem(1) $color-gray;

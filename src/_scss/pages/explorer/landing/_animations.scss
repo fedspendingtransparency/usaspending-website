@@ -29,10 +29,10 @@
 
 .explorer-description-slide-enter,
 .explorer-description-slide-enter-active {
-  @include animation(expandDescription 0.195s ease-in forwards);
+  animation: expandDescription 0.195s ease-in forwards;
 }
 
 .explorer-description-slide-exit,
 .explorer-description-slide-exit-active {
-  @include animation(collapseDescription 0.195s ease-in forwards);
+  animation: collapseDescription 0.195s ease-in forwards;
 }

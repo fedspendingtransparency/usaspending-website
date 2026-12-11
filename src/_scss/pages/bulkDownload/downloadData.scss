@@ -12,7 +12,7 @@
       margin-bottom: rem(40);
 
       .download-center__title {
-        @include display(flex);
+        display: flex;
         margin: 0;
         font-weight: $font-semibold;
         font-size: $lead-font-size;

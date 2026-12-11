@@ -1,9 +1,10 @@
+@use "sass:color";
 .table-types {
   border-bottom: 1px solid $color-gray-light;
   padding-left: rem(15);
   display: none;
   @include media($tablet-screen) {
-    @include display(flex);
+    display: flex;
   }
 
   .table-type-toggle__wrapper {
@@ -28,8 +29,8 @@
         padding: rem(15);
       }
       &:hover {
-        @include transition(all 0.3s ease-in-out);
-        background-color: darken($color-gray-lightest, 5%);
+        transition: all 0.3s ease-in-out;
+        background-color: color.adjust($color-gray-lightest, $lightness: -5%);
         cursor: pointer;
       }
       &.active {
@@ -42,19 +43,19 @@
       }
 
       .tab-content {
-        @include display(flex);
-        @include align-items(center);
-        @include justify-content(center);
+        display: flex;
+        align-items: center;
+        justify-content: center;
         position: relative;
         .tab-label {
-          @include flex(1 1 auto);
+          flex: 1 1 auto;
           margin-right: rem(5);
           white-space: nowrap;
           color: $color-base;
         }
 
         .count-badge {
-          @include flex(1 1 auto);
+          flex: 1 1 auto;
           background-color: $color-gray-lighter;
           font-size: rem(12);
           line-height: rem(16);

@@ -5,20 +5,20 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import ComboBox from "components/sharedComponents/ComboBox";
-import FilterSectionTitle from 'components/bulkDownload/FilterSelectionTitle';
+import ComboBox from "../../../../../components/sharedComponents/ComboBox";
+import FilterSectionTitle from '../../../../../components/bulkDownload/FilterSelectionTitle';
 
 import {
     allFiscalYears,
     convertFYToDateRange
-} from 'helpers/fiscalYearHelper';
-import { awardDownloadOptions } from 'dataMapping/bulkDownload/bulkDownloadOptions';
+} from '../../../../../helpers/fiscalYearHelper';
+import { awardDownloadOptions } from '../../../../../dataMapping/bulkDownload/bulkDownloadOptions';
 
 import DownloadDateRange from './DownloadDateRange';
 import BulkDownloadRadioButton from "../../../../sharedComponents/BulkDownloadRadioButton";
 
-const dayjs = require('dayjs');
-const isSameOrAfter = require('dayjs/plugin/isSameOrAfter');
+import dayjs from 'dayjs';
+import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 
 dayjs.extend(isSameOrAfter);
 

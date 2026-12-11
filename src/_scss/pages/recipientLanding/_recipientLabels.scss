@@ -1,14 +1,14 @@
 .recipient-labels {
-  @include display(inline-flex);
+  display: inline-flex;
   margin: 0 0 rem(16) 0;
 
   .recipient-labels-wrapper {
-    @include display(flex);
+    display: flex;
     margin-right: rem(20);
   }
 
   .recipient-labels__icon-info {
-    @include align-self(center);
+    align-self: center;
     background-color: transparent;
     margin: 0;
     padding: 0;
@@ -24,7 +24,7 @@
     margin-right: rem(5);
     font-size: rem(14);
   }
-  @import "pages/homepage/hero/_heroTooltip";
+  @import "../../pages/homepage/hero/_heroTooltip";
 
   .homepage-hero-tooltip {
     // we don't want the tooltip to be on top of the fix header, this will make sure that

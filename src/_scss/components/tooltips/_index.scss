@@ -1,6 +1,6 @@
 .tooltip-wrapper {
   @include media($tablet-screen) {
-    @include display(flex);
+    display: flex;
   }
   div:first-of-type {
     .tooltip-spacer .tooltip .tooltip__interior .tooltip-pointer {
@@ -17,7 +17,7 @@
     height: 100%;
   }
   &.award-section-tt div:first-of-type {
-    @include flex-direction(column);
+    flex-direction: column;
   }
   .tooltip__content {
     @import "./customTooltipContent";

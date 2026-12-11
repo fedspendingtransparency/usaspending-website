@@ -1,6 +1,6 @@
 .keyword-filter {
-  @import "elements/filters/_selectedFilterBtn";
-  @import "mixins/selectedFilterWrap";
+  @import "../../../../elements/filters/_selectedFilterBtn";
+  @import "../../../../mixins/selectedFilterWrap";
   @import "../_singleSubmit";
 
   form {
@@ -8,26 +8,26 @@
   }
 
   .keyword-input-wrapper {
-    @include display(flex);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
 
   .keyword-input {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     margin-right: rem(4);
     font-size: $small-font-size;
     color: $color-base;
     line-height: rem(36);
     height: rem(40);
 
-    @include placeholder {
+    &::placeholder {
       color: $color-placeholder;
     }
   }
 
   .keyword-submit {
-    @include flex(0 0 auto);
+    flex: 0 0 auto;
     @include singleSubmit();
   }
 
@@ -77,7 +77,7 @@
   }
 
   .keyword-input {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     margin: 0 rem(4) 0 0;
     font-size: $smallest-font-size;
     line-height: 1.5;
@@ -85,7 +85,7 @@
     border-radius: rem(3);
     border: rem(1) solid $gray-cool-10;
 
-    @include placeholder {
+    &::placeholder {
       color: $gray-60;
     }
   }

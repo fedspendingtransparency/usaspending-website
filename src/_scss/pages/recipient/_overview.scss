@@ -6,9 +6,9 @@
     font-size: rem(36);
   }
   .recipient-overview__alternate-names-button {
-    @include display(flex);
-    @include flex(0 0 auto);
-    @include align-items(center);
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
     @include button-unstyled;
     color: $theme-color-1;
     padding: rem(5);
@@ -40,7 +40,7 @@
     }
     .recipient-overview__parent {
       font-size: $small-font-size;
-      @import "components/visualizations/tooltip/_csstooltip.scss";
+      @import "../../components/visualizations/tooltip/_csstooltip.scss";
       .tooltip-popover-container .tooltip-popover {
         width: 415px;
         bottom: 35px;
@@ -106,13 +106,13 @@
       }
     }
     .recipient-overview__children {
-      @include display(flex);
-      @include align-items(center);
+      display: flex;
+      align-items: center;
       padding: rem(10) 0 rem(30);
       .recipient-overview__label {
-        @include display(flex);
-        @include align-items(center);
-        @include flex(0 0 auto);
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
         color: $color-white;
         background-color: $color-gray;
         text-transform: uppercase;
@@ -121,7 +121,7 @@
         font-size: $smallest-font-size;
         font-weight: $font-semibold;
         svg {
-          @include flex(0 0 auto);
+          flex: 0 0 auto;
           margin-left: rem(5);
           height: rem(12);
           width: rem(12);
@@ -138,9 +138,9 @@
         }
       }
       .recipient-overview__children-button {
-        @include display(flex);
-        @include flex(0 0 auto);
-        @include align-items(center);
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
         @include button-unstyled;
         color: $color-primary;
         padding: rem(5);
@@ -159,7 +159,7 @@
       }
     }
 
-    @import "pages/state/overview/totals";
-    @import "pages/state/overview/details";
+    @import "../../pages/state/overview/totals";
+    @import "../../pages/state/overview/details";
   }
 }

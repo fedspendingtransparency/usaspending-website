@@ -5,7 +5,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import GlobalConstants from 'GlobalConstants';
+import GlobalConstants from "GlobalConstants";
 
 import {
     calculateRange, visualizationColors, firstSymbolId, mapboxSources

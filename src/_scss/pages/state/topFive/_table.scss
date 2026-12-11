@@ -19,7 +19,7 @@
   }
 
   @include media($medium-screen) {
-    @include flex(0 0 50%);
+    flex: 0 0 50%;
   }
 
   @media (min-width: $medium-screen) {
@@ -69,21 +69,21 @@
   }
 
   .category-table__title {
-    @include display(flex);
-    @include justify-content(flex-start);
-    @include align-items(center);
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
 
     margin: rem(15) 0;
 
     .category-table__title-icon {
-      @include flex(0 0 rem(30));
+      flex: 0 0 rem(30);
       height: rem(25);
       margin-right: rem(5);
       margin-left: rem(3);
     }
 
     .category-table__title-name {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       font-size: rem(19);
       line-height: rem(24);
       font-weight: $font-semibold;
