@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { useQuery } from '@tanstack/react-query';
 import { fetchTasCategoryTotals } from '../../../apis/account';
 import AccountSearchOperation from '../../../models/v1/account/queries/AccountSearchOperation';
@@ -6,16 +7,27 @@ import { categoryLabelFields } from '../../../dataMapping/accounts/accountFields
 import { formatMoney } from '../../../helpers/moneyFormatter';
 
 const useAccountSearchOperation = (group, id, page, categoryScope) => {
+    const reduxFilters = useSelector((state) => state.account.filters);
+    // program activity ids are translated using an exchange that the filter container fills in
+    // right before it stores the available options, so re-render (and re-translate) when they change
+    useSelector((state) => state.account.filterOptions.programActivity);
     const filters = new AccountSearchOperation(id);
+    filters.fromState(reduxFilters);
+    // plain, serializable params keep the query key stable and reflect every applied filter
+    const filterParams = filters.toParams();
+    // a custom date range with a missing start or end date produces no time filter, which would
+    // silently return all-time totals, so wait until the range is complete
+    const incompleteDateRange = filters.dateType === 'dr' && filters.dateRange.length !== 2;
 
     const { data, isError, isLoading } = useQuery({
-        queryKey: ['fetchTasCategoryTotals', group, filters, page, categoryScope],
+        enabled: !incompleteDateRange,
+        queryKey: ['fetchTasCategoryTotals', group, filterParams, page, categoryScope],
         queryFn: () => fetchTasCategoryTotals({
             group,
             field: 'obligations_incurred_by_program_object_class_cpe',
             aggregate: 'sum',
             order: ['-aggregate'],
-            filters: filters.toParams(),
+            filters: filterParams,
             page,
             limit: 5,
             auditTrail: `Rank vis - ${categoryScope}`
