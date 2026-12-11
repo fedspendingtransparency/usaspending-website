@@ -92,7 +92,7 @@ const SpendingByCategoriesChart = ({
                     }}>
                     <XAxis
                         type="number"
-                        domain={[(dataMin) => (dataMin < 0 ? (dataMin * 1.15) : dataMin), 'auto']}
+                        domain={[(dataMin) => (dataMin < 0 ? (dataMin * 1.15) : 0), 'auto']}
                         hide />
                     <YAxis
                         type="category"
