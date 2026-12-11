@@ -7,7 +7,8 @@ export const initialState = {
     type: 'table',
     mapHasLoaded: false,
     spendingLevel: 'awards',
-    smartAssistIsVisible: false
+    smartAssistIsVisible: false,
+    result: null
 };
 
 const searchViewReducer = (state = initialState, action) => {
@@ -30,6 +31,20 @@ const searchViewReducer = (state = initialState, action) => {
         case 'SET_SMART_ASSIST_IS_VISIBLE':
             return Object.assign({}, state, {
                 smartAssistIsVisible: action.value
+            });
+
+        case 'SET_RESULT':
+            return Object.assign({}, state, {
+                result: action.value
+            });
+
+        case 'RESTORE_HASHED_FILTERS':
+            // only restores that carry a result change it; the rest leave it alone
+            if (action.result === undefined) {
+                return state;
+            }
+            return Object.assign({}, state, {
+                result: action.result
             });
 
         default:

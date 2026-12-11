@@ -42,8 +42,8 @@ const TrainingVideoModal = (props) => {
     };
 
     useEffect(() => {
-        setParsedDescription(parseChapters(props.description, updatePlayerChapter));
-    }, [props.description]);
+        setParsedDescription(parseChapters(props.description, props.id));
+    }, [props.description, props.id]);
 
     const youTubeOnReady = (e) => {
         let elem = document.getElementById("usa-dt-modal__body");
@@ -54,16 +54,19 @@ const TrainingVideoModal = (props) => {
         setIsLoading(false);
         setIsError(false);
         e.target.playVideo();
-        const body = document.getElementById('video-description');
-        const chapterEls = body?.getElementsByClassName("videoChapter");
+    };
 
-        if (body) {
-            for (const value of chapterEls) {
-                const chapterTime = value.getAttribute('data-time');
-                value.addEventListener('click', (clickEv) => updatePlayerChapter(clickEv, chapterTime));
-                value.addEventListener('keyup', (keyEv) => chapterKeypressHandler(keyEv, chapterTime));
-            }
-        }
+    // delegated so chapter links work no matter when the description is (re-)rendered
+    const getChapterTime = (e) => e.target.closest?.('.videoChapter')?.getAttribute('data-time');
+
+    const descriptionClickHandler = (e) => {
+        const chapterTime = getChapterTime(e);
+        if (chapterTime !== undefined) updatePlayerChapter(e, chapterTime);
+    };
+
+    const descriptionKeyupHandler = (e) => {
+        const chapterTime = getChapterTime(e);
+        if (chapterTime !== undefined) chapterKeypressHandler(e, chapterTime);
     };
 
     const handleError = () => {
@@ -114,7 +117,13 @@ const TrainingVideoModal = (props) => {
                         <div className="usa-dt-modal__title">
                             {props.title}
                         </div>
-                        <div tabIndex={0} id="video-description" className="usa-dt-modal__body-text">
+                        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
+                        <div
+                            tabIndex={0}
+                            id="video-description"
+                            className="usa-dt-modal__body-text"
+                            onClick={descriptionClickHandler}
+                            onKeyUp={descriptionKeyupHandler}>
                             {parsedDescription}
                         </div>
                         <div className="usa-dt-modal__meta">
