@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { useQuery } from '@tanstack/react-query';
 import { fetchTasCategoryTotals } from '../../../apis/account';
 import AccountSearchOperation from '../../../models/v1/account/queries/AccountSearchOperation';
@@ -6,7 +7,9 @@ import { categoryLabelFields } from '../../../dataMapping/accounts/accountFields
 import { formatMoney } from '../../../helpers/moneyFormatter';
 
 const useAccountSearchOperation = (group, id, page, categoryScope) => {
+    const fy = useSelector((state) => state.account.filters.fy);
     const filters = new AccountSearchOperation(id);
+    filters.fy = fy.toArray();
 
     const { data, isError, isLoading } = useQuery({
         queryKey: ['fetchTasCategoryTotals', group, filters, page, categoryScope],
