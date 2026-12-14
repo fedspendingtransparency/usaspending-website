@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit by hand. Run `npm run build-dark-mode` (scripts/darkMode/generateDarkMode.js).
 // Mirrors every solid background / text / svg / border color rule under html.dark-mode with the dark palette.
-// 2493 rules.
+// 2503 rules.
 html.dark-mode .usa-da-search-page .usa-dt-pagination .usa-dt-pagination__wrapper .pager .pager__item .pager__button { color: #f1f3f5; background-color: #232830; border: 0.1rem solid #aeb0b5; }
 html.dark-mode .usa-da-search-page .usa-dt-pagination .usa-dt-pagination__wrapper .pager .pager__item .pager__button:hover { background-color: #18363f; }
 html.dark-mode .usa-da-search-page .usa-dt-pagination .usa-dt-pagination__wrapper .pager .pager__item .pager__button.pager__button_disabled { color: #aeb0b5; border-color: #7a8491; }
@@ -3266,22 +3266,30 @@ html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .sideba
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header { color: #f1f3f5; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-title-row .sidebar-beta-badge { background: #182e3f; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .fa-filter { color: #8ec8ff; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-nl-container .sidebar-message { border: 0.1rem solid var(--msg-color); background: var(--msg-bg); }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-nl-container .sidebar-message__icon { color: var(--msg-color); }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-text .sidebar-nl-tutorial-start { background-color: transparent; border: 0; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-text .sidebar-nl-tutorial-start:hover { background-color: transparent; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-text .sidebar-nl-tutorial-start { color: #8ec8ff; }
-html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-example { color: #f1f3f5; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-default-hint { background-color: #232830; border: 0.1rem solid transparent; background: linear-gradient(#232830, #232830) padding-box, linear-gradient(92deg, #18393f 0%, #4eb6cd 50.48%, #00687d 100%) border-box; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-default-hint p { color: #f1f3f5; }
-html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-default-hint p .hint-user-replace { color: #8ec8ff; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-default-hint:hover p,
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-default-hint:active p { color: #fff; }
-html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-default-hint:hover p .hint-user-replace,
-html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-default-hint:active p .hint-user-replace { color: #fff; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-default-hint:hover { background: #0081a1; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-default-hint:active { background: #00687d; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-textarea { border: 0.1rem solid #aab2bd; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .textarea-char-row .textarea-reset { background: #232830; color: #8ec8ff; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .textarea-char-row .textarea-char-count { color: #f1f3f5; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-nl-feedback__text { color: #f1f3f5; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-nl-feedback__message { color: #f1f3f5; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-nl-feedback__link { background-color: transparent; border: 0; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-nl-feedback__link:hover { background-color: transparent; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-nl-feedback__link { color: #8ec8ff; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-nl-feedback__icons-container .sidebar-nl-feedback__button { background-color: transparent; border: 0; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-nl-feedback__icons-container .sidebar-nl-feedback__button:hover { background-color: transparent; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-nl-feedback__icons-container svg { color: #8ec8ff; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-nl-feedback__icons-container svg:hover { color: #8ec8ff; }
+html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .sidebar-nl-feedback__icons-container svg.active { color: #8ec8ff; fill: #8ec8ff; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .natural-language-submit.default-search { background: linear-gradient(91deg, #00687d 0%, #0081a1 35%, #005ea2 100%); }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .natural-language-submit.default-search:hover { background: #0081a1; }
 html.dark-mode .usa-da-search-page .search-collapsible-sidebar-container .collapsible-sidebar-header .sidebar-body-row .natural-language-submit.default-search:active { background: #00687d; }
@@ -3309,6 +3317,7 @@ html.dark-mode .usa-da-search-page .search-contents.v2 .sidebar-nl-buttons-conta
 html.dark-mode .usa-da-search-page .search-contents.v2 .sidebar-nl-buttons-container .color-overlay-element { background-color: #00687d; }
 html.dark-mode .usa-da-search-page .search-contents.v2 .sidebar-nl-buttons-container .nl-buttons-wrapper .sidebar-nl-buttons.selected span { color: #8ec8ff; }
 html.dark-mode .usa-da-search-page .search-contents.v2 .sidebar-nl-buttons-container .nl-buttons-wrapper .sidebar-nl-buttons__badge { color: #f1f3f5; background-color: #3f3818; border: 0.1rem solid #fee685; }
+html.dark-mode .usa-da-search-page #main-content .search-collapsible-sidebar-container .sidebar-nl-container h3.sidebar-example { color: #f1f3f5; }
 html.dark-mode .usa-da-search-page .icon-row .icon-description { color: #f1f3f5; }
 html.dark-mode .usa-da-search-page .icon-row--time-period .icon-label { color: #f1f3f5; }
 html.dark-mode .usa-da-search-page .icon-row--time-period .icon-container { background: #182e3f; }
