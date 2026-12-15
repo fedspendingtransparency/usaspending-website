@@ -95,6 +95,15 @@ What this does:
 
 You should see console logs, and the app should now be running at `http://localhost:8020`.
 
+#### Pre-compressed assets
+A production build (`npm run prod`) also writes a gzip copy next to every JS, CSS, JSON, SVG and HTML file larger than 1 KB (`app.js` -> `app.js.gz`), via `compression-webpack-plugin` in `webpack/webpack.prod.config.js`. The uncompressed originals are kept, so nothing changes for a server that ignores the `.gz` files. To have nginx send the pre-compressed files instead of compressing on every request, enable it in the server or location block:
+
+```nginx
+gzip_static on;
+```
+
+The `nginx:1.18` container in the command above uses nginx's default config and does not enable this.
+
 ### Troubleshooting
 Common build issues
 1. Webpack cannot be found:
