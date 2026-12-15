@@ -22,6 +22,7 @@ const propTypes = {
     hasPreviousPage: PropTypes.bool,
     loading: PropTypes.bool,
     error: PropTypes.bool,
+    incompleteDateRange: PropTypes.bool,
     changeScope: PropTypes.func,
     nextPage: PropTypes.func,
     previousPage: PropTypes.func
@@ -36,6 +37,7 @@ const AccountRankVisualizationSection = ({
     hasPreviousPage,
     loading,
     error,
+    incompleteDateRange,
     changeScope,
     nextPage,
     previousPage
@@ -134,6 +136,7 @@ const AccountRankVisualizationSection = ({
                 descriptions={descriptions}
                 loading={loading}
                 error={error}
+                incompleteDateRange={incompleteDateRange}
                 width={visualizationWidth}
                 labelWidth={labelWidth} />
 

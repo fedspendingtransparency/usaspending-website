@@ -79,7 +79,12 @@ ${formatMoney(adjustedValue)}`;
         };
     }, [data, categoryScope]);
 
-    return { data: parsedData, error: isError, loading: isLoading };
+    return {
+        data: parsedData,
+        error: isError,
+        loading: isLoading,
+        incompleteDateRange
+    };
 };
 
 export default useAccountSearchOperation;
