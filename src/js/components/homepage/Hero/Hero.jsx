@@ -86,7 +86,7 @@ const Hero = () => {
                     </div>
                 )}
                 {!isLargeScreen && (
-                    <div className="homepage-hero-graphic">
+                    <div className="homepage-hero-graphic" style={showSmartAssist ? undefined : { height: '700px' }}>
                         <div className="hero__graphic-layer-windmills">
                             <img
                                 role="presentation"
