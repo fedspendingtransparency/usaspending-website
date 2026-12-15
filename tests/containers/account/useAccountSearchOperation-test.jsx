@@ -181,6 +181,18 @@ describe('useAccountSearchOperation', () => {
         });
     });
 
+    it('does not rebuild the filters on a re-render when nothing relevant changed', async () => {
+        const { store, result, rerender } = setup();
+        act(() => store.dispatch(toggleProgramActivity('pa1')));
+        await waitFor(() => expect(result.current.loading).toBe(false));
+        const translateCalls = translate.mock.calls.length;
+
+        rerender();
+        rerender();
+
+        expect(translate.mock.calls.length).toBe(translateCalls);
+    });
+
     it('parses the response into chart series', async () => {
         const { result } = setup();
         await waitFor(() => expect(result.current.loading).toBe(false));
