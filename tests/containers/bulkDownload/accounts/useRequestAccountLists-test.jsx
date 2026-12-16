@@ -141,4 +141,57 @@ describe('useRequestFederalAccountList', () => {
         await waitFor(() => expect(result.current.error).toBeTruthy());
         expect(result.current.data).toEqual([]);
     });
+
+    describe('when the query is cancelled', () => {
+        const setup = () => {
+            const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+            const clientWrapper = ({ children }) => (
+                <QueryClientProvider client={client}>{children}</QueryClientProvider>
+            );
+            return { client, clientWrapper };
+        };
+
+        it('cancels the in-flight page request', async () => {
+            const { client, clientWrapper } = setup();
+            let cancel;
+            BulkDownloadHelper.requestFederalAccountList.mockImplementation(() => {
+                let reject;
+                const promise = new Promise((_, rej) => {
+                    reject = rej;
+                });
+                cancel = jest.fn(() => reject(new Error('canceled')));
+                return { promise, cancel };
+            });
+
+            renderHook(() => useRequestFederalAccountList('012'), { wrapper: clientWrapper });
+            await waitFor(() => expect(BulkDownloadHelper.requestFederalAccountList).toHaveBeenCalledTimes(1));
+
+            await client.cancelQueries({ queryKey: ['requestFederalAccountList', '012'] });
+
+            expect(cancel).toHaveBeenCalledTimes(1);
+        });
+
+        it('does not request the next page', async () => {
+            const { client, clientWrapper } = setup();
+            let resolveFirst;
+            BulkDownloadHelper.requestFederalAccountList.mockImplementation(() => ({
+                promise: new Promise((resolve) => {
+                    resolveFirst = resolve;
+                }),
+                cancel: jest.fn()
+            }));
+
+            renderHook(() => useRequestFederalAccountList('012'), { wrapper: clientWrapper });
+            await waitFor(() => expect(BulkDownloadHelper.requestFederalAccountList).toHaveBeenCalledTimes(1));
+
+            // cancel, then let page 1 land with more pages available
+            await client.cancelQueries({ queryKey: ['requestFederalAccountList', '012'] });
+            resolveFirst({ data: { results: mockFederalAccounts, hasNext: true } });
+            await new Promise((resolve) => {
+                setTimeout(resolve, 0);
+            });
+
+            expect(BulkDownloadHelper.requestFederalAccountList).toHaveBeenCalledTimes(1);
+        });
+    });
 });

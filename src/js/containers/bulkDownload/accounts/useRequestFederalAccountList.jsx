@@ -9,12 +9,22 @@ const fetchAllPages = async (agencyCode, signal) => {
     let hasNext = true;
 
     while (hasNext) {
+        // don't start another page once the query has been cancelled
+        signal?.throwIfAborted();
+
         const req = requestFederalAccountList(agencyCode, page);
 
         // bridge Query's AbortSignal to the helper's cancel-token style
         signal?.addEventListener('abort', req.cancel, { once: true });
 
-        const { data } = await req.promise;
+        let data;
+        try {
+            ({ data } = await req.promise);
+        }
+        finally {
+            // the page is settled, so its cancel handler is no longer needed
+            signal?.removeEventListener('abort', req.cancel);
+        }
 
         results.push(...data.results);
         hasNext = data.hasNext;
