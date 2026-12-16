@@ -3,11 +3,11 @@
  * Created by Andrea Blackwell 9/15/25
  */
 
-import React, { useState, useEffect, useRef } from 'react';
-import PropTypes from "prop-types";
-import { FlexGridRow, FlexGridCol, Picker } from "data-transparency-ui";
+import React, { useState, useMemo } from 'react';
+import PropTypes from 'prop-types';
+import { FlexGridRow, FlexGridCol, Picker } from 'data-transparency-ui';
 import { transformString, getPrimaryFill, getThumbnailPath } from 'helpers/featuredContent/featuredContentHelper';
-import Analytics from "helpers/analytics/Analytics";
+import Analytics from 'helpers/analytics/Analytics';
 import ArticleCard from '../articleCard/ArticleCard';
 import dayjs from 'dayjs';
 import { sanitizeRelativeUrl } from '../../../helpers/url';
@@ -17,42 +17,22 @@ const propTypes = {
 };
 
 const ArticleList = ({ articles }) => {
-    const now = dayjs();
-    const [sortOrder, setSortOrder] = useState();
-    const [articleList, setArticleList] = useState(articles.filter((article) => !article?.hidden));
-    const originalArticleList = articles.filter((article) => now.isAfter(article.created_date) && !article?.hidden);
-    const prevSortRef = useRef();
+    const [sortOrder, setSortOrder] = useState('Newest');
 
-    useEffect(() => {
-        setSortOrder("Newest");
-    }, []);
+    const articleList = useMemo(() => {
+        const now = dayjs();
+        const direction = sortOrder === 'Oldest' ? 1 : -1;
+        return articles
+            .filter((article) => now.isAfter(article.created_date) && !article?.hidden)
+            .sort((a, b) => direction * (new Date(a.created_date) - new Date(b.created_date)));
+    }, [articles, sortOrder]);
 
-    useEffect(() => {
-        const tmpArticles = [...originalArticleList];
-        if (prevSortRef.current === sortOrder) {
-            return;
-        }
-
-        prevSortRef.current = sortOrder;
-        if (sortOrder === "Newest") {
-            tmpArticles.sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
-        }
-
-        if (sortOrder === "Oldest") {
-            tmpArticles.sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
-        }
-
-        setArticleList(tmpArticles);
-    }, [originalArticleList, sortOrder]);
-
-    const sortBy = () => {
-        const tmpArticles = [...originalArticleList];
-        tmpArticles.sort((a, b) => b.value > a.value);
-    };
+    // The Picker takes a sort function for its own options; the options are already in display order.
+    const sortBy = () => {};
 
     const onClick = (e, newUrl, title) => {
         e.persist();
-        window.open(sanitizeRelativeUrl(newUrl), "_self");
+        window.open(sanitizeRelativeUrl(newUrl), '_self');
 
         Analytics.event({
             event: 'dap_event',
@@ -75,14 +55,14 @@ const ArticleList = ({ articles }) => {
                                 name: 'Newest',
                                 value: '0',
                                 onClick: () => {
-                                    setSortOrder("Newest");
+                                    setSortOrder('Newest');
                                 }
                             },
                             {
                                 name: 'Oldest',
                                 value: 1,
                                 onClick: () => {
-                                    setSortOrder("Oldest");
+                                    setSortOrder('Oldest');
                                 }
                             }]}
                             dropdownDirection="right"
@@ -111,7 +91,7 @@ const ArticleList = ({ articles }) => {
                                                 !e.target.className.includes('text')
                                             )
                                         ) {
-                                            window.open(newUrl, "_self");
+                                            window.open(newUrl, '_self');
                                         }
                                     }}
                                     tabIndex="0"

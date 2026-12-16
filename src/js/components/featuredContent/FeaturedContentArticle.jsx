@@ -3,19 +3,19 @@
  * Created by Andrea Blackwell 9/11/2025
  **/
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { FlexGridCol, FlexGridRow, ErrorMessage } from 'data-transparency-ui';
 import { throttle } from 'lodash-es';
 import { Navigate, useLocation } from 'react-router';
 
-import { homePageMetaTags } from "helpers/metaTagHelper";
-import PageWrapper from "components/sharedComponents/PageWrapper";
+import { homePageMetaTags } from 'helpers/metaTagHelper';
+import PageWrapper from 'components/sharedComponents/PageWrapper';
 import { mediumScreen, tabletScreen } from 'dataMapping/shared/mobileBreakpoints';
 import { transformString, getPrimaryFill, CustomA, CustomImg } from 'helpers/featuredContent/featuredContentHelper';
-import GlossaryLink from "components/sharedComponents/GlossaryLink";
-import FeaturedContentArticleSidebar from "./FeaturedContentArticleSidebar";
+import GlossaryLink from 'components/sharedComponents/GlossaryLink';
+import FeaturedContentArticleSidebar from './FeaturedContentArticleSidebar';
 import articles from '../../../config/featuredContent/featuredContentMetadata';
-import FeaturedContentHeader from "./FeaturedContentHeader";
+import FeaturedContentHeader from './FeaturedContentHeader';
 
 require('pages/featuredContent/featuredContent.scss');
 
@@ -34,12 +34,26 @@ const FeaturedContentArticle = () => {
     const location = useLocation();
     const parts = location.pathname.split('/');
     const lastPortion = parts[parts.length - 1];
-    const [chosenArticle, setChosenArticle] = useState(null);
-    const [MarkdownContent, setMarkdownContent] = useState(null);
-    const [isInfographicTemplate, setIsInfographicTemplate] = useState(false);
-    const [sections, setSections] = useState([]);
-    const [activeSection, setActiveSection] = useState([]);
-    const [isFound, setIsFound] = useState(false);
+
+    const chosenArticle = useMemo(
+        () => articles.find((article) => transformString(article.title) === lastPortion) ?? null,
+        [lastPortion]
+    );
+    const isFound = chosenArticle !== null;
+    const isInfographicTemplate = Boolean(chosenArticle?.isInfographicTemplate);
+    const sections = useMemo(() => {
+        if (!chosenArticle) return [];
+        const labels = chosenArticle.sections ?? [];
+        if (labels.length === 0) return [{ section: '', label: '' }];
+        return labels.map((label) => ({ section: transformString(label), label }));
+    }, [chosenArticle]);
+
+    const [loadedContent, setLoadedContent] = useState({ slug: null, Component: null, failed: false });
+    const slug = chosenArticle?.slug;
+    const isCurrentContent = Boolean(slug) && loadedContent.slug === slug;
+    const MarkdownContent = isCurrentContent ? loadedContent.Component : null;
+    const contentFailed = isCurrentContent && loadedContent.failed;
+    const [activeSection, setActiveSection] = useState(null);
 
     const jumpToSection = (section = '') => {
         // find the section in dom
@@ -59,38 +73,6 @@ const FeaturedContentArticle = () => {
     };
 
     useEffect(() => {
-        for (const article of articles) {
-            if (transformString(article.title) === lastPortion) {
-                setIsFound(true);
-                setChosenArticle(article);
-                setIsInfographicTemplate(
-                    Object.prototype.hasOwnProperty.call(
-                        article, 'isInfographicTemplate') ?
-                        article.isInfographicTemplate :
-                        false
-                );
-                const tempSections = [];
-                for (let i = 0; i < article?.sections?.length; i++) {
-                    tempSections.push({
-                        section: transformString(article?.sections[i]),
-                        label: article?.sections[i]
-                    });
-                }
-
-                if (tempSections?.length > 0) {
-                    setSections(tempSections);
-                }
-                else {
-                    setSections([{
-                        section: "",
-                        label: ""
-                    }]);
-                }
-            }
-        }
-    }, [lastPortion]);
-
-    useEffect(() => {
         const handleResize = throttle(() => {
             if (windowWidth !== window.innerWidth) {
                 setWindowWidth(window.innerWidth);
@@ -103,21 +85,35 @@ const FeaturedContentArticle = () => {
     }, [windowWidth]);
 
     useEffect(() => {
+        if (!slug) return undefined;
+
+        // if the article changes (or the page unmounts) before the import resolves, the result is thrown away, so a
+        // slow earlier import can no longer overwrite the article that is on screen now
+        let cancelled = false;
         const fetchMarkdown = async () => {
-            const file = await import(`../../../content/featuredContent/${chosenArticle.slug}.mdx`);
-            setMarkdownContent(() => file.default || file);
+            try {
+                const file = await import(`../../../content/featuredContent/${slug}.mdx`);
+                if (!cancelled) setLoadedContent({ slug, Component: file.default || file, failed: false });
+            }
+            catch {
+                // a missing file or a failed chunk load: say so instead of leaving the page body blank
+                if (!cancelled) setLoadedContent({ slug, Component: null, failed: true });
+            }
         };
-        if (chosenArticle !== null) {
-            fetchMarkdown();
-        }
-    }, [chosenArticle]);
+        fetchMarkdown();
+        return () => {
+            cancelled = true;
+        };
+    }, [slug]);
 
     const setNoHeader = () => {
         if (!isFound) return false;
         return !isInfographicTemplate;
     };
 
-    const Hero = () => {
+    // These are called as functions (not rendered as <Hero />): a component defined inside this function is a new
+    // component type on every render, so React would unmount and remount the whole article on each state update.
+    const renderHero = () => {
         if (isInfographicTemplate) return <></>;
 
         return (
@@ -128,12 +124,12 @@ const FeaturedContentArticle = () => {
         );
     };
 
-    const InfographicHero = () => {
+    const renderInfographicHero = () => {
         if (isInfographicTemplate) {
             return (
                 <div className="infographic-featured-content__header-block">
                     <span
-                        className={`featured-content__label ${chosenArticle?.black_text ? "black-text" : ""}`}
+                        className={`featured-content__label ${chosenArticle?.black_text ? 'black-text' : ''}`}
                         style={{ backgroundColor: getPrimaryFill(chosenArticle) }}>
                         {chosenArticle?.taxonomy}
                     </span>
@@ -144,8 +140,9 @@ const FeaturedContentArticle = () => {
         return <></>;
     };
 
-    const Article = () => {
-        if (chosenArticle && typeof MarkdownContent === "function") {
+    const renderArticle = () => {
+        if (contentFailed) return <ErrorMessage />;
+        if (chosenArticle && typeof MarkdownContent === 'function') {
             return <MarkdownContent components={components} />;
         }
         return <></>;
@@ -156,17 +153,17 @@ const FeaturedContentArticle = () => {
 
         return (
             <>
-                <Hero />
+                {renderHero()}
                 <FlexGridRow desktop={12} className="grid-content featured-content__article-body">
                     <FlexGridCol tablet={12} mobile={12} desktop={8}>
-                        <InfographicHero />
+                        {renderInfographicHero()}
                         <h1 className="featured-content__article-title">
                             {chosenArticle?.title}
                         </h1>
                         <div className="featured-content__last-updated">
                             Last Updated: {chosenArticle?.created_date}
                         </div>
-                        <Article />
+                        {renderArticle()}
                     </FlexGridCol>
                     <FeaturedContentArticleSidebar chosenArticle={chosenArticle} />
                 </FlexGridRow>
@@ -189,7 +186,7 @@ const FeaturedContentArticle = () => {
                     isInfographicTemplate &&
                     sections?.length > 2 &&
                     chosenArticle &&
-                    typeof MarkdownContent === "function"
+                    typeof MarkdownContent === 'function'
                 }
                 metaTagProps={{ ...homePageMetaTags }}
                 rootMargin="-240px 0px 0px 0px">
