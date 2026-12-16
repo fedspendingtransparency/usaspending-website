@@ -18,9 +18,8 @@ const useAccountSearchOperation = (group, id, page, categoryScope) => {
         return {
             // plain, serializable params keep the query key stable and reflect every applied filter
             filterParams: filters.toParams(),
-            // a custom date range with a missing start or end date produces no time filter, which would
-            // silently return all-time totals, so wait until the range is complete
-            incompleteDateRange: filters.dateType === 'dr' && filters.dateRange.length !== 2
+            // wait until a custom date range is complete rather than returning all-time totals
+            incompleteDateRange: filters.isDateRangeIncomplete()
         };
         // programActivityOptions is not read directly, but fromState translates ids through its exchange
     // eslint-disable-next-line react-hooks/exhaustive-deps

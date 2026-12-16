@@ -52,7 +52,7 @@ const AccountRankVisualizationSection = ({
     const disablePrev = !hasPreviousPage;
     let hidePager = '';
 
-    if ((disableNext && disablePrev) || loading) {
+    if ((disableNext && disablePrev) || loading || incompleteDateRange) {
         hidePager = 'hide';
     }
 
@@ -137,6 +137,7 @@ const AccountRankVisualizationSection = ({
                 loading={loading}
                 error={error}
                 incompleteDateRange={incompleteDateRange}
+                incompleteDateRangeMessage="Choose both a start and end date to see spending by category."
                 width={visualizationWidth}
                 labelWidth={labelWidth} />
 

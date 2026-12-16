@@ -40,10 +40,10 @@ describe('SpendingByCategoriesChart x-axis domain', () => {
         mockXAxisProps = undefined;
     });
 
-    it('starts the axis at 0 when all values are positive', () => {
+    it('starts the axis at the minimum value when all values are positive', () => {
         renderChart([1000, 1005]);
         const [min, max] = mockXAxisProps.domain;
-        expect(min(1000)).toBe(0);
+        expect(min(1000)).toBe(1000);
         expect(max).toBe('auto');
     });
 

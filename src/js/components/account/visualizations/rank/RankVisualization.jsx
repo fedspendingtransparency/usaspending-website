@@ -16,6 +16,7 @@ const propTypes = {
     loading: PropTypes.bool,
     error: PropTypes.bool,
     incompleteDateRange: PropTypes.bool,
+    incompleteDateRangeMessage: PropTypes.string,
     industryCodeError: PropTypes.bool,
     recipientError: PropTypes.bool
 };
@@ -28,6 +29,7 @@ const RankVisualization = ({
     loading = true,
     error = false,
     incompleteDateRange = false,
+    incompleteDateRangeMessage = 'Choose both a start and end date to see results.',
     industryCodeError,
     recipientError
 }) => {
@@ -37,7 +39,7 @@ const RankVisualization = ({
         chart = (
             <NoResultsMessage
                 title="Select a Date Range"
-                message="Choose both a start and end date to see spending by category." />
+                message={incompleteDateRangeMessage} />
         );
     }
     else if (loading) {

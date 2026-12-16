@@ -52,6 +52,12 @@ class AccountSearchOperation {
         }
     }
 
+    // a custom date range with a missing start or end date produces no time filter, which would
+    // silently match all time
+    isDateRangeIncomplete() {
+        return this.dateType === 'dr' && this.dateRange.length !== 2;
+    }
+
     commonParams() {
         const filters = [];
 
