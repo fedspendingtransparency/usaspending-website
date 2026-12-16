@@ -7,39 +7,35 @@ import React, { memo, useState } from 'react';
 import { FlexGridRow, FlexGridCol } from 'data-transparency-ui';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router';
+
 import ComboBox from 'components/sharedComponents/ComboBox';
 import FilterSectionTitle from 'components/bulkDownload/FilterSelectionTitle';
+import useRequestBudgetFunctionList from 'containers/bulkDownload/accounts/useRequestBudgetFunctionList';
+import useRequestBudgetSubfunctionList from 'containers/bulkDownload/accounts/useRequestBudgetSubfunctionList';
+import useRequestFederalAccountList from 'containers/bulkDownload/accounts/useRequestFederalAccountList';
 
 const propTypes = {
-    budgetFunctions: PropTypes.array,
-    budgetSubfunctions: PropTypes.array,
     agencies: PropTypes.array,
-    federalAccounts: PropTypes.array,
-    setBudgetSubfunctionList: PropTypes.func,
-    setFederalAccountList: PropTypes.func,
     updateFilter: PropTypes.func,
     accounts: PropTypes.object
 };
 
-// eslint-disable-next-line prefer-arrow-callback
 const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
-    budgetFunctions,
-    budgetSubfunctions,
     agencies,
-    federalAccounts,
-    setBudgetSubfunctionList,
-    setFederalAccountList,
     updateFilter,
     accounts
 }) {
-    const [hasSelectedBudgetFunction, setHasSelectedBudgetFunction] = useState(false);
+    const [selectedBudgetFunction, setSelectedBudgetFunction] = useState('');
+    const [fedCode, setFedCode] = useState('');
     const [hasSelectedAgency, setHasSelectedAgency] = useState(false);
-    const {
-        budgetFunction,
-        budgetSubfunction,
-        agency,
-        federalAccount
-    } = accounts;
+
+    const { data: budgetFunctions } = useRequestBudgetFunctionList();
+
+    const { data: budgetSubfunctions } = useRequestBudgetSubfunctionList(selectedBudgetFunction);
+
+    const { data: federalAccounts } = useRequestFederalAccountList(fedCode);
+
+    const { budgetFunction, budgetSubfunction, agency, federalAccount } = accounts;
 
     // Budget Functions
     const budgetOptions = budgetFunctions.map((option) => (
@@ -60,7 +56,6 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
             code: target.value,
             title: target.name
         });
-        setHasSelectedBudgetFunction(true);
 
         if (agency.id === '') {
             updateFilter('agency', {
@@ -70,10 +65,10 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
         }
 
         if (target.value === 'all') {
-            setBudgetSubfunctionList('');
+            setSelectedBudgetFunction('');
         }
         else {
-            setBudgetSubfunctionList(target.value);
+            setSelectedBudgetFunction(target.value);
             updateFilter('budgetSubfunction', {
                 code: 'all',
                 title: 'All'
@@ -107,7 +102,7 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
 
     Object.entries(agencies).forEach(([key, value]) => {
         const title = {
-            name: key === "cfoAgencies" ? "CFO AGENCIES" : "OTHER AGENCIES",
+            name: key === 'cfoAgencies' ? 'CFO AGENCIES' : 'OTHER AGENCIES',
             toptier_agency_id: key,
             toptier_code: null
         };
@@ -125,7 +120,7 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
     const handleAgencySelect = (e) => {
         e.preventDefault();
         const target = e.target;
-        const fedCode = agenciesOptions
+        const code = agenciesOptions
             .find((a) => a.value === target.value)
             .fedCode;
 
@@ -143,10 +138,10 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
         }
 
         if (target.value === 'all') {
-            setFederalAccountList('');
+            setFedCode('');
         }
         else {
-            setFederalAccountList(fedCode);
+            setFedCode(code);
             updateFilter('federalAccount', {
                 id: 'all',
                 name: 'All'
@@ -181,8 +176,8 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
 
     const handleClear = (type) => {
         switch (type) {
-            case "budgetFunction":
-                setBudgetSubfunctionList('');
+            case 'budgetFunction':
+                setSelectedBudgetFunction('');
                 updateFilter('budgetFunction', {
                     code: '',
                     title: 'Select a Budget Function'
@@ -198,20 +193,20 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
                 }
                 break;
 
-            case "budgetSubfunction":
+            case 'budgetSubfunction':
                 updateFilter('budgetSubfunction', {
                     code: '',
                     title: 'Select a Budget Sub-Function'
                 });
                 break;
 
-            case "agency":
-                setFederalAccountList('');
+            case 'agency':
+                setFedCode('');
                 updateFilter('agency', {
                     id: '',
                     name: 'Select an Agency'
                 });
-                if (!hasSelectedBudgetFunction || budgetFunction.code === 'all') {
+                if (selectedBudgetFunction.length === 0 || budgetFunction.code === 'all') {
                     // Budget Function was set by default with agency click
                     // clear Budget Function too.
                     updateFilter('budgetFunction', {
@@ -221,7 +216,7 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
                 }
                 break;
 
-            case "federalAccount":
+            case 'federalAccount':
                 updateFilter('federalAccount', {
                     id: '',
                     name: 'Select a Federal Account'
@@ -259,8 +254,8 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
                         onSelect={handleBudgetSelect}
                         label="Budget Function"
                         formName="download-filter__budget-function"
-                        onClearSelect={() => handleClear("budgetFunction")}
-                        defaultValue={budgetFunction.code ? budgetFunction.title : ""}
+                        onClearSelect={() => handleClear('budgetFunction')}
+                        defaultValue={budgetFunction.code ? budgetFunction.title : ''}
                         filterInput={budgetFunction.code !== 'all'}
                         placeholder="Select budget Function" />
                 </FlexGridCol>
@@ -271,8 +266,8 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
                         label="Budget Sub-Function"
                         formName="download-filter__budget-sub-function"
                         placeholder="Select budget sub-function"
-                        onClearSelect={() => handleClear("budgetSubfunction")}
-                        defaultValue={budgetSubfunction?.code ? budgetSubfunction.title : ""}
+                        onClearSelect={() => handleClear('budgetSubfunction')}
+                        defaultValue={budgetSubfunction?.code ? budgetSubfunction.title : ''}
                         filterInput={budgetSubfunction?.code !== 'all'}
                         disabled={subBudgetOptions.length <= 1} />
                 </FlexGridCol>
@@ -283,8 +278,8 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
                         onSelect={handleAgencySelect}
                         label="Agency"
                         formName="download-filter__agency"
-                        onClearSelect={() => handleClear("agency")}
-                        defaultValue={agency.id ? agency.name : ""}
+                        onClearSelect={() => handleClear('agency')}
+                        defaultValue={agency.id ? agency.name : ''}
                         filterInput={agency.id !== 'all'}
                         placeholder="Select agency" />
                 </FlexGridCol>
@@ -295,8 +290,8 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
                         label="Federal Account"
                         formName="download-filter__federal-account"
                         placeholder="Select federal account"
-                        onClearSelect={() => handleClear("federalAccount")}
-                        defaultValue={federalAccount?.id ? federalAccount.name : ""}
+                        onClearSelect={() => handleClear('federalAccount')}
+                        defaultValue={federalAccount?.id ? federalAccount.name : ''}
                         filterInput={federalAccount?.id !== 'all'}
                         disabled={federalAccountOptions.length <= 1} />
                 </FlexGridCol>
