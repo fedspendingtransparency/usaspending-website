@@ -1,15 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { requestBudgetSubfunctionList } from 'helpers/bulkDownloadHelper';
 
-const useRequestAgenciesList = (budgetFunction) => {
+const emptyArray = [];
+const placeholderData = { data: { results: [] } };
+
+const useRequestBudgetSubfunctionList = (budgetFunction) => {
     const { data, isSuccess, isLoading, error } = useQuery({
         queryKey: ['requestBudgetSubfunctionList', budgetFunction],
         queryFn: () => requestBudgetSubfunctionList({ budget_function: budgetFunction }).promise,
-        placeholderData: { data: { results: [] } },
+        select: (res) => res.data.results ?? emptyArray,
+        placeholderData,
         enabled: !!budgetFunction
     });
 
-    return { data: data.data.results, isSuccess, isLoading, error };
+    return { data: data ?? emptyArray, isSuccess, isLoading, error };
 };
 
-export default useRequestAgenciesList;
+export default useRequestBudgetSubfunctionList;

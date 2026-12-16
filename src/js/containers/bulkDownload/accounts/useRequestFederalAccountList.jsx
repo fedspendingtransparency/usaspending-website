@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { requestFederalAccountList } from 'helpers/bulkDownloadHelper';
 
-const emptyList = [];
+const placeholderData = [];
 
 const fetchAllPages = async (agencyCode, signal) => {
     const results = [];
@@ -24,14 +24,16 @@ const fetchAllPages = async (agencyCode, signal) => {
 };
 
 const useRequestFederalAccountList = (code) => {
-    const { data, isSuccess, isLoading, error } = useQuery({
+    const { data, isSuccess, isLoading, error, isPlaceholderData } = useQuery({
         queryKey: ['requestFederalAccountList', code],
         queryFn: ({ signal }) => fetchAllPages(code, signal),
+        select: (res) => res ?? placeholderData,
+        placeholderData,
         enabled: !!code
     });
 
     // a cleared agency (disabled query) yields an empty list, as the original did
-    return { data: code && data ? data : emptyList, isSuccess, isLoading, error };
+    return { data: data ?? placeholderData, isSuccess, isLoading, error, isPlaceholderData };
 };
 
 export default useRequestFederalAccountList;

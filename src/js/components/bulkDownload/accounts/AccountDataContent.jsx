@@ -23,7 +23,6 @@ const propTypes = {
     accounts: PropTypes.object,
     updateFilter: PropTypes.func,
     clearAccountFilters: PropTypes.func,
-    agencies: PropTypes.object,
     clickedDownload: PropTypes.func
 };
 
@@ -31,7 +30,6 @@ const AccountDataContent = ({
     accounts,
     updateFilter,
     clearAccountFilters,
-    agencies,
     clickedDownload
 }) => {
     const { isMedium } = useContext(IsMobileContext);
@@ -70,7 +68,6 @@ const AccountDataContent = ({
                 </div>
                 <div className="download-center-form">
                     <BudgetAgencyGroup
-                        agencies={agencies}
                         updateFilter={updateFilter}
                         valid={accounts.budgetFunction.code !== '' || accounts.agency.id !== ''}
                         accounts={accounts} />

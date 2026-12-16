@@ -23,12 +23,7 @@ const propTypes = {
 const AwardDataArchiveContainer = memo(function AwardDataArchiveContainer(
     { filters, setFilters, results, setResults }
 ) {
-    const { data: agencyData } = useRequestAgenciesList('award_agencies');
-
-    const agencies = {
-        cfoAgencies: agencyData.agencies.cfo_agencies || [],
-        otherAgencies: agencyData.agencies.other_agencies || []
-    };
+    const { data: agencies } = useRequestAgenciesList('award_agencies');
 
     const updateFilter = (name, value) => setFilters(
         (prevState) => ({ ...prevState, [name]: value })

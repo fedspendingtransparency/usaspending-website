@@ -9,25 +9,26 @@ import PropTypes from 'prop-types';
 import { Link } from 'react-router';
 
 import ComboBox from 'components/sharedComponents/ComboBox';
-import FilterSectionTitle from 'components/bulkDownload/FilterSelectionTitle';
+import useRequestAgenciesList from 'hooks/useRequestAgenciesList';
 import useRequestBudgetFunctionList from 'containers/bulkDownload/accounts/useRequestBudgetFunctionList';
 import useRequestBudgetSubfunctionList from 'containers/bulkDownload/accounts/useRequestBudgetSubfunctionList';
 import useRequestFederalAccountList from 'containers/bulkDownload/accounts/useRequestFederalAccountList';
+import FilterSectionTitle from 'components/bulkDownload/FilterSelectionTitle';
 
 const propTypes = {
-    agencies: PropTypes.array,
     updateFilter: PropTypes.func,
     accounts: PropTypes.object
 };
 
 const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
-    agencies,
     updateFilter,
     accounts
 }) {
     const [selectedBudgetFunction, setSelectedBudgetFunction] = useState('');
     const [fedCode, setFedCode] = useState('');
     const [hasSelectedAgency, setHasSelectedAgency] = useState(false);
+
+    const { data: agencies, isPlaceholderData } = useRequestAgenciesList('account_agencies', 0);
 
     const { data: budgetFunctions } = useRequestBudgetFunctionList();
 
@@ -289,7 +290,8 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
                         onClearSelect={() => handleClear('agency')}
                         defaultValue={agency.id ? agency.name : ''}
                         filterInput={agency.id !== 'all'}
-                        placeholder="Select agency" />
+                        placeholder="Select agency"
+                        disabled={isPlaceholderData} />
                 </FlexGridCol>
                 <FlexGridCol className="download-filter__col" mobile={12} tablet={6} desktop={6}>
                     <ComboBox
