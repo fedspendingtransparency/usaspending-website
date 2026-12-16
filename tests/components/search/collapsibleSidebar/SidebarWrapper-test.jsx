@@ -70,6 +70,19 @@ describe('SidebarWrapper', () => {
         expect(store.getState().appliedFilters.filters.keyword).toBeDefined();
     });
 
+    it.each([
+        ['sets isSearchActive when the hash response has a smartAssistSearchId', { smartAssistSearchId: '502' }, true],
+        ['leaves isSearchActive off when the hash response has no smartAssistSearchId', {}, false]
+    ])('%s', async (_, extra, expected) => {
+        mockHashResponse({ ...mockFilters.filter, ...extra });
+        const store = createStore(reducer);
+
+        setup(store);
+
+        await waitFor(() => expect(store.getState().searchView.result).toEqual('nl-hash'));
+        expect(store.getState().sidebar.isSearchActive).toBe(expected);
+    });
+
     it('runs the query passed from the homepage hero once on mount', async () => {
         const fetchNLSearch = jest.fn();
         useRequestNLSearch.mockReturnValue({

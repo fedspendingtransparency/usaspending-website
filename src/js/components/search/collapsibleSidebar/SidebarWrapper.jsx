@@ -22,7 +22,7 @@ import Analytics from '../../../helpers/analytics/Analytics';
 import useRequestNLSearch from './useRequestNLSearch';
 import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from './NLConstants';
 import { sanitizeNLInput } from 'helpers/search/naturalLanguage/sanitizeNLInput';
-import { setIsNLSearchComplete, setIsNLSearchError } from '../../../redux/actions/sidebar/sidebarActions';
+import { setIsNLSearchComplete, setIsNLSearchError, setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
 import useFetchDataFromHash from './useFetchDataFromHash';
 import useFilterChangeAnalytics from './useFilterChangeAnalytics';
 
@@ -141,6 +141,11 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         }
 
         dispatch(setIsNLSearchComplete(!isFetching));
+
+        // a hash that came from a Smart Assist search carries its search id
+        if (hashSuccess) {
+            dispatch(setIsSearchActive(Boolean(filterResults?.smartAssistSearchId)));
+        }
 
         // keep this as the last dispatch: useFilterChangeAnalytics treats any filter change as a manual
         // edit unless the most recent action is RESTORE_HASHED_FILTERS, and a manual edit ends the NL search

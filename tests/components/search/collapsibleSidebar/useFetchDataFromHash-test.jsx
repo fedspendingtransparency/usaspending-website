@@ -47,6 +47,21 @@ describe('useFetchDataFromHash', () => {
         expect(Object.keys(result.current.filterResults.filters).length).toBeGreaterThan(0);
     });
 
+    it.each([
+        ['returns the smartAssistSearchId from the hash response', { smartAssistSearchId: '502' }, '502'],
+        ['leaves smartAssistSearchId undefined when the response has none', {}, undefined]
+    ])('%s', async (_, extra, expected) => {
+        mockResponse(filter(extra));
+        const { result } = renderHook(() => useFetchDataFromHash('abc'), { wrapper: createWrapper() });
+
+        act(() => {
+            result.current.loadResultsView();
+        });
+
+        await waitFor(() => expect(result.current.hashSuccess).toBe(true));
+        expect(result.current.filterResults.smartAssistSearchId).toBe(expected);
+    });
+
     it('returns empty filters instead of throwing when the hash cannot be parsed', async () => {
         jest.spyOn(console, 'info').mockImplementation(() => {});
         mockResponse(filter({ version: 'not-the-current-version' }));
