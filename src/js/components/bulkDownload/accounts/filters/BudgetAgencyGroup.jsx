@@ -139,6 +139,10 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
 
         if (target.value === 'all') {
             setFedCode('');
+            updateFilter('federalAccount', {
+                id: '',
+                name: 'Select a Federal Account'
+            });
         }
         else {
             setFedCode(code);
@@ -202,6 +206,10 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
 
             case 'agency':
                 setFedCode('');
+                updateFilter('federalAccount', {
+                    id: '',
+                    name: 'Select a Federal Account'
+                });
                 updateFilter('agency', {
                     id: '',
                     name: 'Select an Agency'

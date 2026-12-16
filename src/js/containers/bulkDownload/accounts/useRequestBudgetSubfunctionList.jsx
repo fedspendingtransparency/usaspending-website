@@ -9,8 +9,6 @@ const useRequestAgenciesList = (budgetFunction) => {
         enabled: !!budgetFunction
     });
 
-    console.log(budgetFunction);
-
     return { data: data.data.results, isSuccess, isLoading, error };
 };
 
