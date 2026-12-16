@@ -24,19 +24,44 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
     updateFilter,
     accounts
 }) {
-    const [selectedBudgetFunction, setSelectedBudgetFunction] = useState('');
-    const [fedCode, setFedCode] = useState('');
+    // whether the agency was picked by the user (vs. defaulted to "All" by a budget function pick)
     const [hasSelectedAgency, setHasSelectedAgency] = useState(false);
+
+    const { budgetFunction, budgetSubfunction, agency, federalAccount } = accounts;
 
     const { data: agencies, isPlaceholderData } = useRequestAgenciesList('account_agencies', 0);
 
     const { data: budgetFunctions } = useRequestBudgetFunctionList();
 
+    // Agency Options
+    let agenciesArray = [{ name: 'All', toptier_agency_id: 'all', toptier_code: 'all' }];
+
+    Object.entries(agencies).forEach(([key, value]) => {
+        const title = {
+            name: key === 'cfoAgencies' ? 'CFO AGENCIES' : 'OTHER AGENCIES',
+            toptier_agency_id: key,
+            toptier_code: null
+        };
+        agenciesArray = [...agenciesArray, title, ...value];
+    });
+
+    const agenciesOptions = agenciesArray.map(({
+        name,
+        toptier_agency_id: id,
+        toptier_code: code
+    }) => (
+        { text: name, value: code ? id.toString() : `${id}-disabled`, fedCode: code }
+    ));
+
+    // the dependent lists are derived from the selected filters in redux, not mirrored in local state
+    const selectedBudgetFunction = budgetFunction.code === 'all' ? '' : budgetFunction.code;
+    const selectedAgencyCode = agency.id === 'all' ?
+        '' :
+        agenciesOptions.find((option) => option.value === agency.id)?.fedCode ?? '';
+
     const { data: budgetSubfunctions } = useRequestBudgetSubfunctionList(selectedBudgetFunction);
 
-    const { data: federalAccounts } = useRequestFederalAccountList(fedCode);
-
-    const { budgetFunction, budgetSubfunction, agency, federalAccount } = accounts;
+    const { data: federalAccounts } = useRequestFederalAccountList(selectedAgencyCode);
 
     // Budget Functions
     const budgetOptions = budgetFunctions.map((option) => (
@@ -65,11 +90,7 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
             });
         }
 
-        if (target.value === 'all') {
-            setSelectedBudgetFunction('');
-        }
-        else {
-            setSelectedBudgetFunction(target.value);
+        if (target.value !== 'all') {
             updateFilter('budgetSubfunction', {
                 code: 'all',
                 title: 'All'
@@ -98,32 +119,9 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
         });
     };
 
-    // Agency Options
-    let agenciesArray = [{ name: 'All', toptier_agency_id: 'all', toptier_code: 'all' }];
-
-    Object.entries(agencies).forEach(([key, value]) => {
-        const title = {
-            name: key === 'cfoAgencies' ? 'CFO AGENCIES' : 'OTHER AGENCIES',
-            toptier_agency_id: key,
-            toptier_code: null
-        };
-        agenciesArray = [...agenciesArray, title, ...value];
-    });
-
-    const agenciesOptions = agenciesArray.map(({
-        name,
-        toptier_agency_id: id,
-        toptier_code: code
-    }) => (
-        { text: name, value: code ? id.toString() : `${id}-disabled`, fedCode: code }
-    ));
-
     const handleAgencySelect = (e) => {
         e.preventDefault();
         const target = e.target;
-        const code = agenciesOptions
-            .find((a) => a.value === target.value)
-            .fedCode;
 
         updateFilter('agency', {
             id: target.value,
@@ -139,14 +137,12 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
         }
 
         if (target.value === 'all') {
-            setFedCode('');
             updateFilter('federalAccount', {
                 id: '',
                 name: 'Select a Federal Account'
             });
         }
         else {
-            setFedCode(code);
             updateFilter('federalAccount', {
                 id: 'all',
                 name: 'All'
@@ -182,7 +178,6 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
     const handleClear = (type) => {
         switch (type) {
             case 'budgetFunction':
-                setSelectedBudgetFunction('');
                 updateFilter('budgetFunction', {
                     code: '',
                     title: 'Select a Budget Function'
@@ -206,7 +201,6 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
                 break;
 
             case 'agency':
-                setFedCode('');
                 updateFilter('federalAccount', {
                     id: '',
                     name: 'Select a Federal Account'
@@ -215,7 +209,7 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
                     id: '',
                     name: 'Select an Agency'
                 });
-                if (selectedBudgetFunction.length === 0 || budgetFunction.code === 'all') {
+                if (selectedBudgetFunction === '') {
                     // Budget Function was set by default with agency click
                     // clear Budget Function too.
                     updateFilter('budgetFunction', {
