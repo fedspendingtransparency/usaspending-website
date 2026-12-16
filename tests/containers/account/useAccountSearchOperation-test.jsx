@@ -151,31 +151,6 @@ describe('useAccountSearchOperation', () => {
         });
     });
 
-    it('does not request totals while a custom date range is incomplete', async () => {
-        const { store, result } = setup();
-        await waitFor(() => expect(result.current.loading).toBe(false));
-        const callsBefore = fetchTasCategoryTotals.mock.calls.length;
-
-        setTime(store, { dateType: 'dr', startDate: '2022-01-01', endDate: null });
-        await act(async () => {
-            await Promise.resolve();
-        });
-
-        expect(fetchTasCategoryTotals.mock.calls.length).toBe(callsBefore);
-    });
-
-    it('reports an incomplete date range only while a custom range is missing a date', async () => {
-        const { store, result } = setup();
-        await waitFor(() => expect(result.current.loading).toBe(false));
-        expect(result.current.incompleteDateRange).toBe(false);
-
-        setTime(store, { dateType: 'dr', startDate: '2022-01-01', endDate: null });
-        await waitFor(() => expect(result.current.incompleteDateRange).toBe(true));
-
-        setTime(store, { dateType: 'dr', startDate: '2022-01-01', endDate: '2022-06-30' });
-        await waitFor(() => expect(result.current.incompleteDateRange).toBe(false));
-    });
-
     it('re-translates program activity ids when the available options change', async () => {
         const { store, result } = setup();
         act(() => store.dispatch(toggleProgramActivity('pa1')));

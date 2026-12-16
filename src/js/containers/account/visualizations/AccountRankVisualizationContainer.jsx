@@ -47,7 +47,7 @@ const AccountRankVisualizationContainer = () => {
     };
 
     const {
-        data, error, loading, incompleteDateRange
+        data, error, loading
     } = useAccountSearchOperation(
         categoryLabelFields[categoryScope],
         account.id,
@@ -73,7 +73,6 @@ const AccountRankVisualizationContainer = () => {
             hasPreviousPage={hasPreviousPage}
             loading={loading}
             error={error}
-            incompleteDateRange={incompleteDateRange}
             changeScope={changeScope}
             nextPage={nextPage}
             previousPage={previousPage} />

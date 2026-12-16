@@ -12,21 +12,16 @@ const useAccountSearchOperation = (group, id, page, categoryScope) => {
     // right before it stores the available options, so re-translate when they change
     const programActivityOptions = useSelector((state) => state.account.filterOptions.programActivity);
 
-    const { filterParams, incompleteDateRange } = useMemo(() => {
+    const filterParams = useMemo(() => {
         const filters = new AccountSearchOperation(id);
         filters.fromState(reduxFilters);
-        return {
-            // plain, serializable params keep the query key stable and reflect every applied filter
-            filterParams: filters.toParams(),
-            // wait until a custom date range is complete rather than returning all-time totals
-            incompleteDateRange: filters.isDateRangeIncomplete()
-        };
+        // plain, serializable params keep the query key stable and reflect every applied filter
+        return filters.toParams();
         // programActivityOptions is not read directly, but fromState translates ids through its exchange
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [reduxFilters, id, programActivityOptions]);
 
     const { data, isError, isLoading } = useQuery({
-        enabled: !incompleteDateRange,
         queryKey: ['fetchTasCategoryTotals', group, filterParams, page, categoryScope],
         queryFn: () => fetchTasCategoryTotals({
             group,
@@ -78,12 +73,7 @@ ${formatMoney(adjustedValue)}`;
         };
     }, [data, categoryScope]);
 
-    return {
-        data: parsedData,
-        error: isError,
-        loading: isLoading,
-        incompleteDateRange
-    };
+    return { data: parsedData, error: isError, loading: isLoading };
 };
 
 export default useAccountSearchOperation;

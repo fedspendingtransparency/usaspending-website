@@ -36,8 +36,7 @@ const hookResult = {
         hasPreviousPage: false
     },
     error: false,
-    loading: false,
-    incompleteDateRange: false
+    loading: false
 };
 
 const lastPage = () => {

@@ -22,7 +22,6 @@ const propTypes = {
     hasPreviousPage: PropTypes.bool,
     loading: PropTypes.bool,
     error: PropTypes.bool,
-    incompleteDateRange: PropTypes.bool,
     changeScope: PropTypes.func,
     nextPage: PropTypes.func,
     previousPage: PropTypes.func
@@ -37,7 +36,6 @@ const AccountRankVisualizationSection = ({
     hasPreviousPage,
     loading,
     error,
-    incompleteDateRange,
     changeScope,
     nextPage,
     previousPage
@@ -52,7 +50,7 @@ const AccountRankVisualizationSection = ({
     const disablePrev = !hasPreviousPage;
     let hidePager = '';
 
-    if ((disableNext && disablePrev) || loading || incompleteDateRange) {
+    if ((disableNext && disablePrev) || loading) {
         hidePager = 'hide';
     }
 
@@ -136,8 +134,6 @@ const AccountRankVisualizationSection = ({
                 descriptions={descriptions}
                 loading={loading}
                 error={error}
-                incompleteDateRange={incompleteDateRange}
-                incompleteDateRangeMessage="Choose both a start and end date to see spending by category."
                 width={visualizationWidth}
                 labelWidth={labelWidth} />
 
