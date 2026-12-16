@@ -24,7 +24,7 @@ $input-height: math.div(floor($input-height-exact * 10), 10);
   height: $input-height;
   line-height: $input-line-height;
   margin: 0.2em 0;
-  max-width: $input-max-width;
+  max-width: none;
   outline: none;
   padding: $input-padding-vertical 0.7em;
 }

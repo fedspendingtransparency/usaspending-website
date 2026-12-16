@@ -4,26 +4,52 @@
  *  */
 
 import React, { useState, useEffect } from 'react';
-import { Pagination, Table } from "data-transparency-ui";
+import PropTypes from 'prop-types';
+import { Pagination, Table } from 'data-transparency-ui';
 import { mediumScreen } from 'dataMapping/shared/mobileBreakpoints';
-import { throttle } from "lodash-es";
+import { throttle } from 'lodash-es';
 import CategoriesPagination from '../categories/CategoriesPagination';
+
+const propTypes = {
+    sortDirection: PropTypes.string,
+    activeField: PropTypes.string,
+    columns: PropTypes.arrayOf(PropTypes.object),
+    rows: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.object, PropTypes.array])),
+    manualSort: PropTypes.bool,
+    sortBy: PropTypes.func,
+    sectionName: PropTypes.string,
+    nextPage: PropTypes.func,
+    previousPage: PropTypes.func,
+    hasNextPage: PropTypes.bool,
+    hasPreviousPage: PropTypes.bool
+};
 
 const SectionDataTable = (props) => {
     const { sortDirection, activeField } = props;
-    const [rows, setRows] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [windowWidth, setWindowWidth] = useState(0);
     const [isMobile, setIsMobile] = useState(window.innerWidth < mediumScreen);
 
     const pageSize = 10;
-    const maxRows = props.rows;
     const columns = props.columns;
 
-    const changePage = (page) => {
+    const maxRows = props.rows || [];
+    const lastPage = Math.max(1, Math.ceil(maxRows.length / pageSize));
+    const page = Math.min(currentPage, lastPage);
+
+    // derive the visible page from the props so re-sorted or new data always shows up
+    const rows = props.manualSort ?
+        maxRows.slice((page - 1) * pageSize, page * pageSize) :
+        maxRows;
+
+    // keep state in sync with the clamped page so a stale larger page doesn't resurface later
+    if (currentPage !== page) {
+        setCurrentPage(page);
+    }
+
+    const changePage = (newPage) => {
         if (props.manualSort) {
-            setRows(maxRows.slice((page - 1) * pageSize, page * pageSize));
-            setCurrentPage(page);
+            setCurrentPage(newPage);
         }
     };
 
@@ -43,15 +69,6 @@ const SectionDataTable = (props) => {
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, [windowWidth]);
-
-    useEffect(() => {
-        if (pageSize) {
-            if (props.manualSort) {
-                setRows(maxRows.slice(currentPage - 1, pageSize));
-            }
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
 
     return (
         <>
@@ -77,11 +94,12 @@ const SectionDataTable = (props) => {
                         resultsText
                         totalItems={maxRows.length}
                         pageSize={pageSize}
-                        currentPage={currentPage}
+                        currentPage={page}
                         changePage={changePage} />
                 )}
         </>
     );
 };
 
+SectionDataTable.propTypes = propTypes;
 export default SectionDataTable;

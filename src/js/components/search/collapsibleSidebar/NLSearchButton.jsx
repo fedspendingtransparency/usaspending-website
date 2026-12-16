@@ -5,13 +5,11 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import useFireQueryEvent from '../../../hooks/useFireQueryEvent';
-import Analytics from '../../../helpers/analytics/Analytics';
 
 const DEFAULT_ICON_PATH = '../../../../img/magnifying-glass-white.svg';
 
 const propTypes = {
-    loadingState: PropTypes.string,
+    loadingState: PropTypes.bool,
     classname: PropTypes.string,
     icon: PropTypes.string,
     text: PropTypes.string,
@@ -25,23 +23,8 @@ const NLSearchButton = ({
     text = 'Search',
     startNLSearch
 }) => {
-    const fireQueryEvent = useFireQueryEvent();
-
-    const onClick = () => {
-        startNLSearch();
-        fireQueryEvent();
-
-        if (text === 'Start a new search') {
-            Analytics.event({
-                category: 'Smart Assist - Refinement',
-                action: 'New Search Started',
-                label: 'side panel'
-            });
-        }
-    };
-
     return (
-        <button className={`natural-language-submit ${classname}`} onClick={onClick} disabled={loadingState}>
+        <button className={`natural-language-submit ${classname}`} onClick={startNLSearch} disabled={loadingState}>
             {!loadingState && <img src={icon} alt="Icon for Search Button" />}
             {loadingState && <FontAwesomeIcon icon={['far', 'wand-magic-sparkles']} />}
             {text}

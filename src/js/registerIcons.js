@@ -2,12 +2,16 @@
  * registerIcons.js
  * Created by Max Kendall 12/8/2020
  */
-import { faFacebookSquare, faLinkedin, faGithub, faYoutube } from "@fortawesome/free-brands-svg-icons";
+import { faFacebookSquare, faLinkedin, faGithub, faYoutube } from '@fortawesome/free-brands-svg-icons';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import {
-    faXmark, faCircleCheck, faCircleXmark
+    faXmark,
+    faCircleCheck,
+    faCircleXmark,
+    faWandMagicSparkles,
+    faThumbsUp,
+    faThumbsDown
 } from '@fortawesome/pro-regular-svg-icons';
-import { faWandMagicSparkles } from "@fortawesome/pro-regular-svg-icons";
 import {
     faAngleDoubleDown,
     faAngleDown,
@@ -53,6 +57,7 @@ import {
     faCubes,
     faDatabase,
     faDownload,
+    faEarthAmericas,
     faEllipsisH,
     faEnvelope,
     faExclamationCircle,
@@ -115,8 +120,11 @@ import {
     faStar,
     faTable,
     faTag,
+    faTelescope,
     faTh,
     faThLarge,
+    faThumbsDown as faThumbsDownSolid,
+    faThumbsUp as faThumbsUpSolid,
     faTimes,
     faTractor,
     faUniversity,
@@ -130,8 +138,9 @@ import {
     faSparkles,
     faQuestion,
     faArrowsRotate,
-    faChartColumn
-} from "@fortawesome/pro-solid-svg-icons";
+    faChartColumn,
+    faCircleInfo
+} from '@fortawesome/pro-solid-svg-icons';
 
 export default function registerIcons() {
     library.add(
@@ -179,6 +188,7 @@ export default function registerIcons() {
         faCubes,
         faDatabase,
         faDownload,
+        faEarthAmericas,
         faEllipsisH,
         faEnvelope,
         faExclamationCircle,
@@ -244,8 +254,13 @@ export default function registerIcons() {
         faStar,
         faTable,
         faTag,
+        faTelescope,
         faTh,
         faThLarge,
+        faThumbsDown,
+        faThumbsDownSolid,
+        faThumbsUp,
+        faThumbsUpSolid,
         faTimes,
         faTractor,
         faUniversity,
@@ -264,6 +279,7 @@ export default function registerIcons() {
         faArrowsRotate,
         faChartColumn,
         faCircleCheck,
-        faCircleXmark
+        faCircleXmark,
+        faCircleInfo
     );
 }
