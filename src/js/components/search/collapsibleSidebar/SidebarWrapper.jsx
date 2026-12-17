@@ -22,7 +22,7 @@ import Analytics from '../../../helpers/analytics/Analytics';
 import useRequestNLSearch from './useRequestNLSearch';
 import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from './NLConstants';
 import { sanitizeNLInput } from 'helpers/search/naturalLanguage/sanitizeNLInput';
-import { setIsNLSearchComplete, setIsNLSearchError } from '../../../redux/actions/sidebar/sidebarActions';
+import { setIsNLSearchComplete, setIsNLSearchError, setNLQuery  } from '../../../redux/actions/sidebar/sidebarActions';
 import useFetchDataFromHash from './useFetchDataFromHash';
 import useFilterChangeAnalytics from './useFilterChangeAnalytics';
 
@@ -45,6 +45,7 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
     const sidebarContent = useSelector((state) => state.sidebar.sidebarContent);
     const isSearchActive = useSelector((state) => state.sidebar.isSearchActive);
     const isNLSearchComplete = useSelector((state) => state.sidebar.isNLSearchComplete);
+    const nlQuery = useSelector((state) => state.sidebar.nlQuery);
 
     useFilterChangeAnalytics();
 
@@ -189,6 +190,14 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [parsedData, isSuccess, isFetching]);
+
+    useEffect(() => {
+        if (nlQuery) {
+            setText(sanitizeNLInput(nlQuery).trim().slice(0, NL_INPUT_MAX_CHARS));
+            // consume it so a later remount doesn't reuse a stale query
+            dispatch(setNLQuery(''));
+        }
+    }, [nlQuery, dispatch]);
 
     const renderDesktopSidebar = () => (
         <div className="collapsible-sidebar-header">
