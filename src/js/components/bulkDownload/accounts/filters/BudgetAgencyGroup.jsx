@@ -90,12 +90,10 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
             });
         }
 
-        if (target.value !== 'all') {
-            updateFilter('budgetSubfunction', {
-                code: 'all',
-                title: 'All'
-            });
-        }
+        // sub-functions only exist for a specific budget function
+        updateFilter('budgetSubfunction', target.value === 'all' ?
+            { code: '', title: 'Select a Budget Sub-Function' } :
+            { code: 'all', title: 'All' });
     };
 
     // Sub Budget Functions
@@ -181,6 +179,10 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
                 updateFilter('budgetFunction', {
                     code: '',
                     title: 'Select a Budget Function'
+                });
+                updateFilter('budgetSubfunction', {
+                    code: '',
+                    title: 'Select a Budget Sub-Function'
                 });
 
                 if (!hasSelectedAgency || agency.id === 'all') {
