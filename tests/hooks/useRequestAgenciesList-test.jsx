@@ -14,10 +14,10 @@ import useRequestAgenciesList from '../../src/js/hooks/useRequestAgenciesList';
 
 jest.mock('../../src/js/helpers/bulkDownloadHelper');
 
-const wrapper = ({ children }) => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-};
+let client;
+const wrapper = ({ children }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+);
 
 const emptyAgencies = { cfoAgencies: [], otherAgencies: [] };
 
@@ -28,6 +28,8 @@ const mockResponse = (agencies) => BulkDownloadHelper.requestAgenciesList.mockRe
 
 beforeEach(() => {
     jest.clearAllMocks();
+    // one client per test, shared across rerenders so the cache survives them
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 });
 
 describe('useRequestAgenciesList', () => {
@@ -62,11 +64,53 @@ describe('useRequestAgenciesList', () => {
         expect(result.current.data.otherAgencies).toEqual([]);
     });
 
-    it('falls back to empty lists when the request fails', async () => {
+    it('defaults to empty lists when the response has no agencies', async () => {
         BulkDownloadHelper.requestAgenciesList.mockReturnValue({
-            promise: Promise.reject(new Error('request failed')),
+            promise: Promise.resolve({ data: {} }),
             cancel: jest.fn()
         });
+
+        const { result } = renderHook(() => useRequestAgenciesList('account_agencies', 0), { wrapper });
+
+        await waitFor(() => expect(result.current.isPlaceholderData).toBe(false));
+        expect(result.current.data).toEqual(emptyAgencies);
+    });
+
+    it('refetches when the type or agency changes', async () => {
+        mockResponse(mockAgencies);
+
+        const { result, rerender } = renderHook(
+            ({ type, agency }) => useRequestAgenciesList(type, agency),
+            { wrapper, initialProps: { type: 'account_agencies', agency: 0 } }
+        );
+        await waitFor(() => expect(result.current.isPlaceholderData).toBe(false));
+
+        rerender({ type: 'award_agencies', agency: 0 });
+        await waitFor(() => expect(BulkDownloadHelper.requestAgenciesList).toHaveBeenCalledTimes(2));
+        expect(BulkDownloadHelper.requestAgenciesList).toHaveBeenLastCalledWith({ type: 'award_agencies', agency: 0 });
+
+        rerender({ type: 'award_agencies', agency: 5 });
+        await waitFor(() => expect(BulkDownloadHelper.requestAgenciesList).toHaveBeenCalledTimes(3));
+        expect(BulkDownloadHelper.requestAgenciesList).toHaveBeenLastCalledWith({ type: 'award_agencies', agency: 5 });
+    });
+
+    it('serves a second mount from the cache immediately', async () => {
+        mockResponse(mockAgencies);
+
+        const first = renderHook(() => useRequestAgenciesList('account_agencies', 0), { wrapper });
+        await waitFor(() => expect(first.result.current.isPlaceholderData).toBe(false));
+
+        const second = renderHook(() => useRequestAgenciesList('account_agencies', 0), { wrapper });
+
+        expect(second.result.current.isPlaceholderData).toBe(false);
+        expect(second.result.current.data.cfoAgencies).toEqual(mockAgencies.cfo_agencies);
+    });
+
+    it('falls back to empty lists when the request fails', async () => {
+        BulkDownloadHelper.requestAgenciesList.mockImplementation(() => ({
+            promise: Promise.reject(new Error('request failed')),
+            cancel: jest.fn()
+        }));
 
         const { result } = renderHook(() => useRequestAgenciesList('account_agencies', 0), { wrapper });
 

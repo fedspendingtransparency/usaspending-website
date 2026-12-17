@@ -45,6 +45,15 @@ describe('useRequestBudgetFunctionList', () => {
         expect(result.current.isPlaceholderData).toBe(false);
     });
 
+    it('defaults to an empty list when the response has no results', async () => {
+        BulkDownloadHelper.requestBudgetFunctionList.mockImplementation(() => resolvedRequest({}));
+
+        const { result } = renderHook(() => useRequestBudgetFunctionList(), { wrapper });
+
+        await waitFor(() => expect(result.current.isPlaceholderData).toBe(false));
+        expect(result.current.data).toEqual([]);
+    });
+
     it('falls back to an empty list when the request fails', async () => {
         BulkDownloadHelper.requestBudgetFunctionList.mockImplementation(rejectedRequest);
 
@@ -72,6 +81,32 @@ describe('useRequestBudgetSubfunctionList', () => {
 
         await waitFor(() => expect(result.current.data).toEqual(mockBudgetSubfunctions));
         expect(BulkDownloadHelper.requestBudgetSubfunctionList).toHaveBeenCalledWith({ budget_function: '023' });
+    });
+
+    it('defaults to an empty list when the response has no results', async () => {
+        BulkDownloadHelper.requestBudgetSubfunctionList.mockImplementation(() => resolvedRequest({}));
+
+        const { result } = renderHook(() => useRequestBudgetSubfunctionList('023'), { wrapper });
+
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+        expect(result.current.data).toEqual([]);
+    });
+
+    it('refetches when the budget function changes', async () => {
+        BulkDownloadHelper.requestBudgetSubfunctionList.mockImplementation(
+            () => resolvedRequest({ results: mockBudgetSubfunctions })
+        );
+
+        const { result, rerender } = renderHook(({ code }) => useRequestBudgetSubfunctionList(code), {
+            wrapper,
+            initialProps: { code: '023' }
+        });
+        await waitFor(() => expect(result.current.data).toEqual(mockBudgetSubfunctions));
+
+        rerender({ code: '052' });
+
+        await waitFor(() => expect(BulkDownloadHelper.requestBudgetSubfunctionList).toHaveBeenCalledTimes(2));
+        expect(BulkDownloadHelper.requestBudgetSubfunctionList).toHaveBeenLastCalledWith({ budget_function: '052' });
     });
 
     it('falls back to an empty list when the request fails', async () => {
@@ -115,6 +150,35 @@ describe('useRequestFederalAccountList', () => {
         await waitFor(() => expect(result.current.data).toEqual([...mockFederalAccounts, ...pageTwo]));
         expect(BulkDownloadHelper.requestFederalAccountList).toHaveBeenNthCalledWith(1, '012', 1);
         expect(BulkDownloadHelper.requestFederalAccountList).toHaveBeenNthCalledWith(2, '012', 2);
+    });
+
+    it('refetches when the agency changes', async () => {
+        BulkDownloadHelper.requestFederalAccountList.mockImplementation(
+            () => resolvedRequest({ results: mockFederalAccounts, hasNext: false })
+        );
+
+        const { result, rerender } = renderHook(({ code }) => useRequestFederalAccountList(code), {
+            wrapper,
+            initialProps: { code: '012' }
+        });
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+        rerender({ code: '075' });
+
+        await waitFor(() => expect(BulkDownloadHelper.requestFederalAccountList).toHaveBeenCalledTimes(2));
+        expect(BulkDownloadHelper.requestFederalAccountList).toHaveBeenLastCalledWith('075', 1);
+    });
+
+    it('returns an error and no data when a later page fails', async () => {
+        BulkDownloadHelper.requestFederalAccountList
+            .mockReturnValueOnce(resolvedRequest({ results: mockFederalAccounts, hasNext: true }))
+            .mockReturnValueOnce(rejectedRequest());
+
+        const { result } = renderHook(() => useRequestFederalAccountList('012'), { wrapper });
+
+        await waitFor(() => expect(result.current.error).toBeTruthy());
+        expect(BulkDownloadHelper.requestFederalAccountList).toHaveBeenCalledTimes(2);
+        expect(result.current.data).toEqual([]);
     });
 
     it('returns an empty list again when the agency is cleared', async () => {
@@ -169,16 +233,37 @@ describe('useRequestFederalAccountList', () => {
             await client.cancelQueries({ queryKey: ['requestFederalAccountList', '012'] });
 
             expect(cancel).toHaveBeenCalledTimes(1);
+            expect(client.getQueryState(['requestFederalAccountList', '012']).fetchStatus).toBe('idle');
+        });
+
+        it('detaches the abort listener once a page settles', async () => {
+            const addSpy = jest.spyOn(AbortSignal.prototype, 'addEventListener');
+            const removeSpy = jest.spyOn(AbortSignal.prototype, 'removeEventListener');
+            BulkDownloadHelper.requestFederalAccountList.mockImplementation(
+                () => resolvedRequest({ results: mockFederalAccounts, hasNext: false })
+            );
+
+            const { result } = renderHook(() => useRequestFederalAccountList('012'), { wrapper });
+            await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+            const abortAdds = addSpy.mock.calls.filter(([type]) => type === 'abort').length;
+            const abortRemoves = removeSpy.mock.calls.filter(([type]) => type === 'abort').length;
+            addSpy.mockRestore();
+            removeSpy.mockRestore();
+
+            expect(abortAdds).toBeGreaterThan(0);
+            expect(abortRemoves).toBeGreaterThanOrEqual(abortAdds);
         });
 
         it('does not request the next page', async () => {
             const { client, clientWrapper } = setup();
             let resolveFirst;
+            const cancelFirst = jest.fn();
             BulkDownloadHelper.requestFederalAccountList.mockImplementation(() => ({
                 promise: new Promise((resolve) => {
                     resolveFirst = resolve;
                 }),
-                cancel: jest.fn()
+                cancel: cancelFirst
             }));
 
             renderHook(() => useRequestFederalAccountList('012'), { wrapper: clientWrapper });
@@ -186,12 +271,15 @@ describe('useRequestFederalAccountList', () => {
 
             // cancel, then let page 1 land with more pages available
             await client.cancelQueries({ queryKey: ['requestFederalAccountList', '012'] });
+            // the abort reached the in-flight request, so the loop was alive and listening
+            expect(cancelFirst).toHaveBeenCalledTimes(1);
             resolveFirst({ data: { results: mockFederalAccounts, hasNext: true } });
             await new Promise((resolve) => {
                 setTimeout(resolve, 0);
             });
 
             expect(BulkDownloadHelper.requestFederalAccountList).toHaveBeenCalledTimes(1);
+            expect(client.getQueryData(['requestFederalAccountList', '012'])).toBeUndefined();
         });
     });
 });

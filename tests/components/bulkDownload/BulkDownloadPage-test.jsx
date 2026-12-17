@@ -177,6 +177,27 @@ describe('BulkDownloadPage', () => {
             expect(modalMounted()).toBe('false');
         });
 
+        it('reopens when download is clicked again after being closed', () => {
+            renderPage({ bulkDownload: activeDownload });
+            fireEvent.click(screen.getByTestId('award-data'));
+            fireEvent.click(screen.getByText('close'));
+            expect(modalMounted()).toBe('false');
+
+            fireEvent.click(screen.getByTestId('award-data'));
+
+            expect(modalMounted()).toBe('true');
+        });
+
+        it('mounts after an account download click when a download is active', () => {
+            const { startAccountDownload } = renderPage({ dataType: 'accounts', bulkDownload: activeDownload });
+            expect(modalMounted()).toBe('false');
+
+            fireEvent.click(screen.getByTestId('account-data'));
+
+            expect(startAccountDownload).toHaveBeenCalledTimes(1);
+            expect(modalMounted()).toBe('true');
+        });
+
         it('does not reopen by itself after being closed', () => {
             const { rerenderWith } = renderPage({ bulkDownload: activeDownload });
             fireEvent.click(screen.getByTestId('award-data'));

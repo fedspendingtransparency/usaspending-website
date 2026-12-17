@@ -6,6 +6,7 @@
 
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { render, screen, waitFor, fireEvent } from 'test-utils';
 import * as BulkDownloadHelper from 'helpers/bulkDownloadHelper';
@@ -197,6 +198,66 @@ describe('BudgetAgencyGroup', () => {
         });
     });
 
+    describe('selecting dependent filters', () => {
+        it('picks a sub-function and clears it back to empty', async () => {
+            await setup();
+            pick(BUDGET, 'Department of Robots');
+            await waitFor(() => expect(input('Budget Sub-Function')).not.toBeDisabled());
+
+            pick('download-filter__budget-sub-function', 'Mock Department 1 - 032');
+            expect(input('Budget Sub-Function')).toHaveValue('Mock Department 1 - 032');
+
+            clear('download-filter__budget-sub-function');
+            expect(input('Budget Sub-Function')).toHaveValue('');
+            expect(input('Budget Function')).toHaveValue('Department of Robots');
+        });
+
+        it('resets the sub-function to All when the budget function changes', async () => {
+            await setup();
+            pick(BUDGET, 'Department of Robots');
+            await waitFor(() => expect(input('Budget Sub-Function')).not.toBeDisabled());
+            pick('download-filter__budget-sub-function', 'Mock Department 1 - 032');
+            expect(input('Budget Sub-Function')).toHaveValue('Mock Department 1 - 032');
+
+            pick(BUDGET, 'Department of Robots 2');
+
+            expect(input('Budget Sub-Function')).toHaveValue('All');
+            await waitFor(() => {
+                expect(BulkDownloadHelper.requestBudgetSubfunctionList).toHaveBeenCalledWith({ budget_function: '052' });
+            });
+        });
+
+        it('picks a federal account and clears it back to empty', async () => {
+            await setup();
+            pick(AGENCY, 'Agency 1');
+            await waitFor(() => expect(input('Federal Account')).not.toBeDisabled());
+
+            pick('download-filter__federal-account', '012-0001 - Salaries');
+            expect(input('Federal Account')).toHaveValue('012-0001 - Salaries');
+
+            clear('download-filter__federal-account');
+            expect(input('Federal Account')).toHaveValue('');
+            expect(input('Agency')).toHaveValue('Agency 1');
+        });
+
+        it('requests the new agency\'s federal accounts and resets the account to All when the agency changes', async () => {
+            await setup();
+            pick(AGENCY, 'Agency 1');
+            await waitFor(() => expect(input('Federal Account')).not.toBeDisabled());
+            pick('download-filter__federal-account', '012-0001 - Salaries');
+
+            // the box filters its options by the current text, so retype before picking another agency
+            fireEvent.change(input('Agency'), { target: { value: 'Agency 2' } });
+            fireEvent.click(screen.getByText('Agency 2'));
+
+            expect(input('Agency')).toHaveValue('Agency 2');
+            expect(input('Federal Account')).toHaveValue('All');
+            await waitFor(() => {
+                expect(BulkDownloadHelper.requestFederalAccountList).toHaveBeenCalledWith('123', 1);
+            });
+        });
+    });
+
     describe('clearing filters', () => {
         it('also clears a budget function that was defaulted by picking an agency', async () => {
             await setup();
@@ -214,9 +275,13 @@ describe('BudgetAgencyGroup', () => {
             await setup();
             pick(BUDGET, 'Department of Robots');
             pick(AGENCY, 'Agency 1');
+            // the setup reached the intended state, so only the clear below can fail this test
+            expect(input('Budget Function')).toHaveValue('Department of Robots');
+            expect(input('Agency')).toHaveValue('Agency 1');
 
             clear(AGENCY);
 
+            expect(input('Agency')).toHaveValue('');
             expect(input('Budget Function')).toHaveValue('Department of Robots');
         });
 
@@ -236,9 +301,13 @@ describe('BudgetAgencyGroup', () => {
             await setup();
             pick(AGENCY, 'Agency 1');
             pick(BUDGET, 'Department of Robots');
+            // the setup reached the intended state, so only the clear below can fail this test
+            expect(input('Agency')).toHaveValue('Agency 1');
+            expect(input('Budget Function')).toHaveValue('Department of Robots');
 
             clear(BUDGET);
 
+            expect(input('Budget Function')).toHaveValue('');
             expect(input('Agency')).toHaveValue('Agency 1');
         });
 
@@ -273,17 +342,43 @@ describe('BudgetAgencyGroup', () => {
         });
     });
 
+    describe('when the selected agency is not in the agency list', () => {
+        it('requests no federal accounts and keeps the box disabled', async () => {
+            await setup({
+                startingAccounts: {
+                    ...initialAccounts,
+                    agency: { id: '999', name: 'Unknown Agency' }
+                }
+            });
+
+            expect(BulkDownloadHelper.requestFederalAccountList).not.toHaveBeenCalled();
+            expect(input('Federal Account')).toBeDisabled();
+        });
+    });
+
     describe('when the requests fail', () => {
         it('still renders with empty lists', async () => {
             const rejected = () => ({ promise: Promise.reject(new Error('request failed')), cancel: jest.fn() });
             BulkDownloadHelper.requestAgenciesList.mockImplementation(rejected);
             BulkDownloadHelper.requestBudgetFunctionList.mockImplementation(rejected);
 
-            render(<Harness />);
+            // no retries, so the failure settles right away (the default client would retry for seconds)
+            const noRetry = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+            render(
+                <QueryClientProvider client={noRetry}>
+                    <Harness />
+                </QueryClientProvider>
+            );
 
             await waitFor(() => expect(BulkDownloadHelper.requestAgenciesList).toHaveBeenCalled());
-            expect(input('Budget Function')).toBeInTheDocument();
-            expect(input('Agency')).toBeInTheDocument();
+            // the failed agency request settles and re-enables the box, with nothing to choose from
+            await waitFor(() => expect(input('Agency')).not.toBeDisabled());
+            openCombo(AGENCY);
+            // only the "All" option and the group headings remain; no real agencies
+            expect(screen.queryByText('Agency 1')).not.toBeInTheDocument();
+            expect(screen.queryByText('Agency 3')).not.toBeInTheDocument();
+            expect(input('Budget Sub-Function')).toBeDisabled();
+            expect(input('Federal Account')).toBeDisabled();
         });
     });
 });
