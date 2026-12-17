@@ -3,9 +3,9 @@
  * Created by Kevin Li 3/24/17
  */
 
-const dayjs = require('dayjs');
-const utc = require('dayjs/plugin/utc');
-const isSameOrBefore = require('dayjs/plugin/isSameOrBefore');
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 
 dayjs.extend(isSameOrBefore);
 dayjs.extend(utc);
@@ -18,7 +18,7 @@ export const getSubmissionDeadlines = (fiscalYear, fiscalPeriod, submissionPerio
 };
 
 export const getLatestPeriod = (availablePeriods, fy = null) => {
-    if (availablePeriods.length) {
+    if (availablePeriods?.length) {
         return availablePeriods
             .filter((s) => {
                 if (fy) {
@@ -47,7 +47,7 @@ export const getLatestPeriod = (availablePeriods, fy = null) => {
 };
 
 export const getLatestPeriodAsDayjs = (availablePeriods) => {
-    if (availablePeriods.length) {
+    if (availablePeriods?.length) {
         return getLatestPeriod(availablePeriods).asOfDate;
     }
     return {

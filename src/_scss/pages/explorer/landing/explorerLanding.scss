@@ -76,17 +76,17 @@
   }
 
   .explorer-landing__options {
-    @include display(flex);
-    @include flex-direction(column);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
     position: relative;
 
     padding-left: rem(30);
     padding-right: rem(30);
 
     @include media($large-screen) {
-      @include flex-direction(row);
+      flex-direction: row;
       padding-left: 0;
       padding-right: 0;
     }

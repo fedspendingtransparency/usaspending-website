@@ -42,7 +42,7 @@
       display: none;
     }
     &:hover {
-      @include transition(all 0.25s $ease-in-out-sine);
+      transition: all 0.25s $ease-in-out-sine;
       background: $color-gray-lightest;
       color: #333;
     }

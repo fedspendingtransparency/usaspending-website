@@ -1,7 +1,7 @@
 .mobile-filter-header {
-  @include display(flex);
-  @include align-items(center);
-  @include justify-content(center);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
   width: 100%;
 
@@ -13,25 +13,25 @@
   }
 
   .filter-header-count {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     font-size: $small-font-size;
   }
 
   .filter-header-collapse {
-    @include flex(0 0 auto);
+    flex: 0 0 auto;
     width: rem(100);
     button.filter-collapse {
       @include button-unstyled;
       padding: rem(15);
 
       .filter-collapse-content {
-        @include display(flex);
-        @include align-items(center);
-        @include justify-content(center);
+        display: flex;
+        align-items: center;
+        justify-content: center;
         position: relative;
 
         .icon {
-          @include flex(0 0 auto);
+          flex: 0 0 auto;
           margin-right: rem(5);
 
           svg {
@@ -41,7 +41,7 @@
         }
 
         .label {
-          @include flex(1 1 auto);
+          flex: 1 1 auto;
           color: $color-primary;
           font-size: $smallest-font-size;
           line-height: rem(15);

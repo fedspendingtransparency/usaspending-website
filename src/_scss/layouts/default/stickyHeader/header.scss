@@ -12,7 +12,7 @@
     font-weight: $font-normal;
   }
 
-  @include display(flex);
+  display: flex;
   min-height: rem(60);
 
   @import "../../../mixins/fullSectionWrap.scss";

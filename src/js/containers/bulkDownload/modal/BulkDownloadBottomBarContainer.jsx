@@ -5,17 +5,17 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { bindActionCreators } from 'redux';
+import { bindActionCreators } from "redux";
 import { connect } from 'react-redux';
 import { isCancel } from 'axios';
 import { CSSTransition, TransitionGroup } from 'react-transitioning';
 import { sanitizeUrl } from '../../../helpers/url';
 
-import * as bulkDownloadActions from 'redux/actions/bulkDownload/bulkDownloadActions';
+import * as bulkDownloadActions from '../../../redux/actions/bulkDownload/bulkDownloadActions';
 
-import DownloadBottomBar from 'components/search/modals/fullDownload/DownloadBottomBar';
+import DownloadBottomBar from '../../../components/search/modals/fullDownload/DownloadBottomBar';
 
-import * as BulkDownloadHelper from 'helpers/bulkDownloadHelper';
+import * as BulkDownloadHelper from '../../../helpers/bulkDownloadHelper';
 
 const propTypes = {
     bulkDownload: PropTypes.object,

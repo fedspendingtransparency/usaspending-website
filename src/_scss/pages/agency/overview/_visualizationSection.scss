@@ -1,9 +1,9 @@
 .visualization-section {
   text-align: center;
   height: 100%;
-  @include display(flex);
-  @include flex-direction(column);
-  @include justify-content(flex-start);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   .visualization-section__subtitle {
     padding-bottom: rem(8);
     font-size: rem(16);
@@ -22,8 +22,8 @@
   }
   .visualization-section__viz-wrapper {
     height: rem(208);
-    @include display(flex);
-    @include justify-content(center);
+    display: flex;
+    justify-content: center;
     .usda-message_loading,
     .usda-message {
       padding: rem(60) 0 rem(40) 0;

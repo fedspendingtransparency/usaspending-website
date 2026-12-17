@@ -1,7 +1,7 @@
 @mixin singleSubmit() {
-  @include display(flex);
-  @include justify-content(center);
-  @include align-items(center);
+  display: flex;
+  justify-content: center;
+  align-items: center;
   @include button-unstyled;
 
   background-color: $color-gray-lighter;
@@ -12,7 +12,7 @@
   width: rem(50);
 
   .icon {
-    @include flex(0 0 auto);
+    flex: 0 0 auto;
     width: rem(20);
     height: rem(20);
 

@@ -29,7 +29,7 @@ node_modules
 # Ignore compiled files
 dev
 build
-public
+__public
 dist
 .tern-port
 
@@ -81,3 +81,6 @@ db.sql
 */LocalConstants.js
 
 Claude.md
+# vite
+dist
+.env.local

@@ -8,7 +8,7 @@
   }
 
   .autocomplete__input {
-    @include display(flex);
+    display: flex;
 
     width: 100%;
     padding: rem(10) 0;
@@ -36,8 +36,8 @@
     }
 
     .search-icon {
-      @include flex(0 0 auto);
-      @include align-self(center);
+      flex: 0 0 auto;
+      align-self: center;
       position: absolute;
       width: rem(16);
       height: rem(16);
@@ -47,8 +47,8 @@
     }
 
     .icon {
-      @include flex(0 0 auto);
-      @include align-self(center);
+      flex: 0 0 auto;
+      align-self: center;
       position: absolute;
       width: rem(15);
       right: rem(5);
@@ -159,13 +159,13 @@
 
         .rct-text {
           width: 100%;
-          @include align-items(flex-start);
+          align-items: flex-start;
 
           button:focus {
             box-shadow: none;
           }
 
-          @include display(inline-flex);
+          display: inline-flex;
 
           button {
             margin: 0;
@@ -174,25 +174,25 @@
           .rct-bare-label,
           label {
             width: 100%;
-            @include display(flex);
+            display: flex;
             margin-bottom: rem(8);
 
             .rct-checkbox {
-              @include flex-direction(column);
+              flex-direction: column;
             }
 
             .rct-title {
               width: 100%;
-              @include display(flex);
+              display: flex;
             }
 
             .checkbox-tree-label {
-              @include display(flex);
-              @include flex-wrap(wrap);
+              display: flex;
+              flex-wrap: wrap;
               width: 100%;
 
               .checkbox-tree-label__value-container {
-                @include display(inline-flex);
+                display: inline-flex;
 
                 .checkbox-tree-label__value-container-value {
                   text-align: center;
@@ -221,7 +221,7 @@
               }
 
               .checkbox-tree-label__label {
-                @include flex-basis(100%);
+                flex-basis: 100%;
                 font-weight: $font-semibold;
                 line-height: rem(18);
                 padding-top: 2px;

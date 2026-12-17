@@ -4,16 +4,16 @@ import { isCancel } from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { get } from 'lodash-es';
 
-import { setSubmissionPeriods } from 'redux/actions/account/accountActions';
-import { getLatestPeriodAsDayjs, getLatestPeriod } from 'helpers/accountHelper';
-import { fetchAllSubmissionDates } from 'apis/account';
+import { setSubmissionPeriods } from '../../redux/actions/account/accountActions';
+import { getLatestPeriodAsDayjs, getLatestPeriod } from '../../helpers/accountHelper';
+import { fetchAllSubmissionDates } from '../../apis/account';
 import {
     isPeriodVisible,
     isPeriodSelectable,
     getLastPeriodWithinQuarterByPeriod,
     getPeriodWithTitleById
-} from "helpers/aboutTheDataHelper";
-import { combineQueryParams, getQueryParamString } from 'helpers/queryParams';
+} from "../../helpers/aboutTheDataHelper";
+import { combineQueryParams, getQueryParamString } from '../../helpers/queryParams';
 import useQueryParams from "../../hooks/useQueryParams";
 
 // TODO: Refactor existing consumers of WithLatestFy to use this custom hook

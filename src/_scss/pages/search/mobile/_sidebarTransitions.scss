@@ -19,7 +19,7 @@
   left: 0;
   padding: 0 rem(20);
 
-  @include animation(mobileFilterSlideIn 0.195s ease-in forwards);
+  animation: mobileFilterSlideIn 0.195s ease-in forwards;
 }
 
 .mobile-filter-exit,
@@ -44,5 +44,5 @@
   left: 0;
   padding: 0 rem(20);
 
-  @include animation(mobileFilterSlideOut 0.195s ease-in forwards);
+  animation: mobileFilterSlideOut 0.195s ease-in forwards;
 }

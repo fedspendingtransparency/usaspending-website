@@ -1,7 +1,7 @@
 .search-contents {
-  @include display(flex);
-  @include flex-direction(row);
-  @include justify-content(flex-start);
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
 
   .search-page__results-view {
     @media (min-width: $medium-screen) and (max-width: 1368px) {
@@ -9,7 +9,7 @@
     }
   }
   .full-search-sidebar {
-    @include flex(0 0 auto);
+    flex: 0 0 auto;
     @include media(1368px) {
       display: block;
       padding-right: rem(30);
@@ -25,7 +25,7 @@
   }
 
   .search-results-wrapper {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     overflow: visible;
 
     @include media($medium-screen) {

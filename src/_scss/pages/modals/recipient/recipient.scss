@@ -2,22 +2,22 @@
   background-color: $color-white;
   .recipients-modal__wrapper {
     .recipients-modal__header {
-      @include display(flex);
-      @include justify-content(space-between);
-      @include align-items(flex-start);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
       padding: rem(20) rem(35);
       background-color: $color-gray-light;
       h1.recipients-modal__title {
-        @include display(flex);
-        @include flex(1 1 auto);
+        display: flex;
+        flex: 1 1 auto;
         margin: 0;
         @include h2;
         color: $color-white;
         font-weight: $font-light;
       }
       button.recipients-modal__close-button {
-        @include display(flex);
-        @include flex(0 0 auto);
+        display: flex;
+        flex: 0 0 auto;
         @include button-unstyled;
         padding-left: rem(15);
         svg {

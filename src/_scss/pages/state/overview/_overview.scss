@@ -3,13 +3,13 @@
   margin-bottom: rem(2);
 
   .state-overview__title-wrapper {
-    @include display(flex);
-    @include align-items(center);
-    @include justify-content(center);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     position: relative;
     .state-overview__flag {
-      @include flex(0 0 auto);
+      flex: 0 0 auto;
       width: rem(90);
       height: auto;
       margin-right: rem(24);
@@ -20,7 +20,7 @@
     }
     h2.state-overview__title {
       @include h3;
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       margin: rem(5) 0;
       font-weight: $font-semibold;
     }

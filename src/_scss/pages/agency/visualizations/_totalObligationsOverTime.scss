@@ -126,8 +126,8 @@
     .tooltip__hover-wrapper {
       height: 100%;
       width: 100%;
-      @include display(flex);
-      @include align-items(flex-end);
+      display: flex;
+      align-items: flex-end;
       @include media($medium-screen) {
         padding: 0 rem(2.5);
       }

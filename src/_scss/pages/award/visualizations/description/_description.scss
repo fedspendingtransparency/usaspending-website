@@ -18,7 +18,7 @@
               color: $color-base;
               padding-left: 5px;
               padding-bottom: 5px;
-              @include display(flex);
+              display: flex;
             }
             &.tier--1 {
               padding-top: 0;

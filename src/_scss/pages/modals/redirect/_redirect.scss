@@ -16,10 +16,10 @@
   box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.15);
   .usa-dt-modal__header {
     background-color: $blue-60v;
-    @include display(flex);
-    @include justify-content(flex-end);
+    display: flex;
+    justify-content: flex-end;
     .usa-dt-modal__close-button {
-      @include flex(0 0 auto);
+      flex: 0 0 auto;
       @include button-unstyled;
       padding: rem(10);
       svg {

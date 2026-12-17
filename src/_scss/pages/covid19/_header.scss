@@ -4,10 +4,10 @@
     height: rem(1);
   }
   .public-law-picker__container {
-    @include display(flex);
-    @include flex-direction(column);
+    display: flex;
+    flex-direction: column;
     @media (max-width: $medium-screen) {
-      @include flex-direction(row);
+      flex-direction: row;
       padding: rem(10) rem(0);
     }
   }

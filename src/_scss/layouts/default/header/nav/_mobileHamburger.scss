@@ -9,7 +9,7 @@
 
   .mobile-hamburger__button {
     @include button-unstyled;
-    @include transition(all 0.75s $ease-in-out-sine);
+    transition: all 0.75s $ease-in-out-sine;
     cursor: pointer;
     display: flex;
     align-items: center;
