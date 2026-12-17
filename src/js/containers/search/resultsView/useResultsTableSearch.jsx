@@ -124,7 +124,7 @@ const useResultsTableSearch = (
     };
 
     const {
-        isPending, error, data
+        isLoading, error, data
     } = useQuery({
         queryKey: [
             grouped ? 'performSpendingBySubawardGrouped' : 'performSpendingByAwardSearch',
@@ -160,7 +160,8 @@ const useResultsTableSearch = (
         [];
 
     return {
-        isLoading: isPending,
+        // isLoading (not isPending) so a disabled query doesn't report loading forever
+        isLoading,
         error,
         results,
         total: results?.length,

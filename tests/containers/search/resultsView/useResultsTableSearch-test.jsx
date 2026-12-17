@@ -116,6 +116,8 @@ describe('useResultsTableSearch', () => {
 
             expect(SearchHelper.performSpendingByAwardSearch).not.toHaveBeenCalled();
             expect(result.current.results).toEqual([]);
+            // a disabled query must not report loading, or the table spinner never stops
+            expect(result.current.isLoading).toBe(false);
         });
 
         it('uses the grouped subaward search when grouped', async () => {
@@ -146,6 +148,7 @@ describe('useResultsTableSearch', () => {
 
             expect(SearchHelper.performSpendingByAwardSearch).not.toHaveBeenCalled();
             expect(result.current.results).toEqual([]);
+            expect(result.current.isLoading).toBe(false);
         });
 
         it('requests again when the override changes', async () => {
