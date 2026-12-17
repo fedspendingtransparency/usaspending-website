@@ -57,12 +57,25 @@ const BulkDownloadPage = ({
         fy: `${currentFY}`
     });
     const [results, setResults] = useState([]);
-    const [modalRequested, setModalRequested] = useState(false);
+    // 'idle' -> 'pending' (download clicked, waiting on the API) -> 'open' (modal visible)
+    const [modalStatus, setModalStatus] = useState('idle');
 
     const { expectedUrl, showCollapsedProgress } = bulkDownload.download;
-    const showModal = modalRequested && !(expectedUrl === '' && !showCollapsedProgress);
+    const hasDownloadToShow = expectedUrl !== '' || showCollapsedProgress;
 
-    const hideModal = () => setModalRequested(false);
+    // advance/reset the status as the download state changes, so a later reset of the
+    // download (expectedUrl cleared) can't leave a stale request that re-opens the modal
+    // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+    if (modalStatus === 'pending' && hasDownloadToShow) {
+        setModalStatus('open');
+    }
+    else if (modalStatus === 'open' && !hasDownloadToShow) {
+        setModalStatus('idle');
+    }
+
+    const showModal = modalStatus === 'open';
+
+    const hideModal = () => setModalStatus('idle');
 
     const clickedDownload = () => {
         if (dataType === 'awards') {
@@ -72,7 +85,7 @@ const BulkDownloadPage = ({
             startAccountDownload();
         }
 
-        setModalRequested(true);
+        setModalStatus('pending');
     };
 
     let downloadDataContent;
