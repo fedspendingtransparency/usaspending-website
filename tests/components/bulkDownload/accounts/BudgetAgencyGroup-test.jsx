@@ -140,6 +140,17 @@ describe('BudgetAgencyGroup', () => {
             expect(input('Budget Function')).toHaveValue('');
             await waitFor(() => expect(input('Budget Sub-Function')).toBeDisabled());
         });
+
+        it('resets a chosen sub-function when the budget function is cleared', async () => {
+            await setup();
+            pick(BUDGET, 'Department of Robots');
+            await waitFor(() => expect(input('Budget Sub-Function')).not.toBeDisabled());
+            pick('download-filter__budget-sub-function', 'Mock Department 1 - 032');
+
+            clear(BUDGET);
+
+            expect(input('Budget Sub-Function')).toHaveValue('');
+        });
     });
 
     describe('selecting an agency', () => {
