@@ -39,6 +39,11 @@ export const buildResponseState = (data = []) => {
             }),
             ...(result && {
                 result
+            }),
+            // an out of scope response carries a header and suggested queries in its result block
+            ...(type === RESPONSE_TYPE.OUT_OF_SCOPE && {
+                header: result?.header,
+                suggestions: result?.suggestions ?? []
             })
         };
 
