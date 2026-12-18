@@ -1,4 +1,5 @@
 // / <reference types="@vitest/browser-playwright" />
+import fs from 'fs';
 import path from 'path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, createLogger } from 'vite';
@@ -12,16 +13,19 @@ import svgr from 'vite-plugin-svgr';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
-// Mirrors webpack's old resolve.modules: bare imports like 'components/x', 'redux/...' or '_global.scss'
-// fall back to src/js and src/_scss after node_modules / aliases have had a chance to resolve them.
+// Bare imports like 'components/x', 'redux/...' or '_global.scss' fall back to
+// src/js and src/_scss after node_modules / aliases have had a chance to resolve them.
 const LOCAL_ROOTS = [path.resolve(__dirname, 'src/js'), path.resolve(__dirname, 'src/_scss')];
+// Top-level names (with and without extension) that can only be local imports. Anything else
+// (react, lodash-es, ...) is skipped so Vite resolves it once instead of twice per import.
+const LOCAL_TOP_LEVEL = new Set(LOCAL_ROOTS.flatMap((dir) => fs.readdirSync(dir).flatMap((name) => [name, name.replace(/\.[^.]+$/, '')])));
 const localRootsResolver = () => ({
     name: 'local-roots-resolver',
     enforce: 'pre',
     async resolveId(source, importer, options) {
         if (!importer || options?.isEntry) return null;
         if (/^(\.|\/|\u0000|[a-zA-Z]:|https?:|data:)/.test(source) || source.startsWith('virtual:')) return null;
+        if (!LOCAL_TOP_LEVEL.has(source.split('/')[0])) return null;
         const normal = await this.resolve(source, importer, { ...options, skipSelf: true });
         if (normal) return normal;
         for (const dir of LOCAL_ROOTS) {
