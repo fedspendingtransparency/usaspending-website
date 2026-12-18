@@ -158,4 +158,34 @@ describe('searchResponseHelper', () => {
             expect(buildResponseState(mockData)).toStrictEqual(expectedResult);
         });
     });
+
+    describe('buildResponseState (out of scope)', () => {
+        const result = { header: 'Try one of these instead', suggestions: ['grants in Maryland', 'loans to schools'] };
+        const event = { search_id: '502', type: RESPONSE_TYPE.OUT_OF_SCOPE, message: 'Not supported', result };
+
+        it('pulls the header and suggestions from the result block', () => {
+            const [item] = buildResponseState([event]).items;
+            expect(item.header).toEqual('Try one of these instead');
+            expect(item.suggestions).toEqual(['grants in Maryland', 'loans to schools']);
+            expect(item.label).toEqual('Not supported');
+        });
+
+        it('defaults suggestions to an empty array when the result block has none', () => {
+            const [item] = buildResponseState([{ ...event, result: { header: 'Hi' } }]).items;
+            expect(item.suggestions).toEqual([]);
+        });
+
+        it.each([null, undefined])('handles a %s result block', (nullish) => {
+            const [item] = buildResponseState([{ ...event, result: nullish }]).items;
+            expect(item.header).toBeUndefined();
+            expect(item.suggestions).toEqual([]);
+            expect(item).not.toHaveProperty('result');
+        });
+
+        it('does not add header or suggestions to other response types', () => {
+            const [item] = buildResponseState([mockData[0]]).items;
+            expect(item).not.toHaveProperty('header');
+            expect(item).not.toHaveProperty('suggestions');
+        });
+    });
 });
