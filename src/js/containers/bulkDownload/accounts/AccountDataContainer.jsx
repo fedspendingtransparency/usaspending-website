@@ -3,7 +3,7 @@
  * Created by Lizzie Salita 4/23/18
  */
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -16,13 +16,16 @@ const AccountDataContainer = ({ clickedDownload }) => {
     const dispatch = useDispatch();
     const accounts = useSelector((state) => state.bulkDownload.accounts);
 
-    const updateFilter = (name, value) => dispatch(updateDownloadFilter({
+    const updateFilter = useCallback((name, value) => dispatch(updateDownloadFilter({
         dataType: 'accounts',
         name,
         value
-    }));
+    })), [dispatch]);
 
-    const clearAccountFilters = () => dispatch(clearDownloadFilters('accounts'));
+    const clearAccountFilters = useCallback(
+        () => dispatch(clearDownloadFilters('accounts')),
+        [dispatch]
+    );
 
     return (
         <AccountDataContent
