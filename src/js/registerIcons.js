@@ -5,9 +5,13 @@
 import { faFacebookSquare, faLinkedin, faGithub, faYoutube } from '@fortawesome/free-brands-svg-icons';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import {
-    faXmark, faCircleCheck, faCircleXmark
+    faXmark,
+    faCircleCheck,
+    faCircleXmark,
+    faWandMagicSparkles,
+    faThumbsUp,
+    faThumbsDown
 } from '@fortawesome/pro-regular-svg-icons';
-import { faWandMagicSparkles } from '@fortawesome/pro-regular-svg-icons';
 import {
     faAngleDoubleDown,
     faAngleDown,
@@ -119,6 +123,8 @@ import {
     faTelescope,
     faTh,
     faThLarge,
+    faThumbsDown as faThumbsDownSolid,
+    faThumbsUp as faThumbsUpSolid,
     faTimes,
     faTractor,
     faUniversity,
@@ -251,6 +257,10 @@ export default function registerIcons() {
         faTelescope,
         faTh,
         faThLarge,
+        faThumbsDown,
+        faThumbsDownSolid,
+        faThumbsUp,
+        faThumbsUpSolid,
         faTimes,
         faTractor,
         faUniversity,
