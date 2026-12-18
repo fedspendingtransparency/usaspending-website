@@ -7,6 +7,7 @@ export const SET_SIDEBAR_CONTENT = 'SET_SIDEBAR_CONTENT';
 export const SET_IS_SEARCH_ACTIVE = 'SET_IS_SEARCH_ACTIVE';
 export const SET_IS_NL_SEARCH_COMPLETE = 'SET_IS_NL_SEARCH_COMPLETE';
 export const SET_IS_NL_SEARCH_ERROR = 'SET_IS_NL_SEARCH_ERROR';
+export const SET_NL_QUERY = 'SET_NL_QUERY';
 
 export const setSidebarContent = (sidebarContent) => ({
     type: SET_SIDEBAR_CONTENT,
@@ -26,4 +27,9 @@ export const setIsNLSearchComplete = (isNLSearchComplete) => ({
 export const setIsNLSearchError = (isNLSearchError) => ({
     type: SET_IS_NL_SEARCH_ERROR,
     isNLSearchError
+});
+
+export const setNLQuery = (nlQuery) => ({
+    type: SET_NL_QUERY,
+    nlQuery
 });
