@@ -3,24 +3,22 @@
  * Created by Lizzie Salita 11/1/17
  **/
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import ComboBox from "components/sharedComponents/ComboBox";
+import ComboBox from 'components/sharedComponents/ComboBox';
 import FilterSectionTitle from 'components/bulkDownload/FilterSelectionTitle';
 
 import {
     allFiscalYears,
     convertFYToDateRange
 } from 'helpers/fiscalYearHelper';
+import { errorTypes, validateDateRange } from 'helpers/timePeriodValidationHelper';
 import { awardDownloadOptions } from 'dataMapping/bulkDownload/bulkDownloadOptions';
 
 import DownloadDateRange from './DownloadDateRange';
-import BulkDownloadRadioButton from "../../../../sharedComponents/BulkDownloadRadioButton";
+import BulkDownloadRadioButton from '../../../../sharedComponents/BulkDownloadRadioButton';
 
 const dayjs = require('dayjs');
-const isSameOrAfter = require('dayjs/plugin/isSameOrAfter');
-
-dayjs.extend(isSameOrAfter);
 
 const propTypes = {
     filterTimePeriodStart: PropTypes.string,
@@ -28,38 +26,6 @@ const propTypes = {
     updateStartDate: PropTypes.func,
     updateEndDate: PropTypes.func,
     setValidDates: PropTypes.func
-};
-
-const errorTypes = {
-    order: {
-        title: 'Invalid Dates',
-        message: 'The end date cannot be earlier than the start date.',
-        type: 'end',
-        active: true
-    },
-    range: {
-        title: 'Invalid Date Range',
-        message: 'Date range cannot span more than one year.',
-        type: 'end',
-        active: true
-    },
-    invalid: {
-        title: 'Invalid Date',
-        message: 'Invalid date',
-        active: true
-    },
-    incomplete: {
-        title: 'Incomplete',
-        message: 'Date range must have a start date and end date.',
-        type: null,
-        active: true
-    },
-    empty: {
-        title: "",
-        message: "",
-        type: null,
-        active: false
-    }
 };
 
 const TimePeriodFilter = ({
@@ -71,93 +37,55 @@ const TimePeriodFilter = ({
 }) => {
     const [startDateBulkUI, setStartDateBulkUI] = useState(filterTimePeriodStart);
     const [endDateBulkUI, setEndDateBulkUI] = useState(filterTimePeriodEnd);
-    const [error, setError] = useState(errorTypes.empty);
-    const [currentTimeType, setCurrentTimeType] = useState("time_period");
+    // only holds errors from unparseable typed input, range errors are derived below
+    const [inputError, setInputError] = useState(null);
+    const [currentTimeType, setCurrentTimeType] = useState('time_period');
+    const [prevProps, setPrevProps] = useState({
+        start: filterTimePeriodStart,
+        end: filterTimePeriodEnd
+    });
     let defaultValue = '';
 
-    const validateDates = useCallback(() => {
-        // validate the date ranges
-        const start = dayjs.isDayjs(startDateBulkUI) ?
-            startDateBulkUI :
-            dayjs(startDateBulkUI);
-        const end = dayjs.isDayjs(endDateBulkUI) ?
-            endDateBulkUI :
-            dayjs(endDateBulkUI);
+    // re-sync the local UI values when the persisted (redux) dates change
+    // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+    if (prevProps.start !== filterTimePeriodStart) {
+        setStartDateBulkUI(filterTimePeriodStart);
+    }
+    if (prevProps.end !== filterTimePeriodEnd) {
+        setEndDateBulkUI(filterTimePeriodEnd);
+    }
+    if (prevProps.start !== filterTimePeriodStart || prevProps.end !== filterTimePeriodEnd) {
+        setPrevProps({ start: filterTimePeriodStart, end: filterTimePeriodEnd });
+    }
 
-        const yearBeforeEnd = dayjs(endDateBulkUI).subtract(1, 'y');
+    const { error: rangeError } = validateDateRange(startDateBulkUI, endDateBulkUI);
+    const error = inputError || rangeError;
 
-        if (start.isValid() && end.isValid()) {
-            // both sets of dates exist
-            if (!end.isSameOrAfter(start)) {
-                // end date comes before start date, invalid
-                // show an error message
-                setError(errorTypes.order);
-            }
-            else if (!start.isSameOrAfter(yearBeforeEnd)) {
-                // Start date is more than one year before the end date
-                // show an error message
-                setError(errorTypes.range);
-            }
-            else {
-                // valid!
-                setError(errorTypes.empty);
-                // update the filter parameters
-                updateStartDate(start.format('YYYY-MM-DD'));
-                updateEndDate(end.format('YYYY-MM-DD'));
-                setValidDates(true);
-            }
-        }
-        else if (start.isValid() || end.isValid()) {
-            // open-ended date range
-            let errorMessage = errorTypes.incomplete;
-
-            if (start.isValid()) {
-                const startValue = start.format('YYYY-MM-DD');
-                errorMessage = {
-                    ...errorMessage,
-                    type: 'end'
-                };
-                updateStartDate(startValue);
-                setValidDates(false);
-                setError(errorMessage);
-            }
-            else {
-                // already checked if end is valid above
-                // if start is not valid end must be.
-                const endValue = end.format('YYYY-MM-DD');
-                errorMessage = {
-                    ...errorMessage,
-                    type: 'start'
-                };
-                setError(errorMessage);
-                updateEndDate(endValue);
-                setValidDates(false);
-            }
-        }
-        else {
-            // user has cleared the dates, which means we should clear the date range filter
-            updateStartDate('');
-            updateEndDate('');
-            setValidDates(false);
-        }
-    }, [endDateBulkUI, setValidDates, startDateBulkUI, updateEndDate, updateStartDate]);
-
-    const handleDateUpdate = (start = "", end = "") => {
+    // set the UI values and push the result of validation to the parent
+    const applyDates = (start, end) => {
+        const { commit } = validateDateRange(start, end);
         setStartDateBulkUI(start);
         setEndDateBulkUI(end);
-        if (start === "" && end === "") {
-            // allow for users to clear combo selection
-            updateStartDate('');
-            updateEndDate('');
+        setInputError(null);
+        if (commit) {
+            updateStartDate(commit.start);
+            updateEndDate(commit.end);
+            setValidDates(commit.valid);
+        }
+        else {
             setValidDates(false);
         }
+    };
+
+    const handleDateUpdate = (start = '', end = '') => {
+        applyDates(start, end);
     };
 
     const handleComboDateChange = (e) => {
         e.preventDefault();
         const value = e.target.value;
         if (value) {
-            const [start, end] = value.split(" - ")
+            const [start, end] = value.split(' - ')
                 .map((date) => dayjs(date.trim()));
 
             handleDateUpdate(start, end);
@@ -165,50 +93,20 @@ const TimePeriodFilter = ({
     };
 
     const handleDateChange = (date, dateType) => {
-        let value = dayjs(date);
-        let errorMessage = errorTypes.invalid;
-        if (!date) {
-            value = null;
-        }
+        const isStart = dateType === 'startDateBulk';
+        const value = date ? dayjs(date) : null;
 
-        if (dateType === "startDateBulk") {
-            if (value?.isValid()) {
-                setStartDateBulkUI(value);
-            }
-            else if (date === "") {
-                // user want to clear picker
-                setStartDateBulkUI('');
-                updateStartDate('');
-                setValidDates(false);
-            }
-            else {
-                errorMessage = {
-                    ...errorMessage,
-                    type: 'start'
-                };
-                setError(errorMessage);
-                setValidDates(false);
-            }
+        if (value?.isValid() || date === '') {
+            // a valid date, or the user wants to clear the picker
+            const next = value?.isValid() ? value : '';
+            applyDates(
+                isStart ? next : startDateBulkUI,
+                isStart ? endDateBulkUI : next
+            );
         }
-
-        if (dateType === "endDateBulk") {
-            if (value?.isValid()) {
-                setEndDateBulkUI(value);
-            }
-            else if (date === "") {
-                // user want to clear picker
-                setEndDateBulkUI('');
-                updateEndDate('');
-                setValidDates(false);
-            }
-            else {
-                errorMessage = {
-                    ...errorMessage,
-                    type: 'end'
-                };
-                setError(errorMessage);
-                setValidDates(false);
-            }
+        else {
+            setInputError({ ...errorTypes.invalid, type: isStart ? 'start' : 'end' });
+            setValidDates(false);
         }
     };
 
@@ -244,30 +142,6 @@ const TimePeriodFilter = ({
         }
     }
 
-    // end comboBox options data manipulation
-
-    useEffect(() => {
-        setStartDateBulkUI(filterTimePeriodStart);
-    }, [filterTimePeriodStart]);
-
-    useEffect(() => {
-        setEndDateBulkUI(filterTimePeriodEnd);
-    }, [filterTimePeriodEnd]);
-
-    useEffect(() => {
-        const isSameAsRedux = (
-            startDateBulkUI === filterTimePeriodStart &&
-            endDateBulkUI === filterTimePeriodEnd
-        );
-
-        if (isSameAsRedux) return;
-
-        validateDates();
-    // don't need prop validation here.
-    // handled in above useEffects
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [startDateBulkUI, endDateBulkUI, validateDates]);
-
     const timePeriodTypeList = awardDownloadOptions
         .timePeriodTypes
         .map(({ name, label, description }) => (
@@ -289,7 +163,7 @@ const TimePeriodFilter = ({
                 <div className="input-container">
                     {timePeriodTypeList}
                 </div>
-                {currentTimeType === "time_period" ?
+                {currentTimeType === 'time_period' ?
                     (
                         <div className="combo-box-container">
                             <ComboBox

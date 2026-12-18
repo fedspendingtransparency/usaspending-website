@@ -23,28 +23,17 @@ const propTypes = {
     accounts: PropTypes.object,
     updateFilter: PropTypes.func,
     clearAccountFilters: PropTypes.func,
-    agencies: PropTypes.object,
-    federalAccounts: PropTypes.array,
-    clickedDownload: PropTypes.func,
-    setFederalAccountList: PropTypes.func,
-    budgetFunctions: PropTypes.array,
-    setBudgetSubfunctionList: PropTypes.func,
-    budgetSubfunctions: PropTypes.array
+    clickedDownload: PropTypes.func
 };
 
 const AccountDataContent = ({
     accounts,
     updateFilter,
     clearAccountFilters,
-    agencies,
-    federalAccounts,
-    clickedDownload,
-    setFederalAccountList,
-    budgetFunctions,
-    setBudgetSubfunctionList,
-    budgetSubfunctions
+    clickedDownload
 }) => {
     const { isMedium } = useContext(IsMobileContext);
+
     const validForm = (
         (accounts.budgetFunction.code !== '') &&
         (accounts.agency.id !== '') &&
@@ -79,12 +68,6 @@ const AccountDataContent = ({
                 </div>
                 <div className="download-center-form">
                     <BudgetAgencyGroup
-                        budgetFunctions={budgetFunctions}
-                        budgetSubfunctions={budgetSubfunctions}
-                        agencies={agencies}
-                        federalAccounts={federalAccounts}
-                        setBudgetSubfunctionList={setBudgetSubfunctionList}
-                        setFederalAccountList={setFederalAccountList}
                         updateFilter={updateFilter}
                         valid={accounts.budgetFunction.code !== '' || accounts.agency.id !== ''}
                         accounts={accounts} />
