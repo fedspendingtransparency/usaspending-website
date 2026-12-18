@@ -24,7 +24,7 @@ const localRootsResolver = () => ({
     enforce: 'pre',
     async resolveId(source, importer, options) {
         if (!importer || options?.isEntry) return null;
-        if (/^(\.|\/|\u0000|[a-zA-Z]:|https?:|data:)/.test(source) || source.startsWith('virtual:')) return null;
+        if (/^(\.|\/|[a-zA-Z]:|https?:|data:)/.test(source) || source.startsWith('\0') || source.startsWith('virtual:')) return null;
         if (!LOCAL_TOP_LEVEL.has(source.split('/')[0])) return null;
         const normal = await this.resolve(source, importer, { ...options, skipSelf: true });
         if (normal) return normal;
