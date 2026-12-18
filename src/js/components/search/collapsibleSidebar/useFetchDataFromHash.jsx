@@ -10,6 +10,7 @@ import { restoreUrlHash, parseRemoteFilters } from 'helpers/searchHelper';
 const parseFilters = (d) => {
     const filtersInImmutableStructure = parseRemoteFilters(d.data.filter);
     return {
+        smartAssistSearchId: d.data.filter?.smartAssistSearchId,
         filters: filtersInImmutableStructure && Object.keys(filtersInImmutableStructure).length > 0 ?
             filtersInImmutableStructure :
             {}
