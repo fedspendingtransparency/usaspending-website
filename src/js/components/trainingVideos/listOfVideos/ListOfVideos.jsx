@@ -14,12 +14,13 @@ const propTypes = { videos: PropTypes.array };
 
 // a missing or invalid date would otherwise make the comparator return NaN
 const toTime = (date) => Date.parse(date) || 0;
+const toNumber = (n) => Number(n) || 0;
 
 const SORTS = {
     Newest: (a, b) => toTime(b._publishedAt) - toTime(a._publishedAt),
     Oldest: (a, b) => toTime(a._publishedAt) - toTime(b._publishedAt),
-    Shortest: (a, b) => a.durationInSecs - b.durationInSecs,
-    Longest: (a, b) => b.durationInSecs - a.durationInSecs
+    Shortest: (a, b) => toNumber(a.durationInSecs) - toNumber(b.durationInSecs),
+    Longest: (a, b) => toNumber(b.durationInSecs) - toNumber(a.durationInSecs)
 };
 
 // Picker's default sort moves the selected option first, then orders alphabetically;
