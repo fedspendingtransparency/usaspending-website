@@ -313,7 +313,7 @@ const DataFeatures = (props) => {
                                             {" "}
                                             <Link
                                                 className="scroller-overlay-card__link"
-                                                to="download_center/custom_award_data"
+                                                to="/download_center/custom_award_data"
                                                 target="_blank"
                                                 rel="noopener noreferrer">
                                                 Custom Award Data Download

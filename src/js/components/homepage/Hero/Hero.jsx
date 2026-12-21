@@ -47,13 +47,15 @@ const Hero = () => {
     }, [isSmartAssistEnabled, dispatch]);
 
     return (
-        <section className="homepage-hero">
+        // the default hero (no Smart Assist) is a fixed 700px tall; with Smart Assist the stylesheet height is left alone
+        // remove when we deploy
+        <section className="homepage-hero" style={showSmartAssist ? undefined : { height: '700px', overflow: 'hidden' }}>
             <div className="homepage-hero-content">
                 {showSmartAssist ? <NLHeroSearch /> : <DefaultHero />}
             </div>
             <div className="homepage-hero-graphic-container">
                 {isLargeScreen && (
-                    <div className="homepage-hero-graphic">
+                    <div className="homepage-hero-graphic" style={showSmartAssist ? undefined : { height: '700px' }}>
                         <div className="hero__graphic-layer-background">
                             <img
                                 role="presentation"
@@ -87,7 +89,7 @@ const Hero = () => {
                     </div>
                 )}
                 {!isLargeScreen && (
-                    <div className="homepage-hero-graphic">
+                    <div className="homepage-hero-graphic" style={showSmartAssist ? undefined : { height: '700px' }}>
                         <div className="hero__graphic-layer-windmills">
                             <img
                                 role="presentation"
