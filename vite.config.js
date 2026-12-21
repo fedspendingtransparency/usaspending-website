@@ -170,8 +170,7 @@ export default defineConfig(({ command, mode }) => {
             rolldownOptions: {
                 input: {
                     main: path.resolve(__dirname, 'index.html')
-                },
-                external: [/^moment\/locale\//]
+                }
             }
         }
     };
