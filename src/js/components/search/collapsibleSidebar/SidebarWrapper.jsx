@@ -181,7 +181,7 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
 
         if (isSuccess && parsedData && Object.keys(parsedData).length > 0) {
             // the latest one, since a selected suggestion streams a second search onto the first
-            const done = parsedData.filter((res) => res.type === RESPONSE_TYPE.SEARCH_COMPLETE).pop();
+            const done = parsedData.findLast((res) => res.type === RESPONSE_TYPE.SEARCH_COMPLETE);
 
             if (done?.result) {
                 setHash(done.result);

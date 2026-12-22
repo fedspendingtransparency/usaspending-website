@@ -229,13 +229,27 @@
           width: 100%;
           cursor: pointer;
 
+          // a <span> rather than a <p>, since a button may only contain phrasing content
+          .sidebar-default-hint__text {
+            display: block;
+            margin: 0;
+            font-size: $font-size-14;
+            line-height: 150%;
+            color: $gray-90;
+            font-weight: $font-normal;
+          }
+
+          &:hover,
+          &:active,
+          &.selected {
+            .sidebar-default-hint__text {
+              color: $color-white;
+            }
+          }
+
           &.selected {
             cursor: default;
             background: $cyan-60v;
-
-            p {
-              color: $color-white;
-            }
           }
         }
       }

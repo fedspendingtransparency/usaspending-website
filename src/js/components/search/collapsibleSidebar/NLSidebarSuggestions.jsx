@@ -3,7 +3,7 @@
  * Selectable suggested queries shown with an out of scope Smart Assist response
  **/
 
-import React, { useId } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 
 const propTypes = {
@@ -15,7 +15,6 @@ const propTypes = {
 };
 
 const NLSidebarSuggestions = ({ suggestions = [], selected, onSelect, labelledBy }) => {
-    const listId = useId();
     if (!suggestions.length) return null;
 
     // once one is picked it is the only suggestion left on screen, highlighted.
@@ -24,7 +23,7 @@ const NLSidebarSuggestions = ({ suggestions = [], selected, onSelect, labelledBy
     const visible = selected ? suggestions.filter((suggestion) => suggestion === selected) : suggestions;
 
     return (
-        <ul className="sidebar-suggestions" aria-labelledby={labelledBy} id={listId}>
+        <ul className="sidebar-suggestions" aria-labelledby={labelledBy}>
             {visible.map((suggestion) => {
                 const isSelected = suggestion === selected;
                 return (
@@ -34,8 +33,12 @@ const NLSidebarSuggestions = ({ suggestions = [], selected, onSelect, labelledBy
                             className={`sidebar-default-hint${isSelected ? ' selected' : ''}`}
                             aria-pressed={isSelected}
                             aria-disabled={selected ? true : undefined}
-                            onClick={() => !selected && onSelect?.(suggestion)}>
-                            <p>{suggestion}</p>
+                            onClick={() => {
+                                if (!selected) {
+                                    onSelect?.(suggestion);
+                                }
+                            }}>
+                            <span className="sidebar-default-hint__text">{suggestion}</span>
                         </button>
                     </li>
                 );

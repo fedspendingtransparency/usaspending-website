@@ -52,7 +52,7 @@ const NLSidebarContent = ({
         [data]
     );
 
-    // the suggestion picked for an item (by item index); once picked, only that suggestion stays visible
+    // the suggestion picked for a response (by search id, or item index without one); once picked, only that suggestion stays visible
     const [selections, setSelections] = useState({});
 
     // Group the streamed items by search: selecting a suggestion streams a second search below the first,
@@ -84,10 +84,10 @@ const NLSidebarContent = ({
     }, [responseState]);
 
     // a suggestion is searched right away and streams below the original search and progress
-    const handleSuggestionClick = (suggestion, index) => {
+    const handleSuggestionClick = (suggestion, selectionKey) => {
         const query = sanitizeNLInput(suggestion).trim().slice(0, MAX_CHARS);
         if (!query) return;
-        setSelections((prev) => ({ ...prev, [index]: suggestion }));
+        setSelections((prev) => ({ ...prev, [selectionKey]: suggestion }));
         startNLSearch(query, { append: true });
         fireQueryEvent();
         Analytics.event({
@@ -97,16 +97,21 @@ const NLSidebarContent = ({
         });
     };
 
+    // what the persistent status region announces: the latest streamed message
+    const lastItem = responseState.items[responseState.items.length - 1];
+    const statusMessage = isSearchActive ? (lastItem?.header ?? lastItem?.label ?? '') : '';
+
     const renderItem = ({ item, index }) => {
         const isComplete = isResponseComplete(item);
+        const selectionKey = item.searchId ?? index;
         return (
             <React.Fragment key={`${item.toolId ?? 'search'}-${index}`}>
                 {hasSidebarMessage(item) ?
                     (
                         <NLSidebarMessage
                             {...item}
-                            selectedSuggestion={selections[index]}
-                            onSuggestionClick={(suggestion) => handleSuggestionClick(suggestion, index)} />
+                            selectedSuggestion={selections[selectionKey]}
+                            onSuggestionClick={(suggestion) => handleSuggestionClick(suggestion, selectionKey)} />
                     ) :
                     (
                         <div style={{ marginTop: isComplete ? '4px' : '' }}>
@@ -207,9 +212,11 @@ const NLSidebarContent = ({
     };
     return (
         <>
+            {/* always mounted so assistive tech registers it before the first message is added */}
+            <div className="usa-sr-only" role="status">{statusMessage}</div>
             {/* eslint-disable-next-line @stylistic/multiline-ternary */}
             { isSearchActive ? (
-                <div className="sidebar-nl-container response" aria-live="polite">
+                <div className="sidebar-nl-container response">
                     <h3 className="sidebar-example">Your Search: </h3>
                     <p className="sidebar-text semibold">{text}</p>
                     {searches.map(({ key, isInProgress, progressItems, resultItems }) => (

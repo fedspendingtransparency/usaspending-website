@@ -223,8 +223,21 @@ describe('NLSidebarContent suggestions', () => {
         ]));
 
         expect(screen.getAllByText('Progress:')).toHaveLength(2);
-        expect(screen.getByText('Searching for DC')).toBeInTheDocument();
-        // the follow up search does not repeat "Checking your question"
+        // once in the list and once in the status region
+        expect(screen.getAllByText('Searching for DC')).toHaveLength(2);
+        // the follow up search does not repeat "Checking your question" (the status region isn't showing it)
         expect(screen.getAllByText('Checking your question')).toHaveLength(1);
+    });
+
+    it('announces the latest message in a status region that is always mounted', () => {
+        const { rerender, ui } = renderSuggestions([firstSearch[0]]);
+        // NLFeedback has its own status role once the search is complete, so take the first (ours)
+        const status = screen.getAllByRole('status')[0];
+        expect(status).toHaveTextContent('Checking your question');
+
+        rerender(ui(firstSearch));
+        // the same element is updated, not replaced
+        expect(screen.getAllByRole('status')[0]).toBe(status);
+        expect(status).toHaveTextContent('Instead, try:');
     });
 });
