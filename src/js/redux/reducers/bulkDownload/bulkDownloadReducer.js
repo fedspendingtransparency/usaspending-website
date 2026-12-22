@@ -45,6 +45,9 @@ export const initialState = {
     },
     accounts: {
         accountLevel: 'federalAccount',
+        // budgetFunction and agency may also carry an optional `isDefault: true`
+        // (set by BudgetAgencyGroup) when the value was auto-filled rather than
+        // chosen by the user. Absent means user-chosen or cleared.
         budgetFunction: {
             code: '',
             title: 'Select a Budget Function'
