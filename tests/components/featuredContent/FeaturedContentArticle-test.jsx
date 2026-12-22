@@ -206,10 +206,28 @@ describe('FeaturedContentArticle', () => {
     });
 
     describe('when an article body cannot be loaded', () => {
+        let errorSpy;
+
+        beforeEach(() => {
+            errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+        });
+
+        afterEach(() => {
+            errorSpy.mockRestore();
+        });
+
         it('shows an error message in the article, with its title, instead of a blank body', async () => {
             await renderAt(GAMMA);
             expect(screen.getByText('Gamma Story')).toBeInTheDocument();
             expect(screen.getByTestId('not-found-error')).toBeInTheDocument();
+        });
+
+        it('logs the error so the failure can be diagnosed', async () => {
+            await renderAt(GAMMA);
+            expect(errorSpy).toHaveBeenCalledWith(
+                expect.stringContaining('gamma-story'),
+                expect.objectContaining({ message: 'chunk failed to load' })
+            );
         });
 
         it('does not stay in the failed state when moving to an article that loads', async () => {
@@ -248,6 +266,17 @@ describe('FeaturedContentArticle', () => {
             });
             expect(mockPageProps.current.activeSection).toBe('intro-part');
             expect(window.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 60, behavior: 'smooth' }));
+        });
+
+        it('clears the active section when moving to a different article', async () => {
+            await renderAt(ALPHA);
+            await act(async () => {
+                mockPageProps.current.jumpToSection('intro-part');
+            });
+            expect(mockPageProps.current.activeSection).toBe('intro-part');
+
+            await go('go-beta');
+            expect(mockPageProps.current.activeSection).toBeNull();
         });
 
         it('ignores a section that is not on the page', async () => {

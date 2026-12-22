@@ -53,14 +53,16 @@ const FeaturedContentArticle = () => {
     const isCurrentContent = Boolean(slug) && loadedContent.slug === slug;
     const MarkdownContent = isCurrentContent ? loadedContent.Component : null;
     const contentFailed = isCurrentContent && loadedContent.failed;
-    const [activeSection, setActiveSection] = useState(null);
+    // tied to the article it was chosen in, so navigating to another article starts with no active section
+    const [activeSectionState, setActiveSectionState] = useState({ slug: null, section: null });
+    const activeSection = activeSectionState.slug === slug ? activeSectionState.section : null;
 
     const jumpToSection = (section = '') => {
         // find the section in dom
         const sectionDom = document.querySelector(`#featured-content-article-${section}`);
         if (!sectionDom) return;
 
-        setActiveSection(section);
+        setActiveSectionState({ slug, section });
 
         // add offsets
         const sectionTop = sectionDom.offsetTop;
@@ -95,9 +97,12 @@ const FeaturedContentArticle = () => {
                 const file = await import(`../../../content/featuredContent/${slug}.mdx`);
                 if (!cancelled) setLoadedContent({ slug, Component: file.default || file, failed: false });
             }
-            catch {
+            catch (e) {
                 // a missing file or a failed chunk load: say so instead of leaving the page body blank
-                if (!cancelled) setLoadedContent({ slug, Component: null, failed: true });
+                if (!cancelled) {
+                    console.error(`Error loading featured content article "${slug}"`, e);
+                    setLoadedContent({ slug, Component: null, failed: true });
+                }
             }
         };
         fetchMarkdown();
@@ -178,7 +183,7 @@ const FeaturedContentArticle = () => {
                 pageName="featured-content-article"
                 classNames="featured-content-page"
                 noHeader={setNoHeader()}
-                backgroundColor={isInfographicTemplate ? getPrimaryFill(chosenArticle) : `rgb(26, 68, 128)`}
+                backgroundColor={isInfographicTemplate ? getPrimaryFill(chosenArticle) : 'rgb(26, 68, 128)'}
                 sections={sections}
                 activeSection={activeSection}
                 jumpToSection={jumpToSection}
