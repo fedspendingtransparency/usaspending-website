@@ -160,3 +160,71 @@ describe('NLSidebarContent submit paths', () => {
         });
     });
 });
+
+describe('NLSidebarContent suggestions', () => {
+    const suggestions = ['Federal funding for DC in 2025', 'Federal funding for Wyoming in 2025'];
+    const firstSearch = [
+        { type: 'search_start', search_id: 's1', message: 'Checking your question' },
+        { type: 'out_of_scope', search_id: 's1', result: { header: 'Instead, try:', suggestions } }
+    ];
+
+    const renderSuggestions = (data) => {
+        const store = createStore(reducer);
+        store.dispatch(setIsSearchActive(true));
+        store.dispatch(setIsNLSearchComplete(true));
+        const startNLSearch = jest.fn();
+        const ui = (d) => (
+            <NLSidebarContent
+                hintOnClick={jest.fn()}
+                text="Who got more federal funding, DC or Wyoming?"
+                setText={jest.fn()}
+                startNLSearch={startNLSearch}
+                data={d}
+                cancelQuery={jest.fn()} />
+        );
+        const utils = render(ui(data), { store });
+        return { ...utils, ui, startNLSearch };
+    };
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    it('searches a clicked suggestion, appending to the original search', () => {
+        const { startNLSearch } = renderSuggestions(firstSearch);
+        fireEvent.click(screen.getByText(suggestions[0]));
+
+        expect(startNLSearch).toHaveBeenCalledWith(suggestions[0], { append: true });
+        expect(mockFireQueryEvent).toHaveBeenCalledTimes(1);
+        expect(Analytics.event).toHaveBeenCalledWith(expect.objectContaining({
+            category: 'Smart Assist - Refinement',
+            action: 'Suggestion Selected'
+        }));
+    });
+
+    it('keeps the original search and shows only the selected suggestion', () => {
+        renderSuggestions(firstSearch);
+        fireEvent.click(screen.getByText(suggestions[0]));
+
+        expect(screen.getByText('Who got more federal funding, DC or Wyoming?')).toBeInTheDocument();
+        expect(screen.getByText('Checking your question')).toBeInTheDocument();
+        expect(screen.getByText(suggestions[0]).closest('button')).toHaveClass('selected');
+        expect(screen.queryByText(suggestions[1])).not.toBeInTheDocument();
+    });
+
+    it('shows the follow up search under its own progress heading', () => {
+        const { rerender, ui } = renderSuggestions(firstSearch);
+        fireEvent.click(screen.getByText(suggestions[0]));
+
+        rerender(ui([
+            ...firstSearch,
+            { type: 'search_start', search_id: 's2', message: 'Checking your question' },
+            { type: 'tool_start', search_id: 's2', tool_use_id: 't1', message: 'Searching for DC' }
+        ]));
+
+        expect(screen.getAllByText('Progress:')).toHaveLength(2);
+        expect(screen.getByText('Searching for DC')).toBeInTheDocument();
+        // the follow up search does not repeat "Checking your question"
+        expect(screen.getAllByText('Checking your question')).toHaveLength(1);
+    });
+});

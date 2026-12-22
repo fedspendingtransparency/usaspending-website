@@ -195,6 +195,51 @@
         }
       }
 
+      .sidebar-suggestions-container {
+        margin: rem(6) rem(24) 0 rem(24);
+        font-size: rem(14);
+        line-height: $base-line-height;
+
+        .sidebar-suggestions__header {
+          margin: 0 0 rem(8);
+        }
+
+        .sidebar-suggestions {
+          margin: 0;
+          padding: 0;
+          list-style: none;
+
+          // each button is the only button in its <li>, so it matches the :first-of-type and
+          // :last-of-type margins meant for the first and last example; restore the list's rhythm
+          li .sidebar-default-hint {
+            margin: 0 0 rem(8);
+          }
+
+          li:first-child .sidebar-default-hint {
+            margin-top: rem(4);
+          }
+
+          li:last-child .sidebar-default-hint {
+            margin-bottom: rem(24);
+          }
+        }
+
+        .sidebar-default-hint {
+          display: block;
+          width: 100%;
+          cursor: pointer;
+
+          &.selected {
+            cursor: default;
+            background: $cyan-60v;
+
+            p {
+              color: $color-white;
+            }
+          }
+        }
+      }
+
       &.response {
         min-height: rem(356);
       }

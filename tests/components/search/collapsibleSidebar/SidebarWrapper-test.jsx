@@ -85,7 +85,7 @@ describe('SidebarWrapper', () => {
         setup(createStore(reducer), { nlQuery: 'show awards to Acme' });
 
         await waitFor(() => expect(fetchNLSearch).toHaveBeenCalledTimes(1));
-        expect(fetchNLSearch).toHaveBeenCalledWith('show awards to Acme');
+        expect(fetchNLSearch).toHaveBeenCalledWith('show awards to Acme', { append: false });
     });
 
     it('does not run a search when there is no hero query', () => {
