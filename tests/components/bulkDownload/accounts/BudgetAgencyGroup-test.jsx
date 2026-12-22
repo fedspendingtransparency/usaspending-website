@@ -280,9 +280,7 @@ describe('BudgetAgencyGroup', () => {
             expect(input('Budget Function')).toHaveValue('');
         });
 
-        // known issue: ComboBox memoizes onClearSelect with [] deps, so handleClear sees first-render state
-        // and always takes the "clear both" path. Flip to `it` when ComboBox is fixed.
-        it.failing('keeps a budget function the user chose when the agency is cleared', async () => {
+        it('keeps a budget function the user chose when the agency is cleared', async () => {
             await setup();
             pick(BUDGET, 'Department of Robots');
             pick(AGENCY, 'Agency 1');
@@ -306,9 +304,7 @@ describe('BudgetAgencyGroup', () => {
             expect(input('Agency')).toHaveValue('');
         });
 
-        // known issue: ComboBox memoizes onClearSelect with [] deps, so handleClear sees first-render state
-        // and always takes the "clear both" path. Flip to `it` when ComboBox is fixed.
-        it.failing('keeps an agency the user chose when the budget function is cleared', async () => {
+        it('keeps an agency the user chose when the budget function is cleared', async () => {
             await setup();
             pick(AGENCY, 'Agency 1');
             pick(BUDGET, 'Department of Robots');

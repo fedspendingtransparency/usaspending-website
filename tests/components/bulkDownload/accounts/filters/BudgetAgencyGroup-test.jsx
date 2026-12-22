@@ -3,9 +3,11 @@
  */
 import React, { useCallback, useState } from 'react';
 import userEvent from '@testing-library/user-event';
-import { render, screen } from 'test-utils';
+import { render, screen, waitFor } from 'test-utils';
+import * as BulkDownloadHelper from 'helpers/bulkDownloadHelper';
 import BudgetAgencyGroup from 'components/bulkDownload/accounts/filters/BudgetAgencyGroup';
 
+jest.mock('helpers/bulkDownloadHelper');
 jest.mock('components/bulkDownload/FilterSelectionTitle', () => jest.fn(() => <div />));
 
 const initialAccounts = {
@@ -15,17 +17,7 @@ const initialAccounts = {
     federalAccount: { id: '', name: 'Select a Federal Account' }
 };
 
-const budgetFunctions = [
-    { budget_function_title: 'Transportation', budget_function_code: '400' }
-];
-
-const agencies = {
-    cfoAgencies: [{ name: 'Department of Agency', toptier_agency_id: 1, toptier_code: '001' }],
-    otherAgencies: []
-};
-
-const setBudgetSubfunctionList = jest.fn();
-const setFederalAccountList = jest.fn();
+const resolved = (data) => ({ promise: Promise.resolve({ data }), cancel: jest.fn() });
 
 // Mimics the Redux-backed parent: updateFilter replaces one filter in shared state,
 // applied sequentially so several calls in one handler all land.
@@ -37,15 +29,7 @@ const Harness = () => {
     );
 
     return (
-        <BudgetAgencyGroup
-            budgetFunctions={budgetFunctions}
-            budgetSubfunctions={[]}
-            agencies={agencies}
-            federalAccounts={[]}
-            setBudgetSubfunctionList={setBudgetSubfunctionList}
-            setFederalAccountList={setFederalAccountList}
-            updateFilter={updateFilter}
-            accounts={accounts} />
+        <BudgetAgencyGroup updateFilter={updateFilter} accounts={accounts} />
     );
 };
 
@@ -67,10 +51,24 @@ const clear = (user, formName) => user.click(screen.getByRole('button', { name: 
 describe('BudgetAgencyGroup defaulting and clearing', () => {
     let user;
 
-    beforeEach(() => {
+    beforeEach(async () => {
         user = userEvent.setup();
         jest.clearAllMocks();
+        BulkDownloadHelper.requestAgenciesList.mockImplementation(() => resolved({
+            agencies: {
+                cfo_agencies: [{ name: 'Department of Agency', toptier_agency_id: 1, toptier_code: '001' }],
+                other_agencies: []
+            }
+        }));
+        BulkDownloadHelper.requestBudgetFunctionList.mockImplementation(() => resolved({
+            results: [{ budget_function_title: 'Transportation', budget_function_code: '400' }]
+        }));
+        BulkDownloadHelper.requestBudgetSubfunctionList.mockImplementation(() => resolved({ results: [] }));
+        BulkDownloadHelper.requestFederalAccountList.mockImplementation(() => resolved({ results: [], hasNext: false }));
         render(<Harness />);
+        // the agency box is disabled while its list is a placeholder
+        await waitFor(() => expect(agencyInput()).not.toBeDisabled());
+        await waitFor(() => expect(BulkDownloadHelper.requestBudgetFunctionList).toHaveBeenCalled());
     });
 
     it('defaults Agency to All when a Budget Function is chosen first', async () => {
@@ -129,19 +127,5 @@ describe('BudgetAgencyGroup defaulting and clearing', () => {
 
         expect(agencyInput()).toHaveValue('');
         expect(budgetInput()).toHaveValue('All');
-    });
-
-    it('resets the dependent lists when filters are cleared', async () => {
-        await choose(user, FORM.budgetFunction, 'Transportation');
-        expect(setBudgetSubfunctionList).toHaveBeenLastCalledWith('400');
-
-        await clear(user, FORM.budgetFunction);
-        expect(setBudgetSubfunctionList).toHaveBeenLastCalledWith('');
-
-        await choose(user, FORM.agency, 'Department of Agency');
-        expect(setFederalAccountList).toHaveBeenLastCalledWith('001');
-
-        await clear(user, FORM.agency);
-        expect(setFederalAccountList).toHaveBeenLastCalledWith('');
     });
 });
