@@ -170,6 +170,7 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
     // Clear handlers
     const clearBudgetFunction = () => {
         updateFilter('budgetFunction', CLEARED.budgetFunction);
+        updateFilter('budgetSubfunction', CLEARED.budgetSubfunction);
 
         // Agency was defaulted by choosing a budget function; undo it too.
         if (agency.isDefault) {
@@ -183,6 +184,7 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
 
     const clearAgency = () => {
         updateFilter('agency', CLEARED.agency);
+        updateFilter('federalAccount', CLEARED.federalAccount);
 
         // Budget function was defaulted by choosing an agency; undo it too.
         if (budgetFunction.isDefault) {
