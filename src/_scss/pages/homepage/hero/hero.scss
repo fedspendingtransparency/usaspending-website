@@ -29,6 +29,7 @@ $special-var-for-mobile-screens: 450px;
 .homepage-hero {
   background-color: $theme-color-homepage-hero;
   overflow-x: hidden;
+  overflow-y: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
