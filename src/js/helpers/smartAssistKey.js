@@ -13,6 +13,9 @@ import GlobalConstants from 'GlobalConstants';
 export const SMART_ASSIST_PARAM = 'smart-assist';
 export const SMART_ASSIST_STORAGE_KEY = 'usaspending-smart-assist-key';
 
+// used only when sessionStorage is unavailable: the key then lasts until the page is reloaded
+let memoryKey = null;
+
 // sessionStorage throws in some privacy modes and when storage is disabled; no storage means no key, not a crash
 const readStorage = () => {
     try {
@@ -33,9 +36,10 @@ const writeStorage = (value) => {
     }
 };
 
-export const getSmartAssistKey = () => readStorage() || null;
+export const getSmartAssistKey = () => readStorage() || memoryKey || null;
 
 export const clearSmartAssistKey = () => {
+    memoryKey = null;
     try {
         window.sessionStorage.removeItem(SMART_ASSIST_STORAGE_KEY);
     }
@@ -45,14 +49,14 @@ export const clearSmartAssistKey = () => {
 };
 
 // Moves the key from the URL into session storage and removes it from the address bar. Other query parameters
-// and the hash are left as they were. If the key could not be stored it is left in the URL, so a reload still
-// works. Returns the key that is now active, or null.
+// and the hash are left as they were. If session storage is unavailable the key is held in memory instead, so it
+// still leaves the URL and works until the page is reloaded. Returns the key that is now active, or null.
 export const captureSmartAssistKey = () => {
     const params = new URLSearchParams(window.location.search);
     const key = params.get(SMART_ASSIST_PARAM);
 
     if (!key) return getSmartAssistKey();
-    if (!writeStorage(key)) return key;
+    if (!writeStorage(key)) memoryKey = key;
 
     params.delete(SMART_ASSIST_PARAM);
     const search = params.toString();
@@ -68,7 +72,7 @@ export const captureSmartAssistKey = () => {
 // failure) says nothing about the key, so it throws and the caller keeps the key for a later attempt.
 export const checkSmartAssistKey = async (key) => {
     const response = await fetch(`${GlobalConstants.API}v2/llm/auth-check/`, {
-        method: 'POST',
+        method: 'GET',
         headers: { 'X-LLM-API-Key': key }
     });
 

@@ -15,6 +15,7 @@ import {
 
 describe('smartAssistKey', () => {
     beforeEach(() => {
+        clearSmartAssistKey();
         window.sessionStorage.clear();
         window.history.replaceState({}, '', '/');
     });
@@ -75,14 +76,18 @@ describe('smartAssistKey', () => {
             expect(captureSmartAssistKey()).toBe('a+b=');
         });
 
-        it('keeps the key in the URL when storage is unavailable, so a reload still works', () => {
+        it('holds the key in memory, and still removes it from the URL, when storage is unavailable', () => {
             jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
                 throw new Error('storage disabled');
             });
             window.history.replaceState({}, '', '/?smart-assist=abc123');
 
             expect(captureSmartAssistKey()).toBe('abc123');
-            expect(window.location.search).toBe('?smart-assist=abc123');
+            expect(getSmartAssistKey()).toBe('abc123');
+            expect(window.location.search).toBe('');
+
+            clearSmartAssistKey();
+            expect(getSmartAssistKey()).toBeNull();
         });
 
         it('preserves the history state object', () => {

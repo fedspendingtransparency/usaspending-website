@@ -13,9 +13,13 @@ import reducer from '../../src/js/redux/reducers/index';
 import { render, screen, waitFor } from '../testResources/test-utils';
 import useSmartAssistAccess, { revokeSmartAssistAccess } from '../../src/js/hooks/useSmartAssistAccess';
 
+// a getter, so each test can switch QAT on
+const mockEnv = { qat: false };
 jest.mock('GlobalConstants', () => ({
     __esModule: true,
-    QAT: false,
+    get QAT() {
+        return mockEnv.qat;
+    },
     default: { API: 'http://api.test/' }
 }));
 
@@ -39,6 +43,7 @@ describe('useSmartAssistAccess', () => {
     const flag = () => store.getState().searchView.smartAssistIsVisible;
 
     beforeEach(() => {
+        mockEnv.qat = false;
         window.sessionStorage.clear();
         global.fetch = jest.fn(() => Promise.resolve({ status: 204 }));
         store = createStore(reducer);
@@ -78,6 +83,19 @@ describe('useSmartAssistAccess', () => {
 
         await waitFor(() => expect(screen.getByTestId('probe')).toHaveTextContent('false|false'));
         expect(window.sessionStorage.getItem(KEY)).toBe('abc123');
+        expect(flag()).toBe(false);
+    });
+
+    it('has access on QAT without a key, and loses it once the API rejects the key', async () => {
+        mockEnv.qat = true;
+        renderProbe();
+        expect(screen.getByTestId('probe')).toHaveTextContent('true|false');
+        expect(global.fetch).not.toHaveBeenCalled();
+
+        act(() => {
+            revokeSmartAssistAccess(client);
+        });
+        await waitFor(() => expect(screen.getByTestId('probe')).toHaveTextContent('false|false'));
         expect(flag()).toBe(false);
     });
 

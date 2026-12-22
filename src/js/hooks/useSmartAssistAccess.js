@@ -29,15 +29,20 @@ const useSmartAssistAccess = () => {
         queryKey: SMART_ASSIST_ACCESS_QUERY_KEY,
         enabled: hasKey,
         retry: false,
+        // a failed check (outage) is not retried on every mount; Smart Assist stays hidden until the page is reloaded
+        retryOnMount: false,
         staleTime: Infinity,
         queryFn: async () => {
-            const isValid = await checkSmartAssistKey(getSmartAssistKey());
+            const key = getSmartAssistKey();
+            if (!key) return false;
+            const isValid = await checkSmartAssistKey(key);
             if (!isValid) clearSmartAssistKey();
             return isValid;
         }
     });
 
-    const hasAccess = Boolean(QAT) || data === true;
+    // QAT shows Smart Assist without a key, until the API rejects the key (or the lack of one) with a 401
+    const hasAccess = data === true || (Boolean(QAT) && data !== false);
 
     // other parts of the app (sidebar, mobile filters, search landing) read the flag from redux
     useEffect(() => {
