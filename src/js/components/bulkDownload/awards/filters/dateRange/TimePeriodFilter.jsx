@@ -34,27 +34,34 @@ const TimePeriodFilter = ({
     updateEndDate,
     setValidDates
 }) => {
-    const [startDateBulkUI, setStartDateBulkUI] = useState(filterTimePeriodStart);
-    const [endDateBulkUI, setEndDateBulkUI] = useState(filterTimePeriodEnd);
+    // The values being edited can differ from the persisted ones (e.g. an end date before the
+    // start date is shown with an error but never committed), so they live in local state next to
+    // the persisted values they were last synced from.
+    const [draft, setDraft] = useState({
+        start: filterTimePeriodStart,
+        end: filterTimePeriodEnd,
+        syncedStart: filterTimePeriodStart,
+        syncedEnd: filterTimePeriodEnd
+    });
     // only holds errors from unparseable typed input, range errors are derived below
     const [inputError, setInputError] = useState(null);
     const [currentTimeType, setCurrentTimeType] = useState('time_period');
-    const [prevProps, setPrevProps] = useState({
-        start: filterTimePeriodStart,
-        end: filterTimePeriodEnd
-    });
     let defaultValue = '';
 
-    // re-sync the local UI values when the persisted (redux) dates change
+    // Discard the draft when the persisted (redux) dates change, e.g. the filters were reset.
+    // A `key` reset isn't an option: every valid edit is persisted, so it would remount the
+    // pickers (losing focus and the chosen time period type) on each keystroke.
     // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
-    if (prevProps.start !== filterTimePeriodStart) {
-        setStartDateBulkUI(filterTimePeriodStart);
-    }
-    if (prevProps.end !== filterTimePeriodEnd) {
-        setEndDateBulkUI(filterTimePeriodEnd);
-    }
-    if (prevProps.start !== filterTimePeriodStart || prevProps.end !== filterTimePeriodEnd) {
-        setPrevProps({ start: filterTimePeriodStart, end: filterTimePeriodEnd });
+    let { start: startDateBulkUI, end: endDateBulkUI } = draft;
+    if (draft.syncedStart !== filterTimePeriodStart || draft.syncedEnd !== filterTimePeriodEnd) {
+        startDateBulkUI = filterTimePeriodStart;
+        endDateBulkUI = filterTimePeriodEnd;
+        setDraft({
+            start: startDateBulkUI,
+            end: endDateBulkUI,
+            syncedStart: filterTimePeriodStart,
+            syncedEnd: filterTimePeriodEnd
+        });
     }
 
     const { error: rangeError } = validateDateRange(startDateBulkUI, endDateBulkUI);
@@ -63,8 +70,7 @@ const TimePeriodFilter = ({
     // set the UI values and push the result of validation to the parent
     const applyDates = (start, end) => {
         const { commit } = validateDateRange(start, end);
-        setStartDateBulkUI(start);
-        setEndDateBulkUI(end);
+        setDraft((prev) => ({ ...prev, start, end }));
         setInputError(null);
         if (commit) {
             updateStartDate(commit.start);
