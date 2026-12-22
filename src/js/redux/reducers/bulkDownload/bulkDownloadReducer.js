@@ -6,6 +6,7 @@
 import { Set } from 'immutable';
 
 import * as AwardFilterFunctions from '../search/filters/awardFilterFunctions';
+import { clearAccountFilter, initialDefaulted, selectAccountFilter } from './accountFilterRules';
 
 export const initialState = {
     dataType: '',
@@ -45,9 +46,8 @@ export const initialState = {
     },
     accounts: {
         accountLevel: 'federalAccount',
-        // budgetFunction and agency may also carry an optional `isDefault: true`
-        // (set by BudgetAgencyGroup) when the value was auto-filled rather than
-        // chosen by the user. Absent means user-chosen or cleared.
+        // which of budgetFunction/agency were filled in automatically rather than chosen by the user
+        defaulted: initialDefaulted,
         budgetFunction: {
             code: '',
             title: 'Select a Budget Function'
@@ -142,6 +142,18 @@ const bulkDownloadReducer = (state = initialState, action) => {
                     [name]: value
                 })
             });
+        }
+        case 'SELECT_ACCOUNT_FILTER': {
+            return {
+                ...state,
+                accounts: selectAccountFilter(state.accounts, action.name, action.value)
+            };
+        }
+        case 'CLEAR_ACCOUNT_FILTER': {
+            return {
+                ...state,
+                accounts: clearAccountFilter(state.accounts, action.name)
+            };
         }
         case 'UPDATE_AWARD_DATE_RANGE': {
             const dateRange = Object.assign({}, state.awards.dateRange, {
