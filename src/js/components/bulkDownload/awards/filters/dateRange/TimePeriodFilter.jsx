@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import ComboBox from 'components/sharedComponents/ComboBox';
 import FilterSectionTitle from 'components/bulkDownload/FilterSelectionTitle';
+import dayjs from 'dayjs';
 
 import {
     allFiscalYears,
@@ -14,11 +15,9 @@ import {
 } from 'helpers/fiscalYearHelper';
 import { errorTypes, validateDateRange } from 'helpers/timePeriodValidationHelper';
 import { awardDownloadOptions } from 'dataMapping/bulkDownload/bulkDownloadOptions';
+import BulkDownloadRadioButton from 'components/sharedComponents/BulkDownloadRadioButton';
 
 import DownloadDateRange from './DownloadDateRange';
-import BulkDownloadRadioButton from '../../../../sharedComponents/BulkDownloadRadioButton';
-
-const dayjs = require('dayjs');
 
 const propTypes = {
     filterTimePeriodStart: PropTypes.string,
