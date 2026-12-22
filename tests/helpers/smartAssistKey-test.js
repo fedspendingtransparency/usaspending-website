@@ -136,7 +136,7 @@ describe('checkSmartAssistKey', () => {
         expect(global.fetch).toHaveBeenCalledTimes(1);
         const [url, options] = global.fetch.mock.calls[0];
         expect(url).toMatch(/v2\/llm\/auth-check\/$/);
-        expect(options).toEqual({ method: 'POST', headers: { 'X-LLM-API-Key': 'abc123' } });
+        expect(options).toEqual({ method: 'GET', headers: { 'X-LLM-API-Key': 'abc123' } });
     });
 
     it('is valid on a 204', async () => {
