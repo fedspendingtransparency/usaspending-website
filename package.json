@@ -52,7 +52,7 @@
     "@mdx-js/react": "^2.1.5",
     "@storybook/addon-docs": "^10.6.3",
     "@storybook/addon-links": "^10.6.3",
-    "@storybook/addon-styling-webpack": "^2.0.0",
+    "@storybook/addon-styling-webpack": "^3.0.4",
     "@storybook/react-webpack5": "^10.6.3",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@tanstack/react-query-devtools": "^5.104.2",
