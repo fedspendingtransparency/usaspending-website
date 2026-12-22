@@ -3,9 +3,9 @@
  * Created by Maxwell Kendall 01/21/2020
  */
 
-import { currentFiscalYear, earliestFiscalYear } from "helpers/fiscalYearHelper";
+import { currentFiscalYear, earliestFiscalYear } from 'helpers/fiscalYearHelper';
 
-const dayjs = require('dayjs');
+import dayjs from 'dayjs';
 
 const earliestFY = dayjs(`10-01-${earliestFiscalYear}`);
 const currentFY = dayjs(`10-01-${currentFiscalYear()}`);

@@ -16,8 +16,8 @@
   }
   .agency-info {
     width: 100%;
-    @include display(inline-flex);
-    @include flex-wrap(wrap);
+    display: inline-flex;
+    flex-wrap: wrap;
     margin-bottom: rem(30);
     @media (max-width: $tablet-screen) {
       margin-top: rem(10);
@@ -35,7 +35,7 @@
         padding-right: rem(60);
       }
       h5 {
-        @include flex-wrap(wrap);
+        flex-wrap: wrap;
         font-size: rem(16);
         font-weight: 600;
         line-height: rem(20);
@@ -46,7 +46,7 @@
         font-size: rem(14);
         line-height: rem(20);
         margin: rem(14) 0;
-        @import "components/externalLink";
+        @import "../../components/externalLink";
       }
     }
   }

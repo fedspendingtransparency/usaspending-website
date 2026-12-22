@@ -5,13 +5,13 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { bindActionCreators } from 'redux';
+import { bindActionCreators } from "redux";
 import { connect } from 'react-redux';
 import { Set, is } from 'immutable';
 
-import * as searchFilterActions from 'redux/actions/search/searchFilterActions';
-import * as FiscalYearHelper from 'helpers/fiscalYearHelper';
-import TimePeriod from 'components/search/filters/timePeriod/TimePeriod';
+import * as searchFilterActions from '../../../redux/actions/search/searchFilterActions';
+import * as FiscalYearHelper from '../../../helpers/fiscalYearHelper';
+import TimePeriod from '../../../components/search/filters/timePeriod/TimePeriod';
 
 export const startYear = FiscalYearHelper.earliestFiscalYear;
 

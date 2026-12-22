@@ -11,9 +11,9 @@
     top: auto;
   }
 
-  @include display(flex);
-  @include justify-content(center);
-  @include align-items(flex-start);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 
   width: rem($hover-width);
   padding: rem(20) rem(15);
@@ -28,7 +28,7 @@
   pointer-events: none;
 
   .icon {
-    @include flex(0 0 auto);
+    flex: 0 0 auto;
     width: rem(30);
     height: rem(30);
 
@@ -42,7 +42,7 @@
   }
 
   .content {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
 
     ul.content__list {
       margin-bottom: 0;

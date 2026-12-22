@@ -1,5 +1,5 @@
 .landing-option {
-  @include flex(0 0 auto);
+  flex: 0 0 auto;
   padding: rem(30);
 
   width: 100%;

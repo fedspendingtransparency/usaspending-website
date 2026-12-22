@@ -5,7 +5,7 @@
     font-size: $font-size-32;
     margin: 20vh 0 rem(30) 0;
     .info-icon-circle {
-      @include align-self(center);
+      align-self: center;
       display: inline-block;
       fill: $color-primary-alt;
       height: rem(27);

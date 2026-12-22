@@ -12,20 +12,20 @@
     z-index: 2;
   }
   &.covid-19 {
-    @include display(flex);
-    @include flex-direction(column);
+    display: flex;
+    flex-direction: column;
     .tooltip__title {
-      @include justify-content(center);
+      justify-content: center;
     }
   }
   &.unlinked {
-    @include display(flex);
-    @include flex-direction(column);
+    display: flex;
+    flex-direction: column;
     .tooltip__header {
       display: inline-flex;
       width: 100%;
       .tooltip__title {
-        @include justify-content(center);
+        justify-content: center;
         font-size: rem(16);
       }
 
@@ -70,9 +70,9 @@
   }
 }
 .award-amounts-tt {
-  @include display(flex);
-  @include flex-direction(column);
-  @include align-items(center);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   .tooltip__title {
     width: 100%;
     margin-bottom: math.div($global-margin * 2, 2);
@@ -93,9 +93,9 @@
     margin: 0;
   }
   .info-tooltip__list {
-    @include display(flex);
-    @include flex-wrap(wrap);
-    @include flex-direction(column);
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
     &.award-description-section {
       // the list in the award description section
       li:last-of-type {
@@ -119,9 +119,9 @@
 
 .homepage__covid-19-tt,
 .covid-profile-tt {
-  @include display(flex);
-  @include flex-direction(column);
-  @include justify-content(center);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   h2.tooltip__title,
   .tooltip__text p {
     color: $color-base;
@@ -151,9 +151,9 @@
 }
 
 .spending_types-tt {
-  @include display(flex);
-  @include flex-direction(column);
-  @include justify-content(center);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   p,
   h2 {
     color: $color-base;

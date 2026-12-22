@@ -3,8 +3,8 @@
 process.env.TZ = 'America/New_York';
 
 module.exports = {
-    rootDir: ".",
-    testRegex: "(tests|scripts)/.*-(test)\\.jsx?$",
+    rootDir: '.',
+    testRegex: '(tests|scripts)/.*-(test)\\.jsx?$',
     verbose: true,
     bail: false,
     collectCoverage: true,
@@ -17,36 +17,36 @@ module.exports = {
     //     }
     // },
     collectCoverageFrom: [
-        "src/js/containers/**/*.{js,jsx}",
-        "src/js/components/**/*.{js,jsx}",
-        "src/js/redux/reducers/**/*.{js,jsx}",
-        "src/js/helpers/**/*.{js,jsx}",
-        "!node_modules/**",
-        "!public/**"
+        'src/js/containers/**/*.{js,jsx}',
+        'src/js/components/**/*.{js,jsx}',
+        'src/js/redux/reducers/**/*.{js,jsx}',
+        'src/js/helpers/**/*.{js,jsx}',
+        '!node_modules/**',
+        '!public/**'
     ],
     moduleNameMapper: {
-        "\\.(jpg|jpeg|png|gif|eot|otf|webp|svg|ttf|woff|woff2|mp4|webm|wav|mp3|m4a|aac|oga)$":
-        "<rootDir>/__mocks__/fileMock.js",
-        "^(data-transparency-ui)$": "<rootDir>/node_modules/data-transparency-ui",
-        "\\.(css|less|scss)$": "<rootDir>/tests/testResources/stylesStub.js",
-        ".*GlobalConstants$": "<rootDir>/tests/testResources/mockGlobalConstants.js",
-        '@test-utils': "<rootDir>/tests/testResources/test-utils.js",
-        d3: '<rootDir>/node_modules/d3/dist/d3.min.js',
-        "lodash-es": "lodash",
+        '\\.(jpg|jpeg|png|gif|eot|otf|webp|svg|ttf|woff|woff2|mp4|webm|wav|mp3|m4a|aac|oga)$':
+        '<rootDir>/__mocks__/fileMock.js',
+        '^(data-transparency-ui)$': '<rootDir>/node_modules/data-transparency-ui',
+        '\\.(css|less|scss)$': '<rootDir>/tests/testResources/stylesStub.js',
+        '.*GlobalConstants$': '<rootDir>/tests/testResources/mockGlobalConstants.js',
+        '@test-utils': '<rootDir>/tests/testResources/test-utils.js',
+        'd3': '<rootDir>/node_modules/d3/dist/d3.min.js',
+        'lodash-es': 'lodash',
         'react-markdown': '<rootDir>/tests/EmptyMock.js'
     },
-    setupFiles: ["<rootDir>/tests/rejection.js"],
+    setupFiles: ['<rootDir>/tests/rejection.js'],
     setupFilesAfterEnv: [
-        "<rootDir>/tests/setup.js",
-        "jest-canvas-mock"
+        '<rootDir>/tests/setup.js',
+        'jest-canvas-mock'
     ],
     testEnvironment: 'jsdom',
     transform: {
-        "^.+\\.jsx$|js$": "babel-jest"
+        '^.+\\.jsx$|js$': 'babel-jest'
     },
     transformIgnorePatterns: [
-        "node_modules/(?!(data-transparency-ui|react-markdown))"
+        'node_modules/(?!(data-transparency-ui|react-markdown))'
     ],
-    modulePaths: ["<rootDir>/tests/testResources", "<rootDir>/src/js"],
+    modulePaths: ['<rootDir>/tests/testResources', '<rootDir>/src/js'],
     moduleFileExtensions: ['js', 'jsx', 'json', 'md', 'mdx']
 };

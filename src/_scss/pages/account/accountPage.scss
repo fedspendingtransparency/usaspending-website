@@ -1,6 +1,6 @@
 .usa-da-account-page {
-  @import "all";
-  @import "layouts/default/stickyHeader/header";
+  @import "../../all";
+  @import "../../layouts/default/stickyHeader/header";
   @import "./header/options";
 
   @import "../search/resultsView/dtuiOverrides";
@@ -11,7 +11,7 @@
   .main-content {
     @import "./overview/overview";
     @import "./results/searchResults";
-    @import "components/profileBackLink";
+    @import "../../components/profileBackLink";
 
     .fed-account-content__row {
       padding: ($global-spacing-unit * 5) ($global-spacing-unit * 4)

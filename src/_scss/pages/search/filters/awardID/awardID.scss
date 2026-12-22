@@ -1,8 +1,8 @@
 .award-id-filter {
-  @import "elements/filters/_errorMessage";
-  @import "elements/filters/_typeahead";
-  @import "elements/filters/_selectedFilterBtn";
-  @import "mixins/selectedFilterWrap";
+  @import "../../../../elements/filters/_errorMessage";
+  @import "../../../../elements/filters/_typeahead";
+  @import "../../../../elements/filters/_selectedFilterBtn";
+  @import "../../../../mixins/selectedFilterWrap";
   @import "../_singleSubmit";
 
   .shown {
@@ -23,9 +23,9 @@
   }
 
   .award-id-filter__form {
-    @include display(flex);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
     .award-id-filter__text-field-wrapper {
       width: 100%;
@@ -56,7 +56,7 @@
       }
     }
     .award-id-filter__add-button {
-      @import "dtui-overrides";
+      @import "../../../../dtui-overrides";
 
       &:hover {
         cursor: pointer;
@@ -74,8 +74,8 @@
 
   @media only screen and (min-width: $tablet-screen) {
     .award-id-filter-item-wrap {
-      @include display(flex);
-      @include justify-content(flex-start);
+      display: flex;
+      justify-content: flex-start;
     }
 
     .award-id-filter-item-wrap .filter-text-field {

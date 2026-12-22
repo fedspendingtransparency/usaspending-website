@@ -3,7 +3,7 @@
  * Created by Jonathan Hill 06/02/20
  */
 
-import { getBaseUrl } from 'helpers/socialShare';
+import { getBaseUrl } from '../../helpers/socialShare';
 
 export const slug = 'disaster/covid-19';
 

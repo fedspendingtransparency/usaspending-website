@@ -7,13 +7,13 @@
     padding: rem(38);
   }
   .search-section__form {
-    @include display(flex);
-    @include flex-direction(row);
-    @include align-items(center);
-    @include justify-content(flex-start);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
     background-color: $color-white;
     .search-section__input {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       color: $color-gray-medium;
       font-weight: 300;
       line-height: rem(28);
@@ -24,7 +24,7 @@
       }
     }
     .search-section__button {
-      @include flex(0 0 auto);
+      flex: 0 0 auto;
       @include button-unstyled;
       padding: 0 rem(15);
       .search-section__button-icon {

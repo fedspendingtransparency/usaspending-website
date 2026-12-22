@@ -1,7 +1,7 @@
 .status-of-funds__drilldown-sidebar {
   background-color: $color-gray-lightest;
   border-radius: rem(4);
-  @include align-items(stretch);
+  align-items: stretch;
   font-size: rem(12);
   line-height: rem(16);
   padding: 0;
@@ -16,7 +16,7 @@
       padding-bottom: rem(2);
     }
     .drilldown-level__content {
-      @include display(flex);
+      display: flex;
     }
     .drilldown-level__trail {
       display: none;
@@ -29,7 +29,7 @@
       color: $color-black;
     }
     &.drilldown-level_active {
-      @include display(flex);
+      display: flex;
       .drilldown-level__indicator {
         background-color: $color-primary;
       }
@@ -39,7 +39,7 @@
     // Desktop
     padding: rem(24) rem(16);
     .drilldown-level {
-      @include display(flex);
+      display: flex;
       .drilldown-level__back {
         display: none;
       }

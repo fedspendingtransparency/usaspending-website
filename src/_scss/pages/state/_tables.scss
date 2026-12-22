@@ -6,7 +6,7 @@
     position: sticky;
     top: 0;
     .table-header__content {
-      @include align-items(center);
+      align-items: center;
       &.table-header__content_right {
         text-align: right;
       }

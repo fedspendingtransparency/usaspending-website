@@ -11,15 +11,15 @@
   box-shadow: $box-shadow;
 
   .bottom-bar-content {
-    @include display(flex);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    justify-content: center;
+    align-items: center;
     position: relative;
 
     padding: rem(20);
 
     .text-content {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
 
       .title {
         font-size: rem(19);
@@ -58,7 +58,7 @@
     }
 
     .left-icon {
-      @include flex(0 0 auto);
+      flex: 0 0 auto;
       width: rem(40);
       height: rem(40);
 

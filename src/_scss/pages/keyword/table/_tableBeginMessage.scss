@@ -1,6 +1,6 @@
 .results-table-message-container {
   .results-table-begin {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     margin-top: rem(100);
     margin-bottom: rem(100);
     max-width: rem(450);

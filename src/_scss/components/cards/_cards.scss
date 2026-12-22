@@ -1,3 +1,5 @@
+@use "sass:color";
+
 @mixin outline-style {
   border: solid 1px $card-outline-color;
 }
@@ -181,8 +183,8 @@ a:active {
       &:hover,
       &:active {
         text-decoration: none;
-        border-color: darken($color-primary, 10%);
-        color: darken($color-primary, 10%);
+        border-color: color.adjust($color-primary, $lightness: -10%);
+        color: color.adjust($color-primary, $lightness: -10%);
       }
     }
 
@@ -196,7 +198,7 @@ a:active {
       &:hover,
       &:active {
         text-decoration: none;
-        background-color: darken($color-primary, 10%);
+        background-color: color.adjust($color-primary, $lightness: -10%);
         color: $color-white;
       }
     }
