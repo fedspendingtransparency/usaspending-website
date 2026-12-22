@@ -8,7 +8,12 @@ import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 
 import AccountDataContent from 'components/bulkDownload/accounts/AccountDataContent';
-import { clearDownloadFilters, updateDownloadFilter } from 'redux/actions/bulkDownload/bulkDownloadActions';
+import {
+    clearAccountFilter,
+    clearDownloadFilters,
+    selectAccountFilter,
+    updateDownloadFilter
+} from 'redux/actions/bulkDownload/bulkDownloadActions';
 
 const propTypes = { clickedDownload: PropTypes.func };
 
@@ -22,6 +27,16 @@ const AccountDataContainer = ({ clickedDownload }) => {
         value
     })), [dispatch]);
 
+    const selectFilter = useCallback(
+        (name, value) => dispatch(selectAccountFilter(name, value)),
+        [dispatch]
+    );
+
+    const clearFilter = useCallback(
+        (name) => dispatch(clearAccountFilter(name)),
+        [dispatch]
+    );
+
     const clearAccountFilters = useCallback(
         () => dispatch(clearDownloadFilters('accounts')),
         [dispatch]
@@ -31,6 +46,8 @@ const AccountDataContainer = ({ clickedDownload }) => {
         <AccountDataContent
             accounts={accounts}
             updateFilter={updateFilter}
+            selectFilter={selectFilter}
+            clearFilter={clearFilter}
             clearAccountFilters={clearAccountFilters}
             clickedDownload={clickedDownload} />
     );

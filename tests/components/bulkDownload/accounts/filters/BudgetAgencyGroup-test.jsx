@@ -5,11 +5,13 @@
  */
 
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react';
+import React, { useReducer } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { render, screen, waitFor, fireEvent } from 'test-utils';
 import * as BulkDownloadHelper from 'helpers/bulkDownloadHelper';
+import bulkDownloadReducer, { initialState } from 'redux/reducers/bulkDownload/bulkDownloadReducer';
+import { clearAccountFilter, selectAccountFilter } from 'redux/actions/bulkDownload/bulkDownloadActions';
 import BudgetAgencyGroup from 'components/bulkDownload/accounts/filters/BudgetAgencyGroup';
 import { mockAgencies, mockBudgetFunctions, mockBudgetSubfunctions } from '../../../../containers/bulkDownload/mockData';
 
@@ -20,24 +22,25 @@ const mockFedAccounts = [
     { account_id: 2, account_name: 'Expenses', account_number: '012-0002' }
 ];
 
-const initialAccounts = {
-    budgetFunction: { code: '', title: 'Select a Budget Function' },
-    budgetSubfunction: { code: '', title: 'Select a Budget Sub-Function' },
-    agency: { id: '', name: 'Select an Agency' },
-    federalAccount: { id: '', name: 'Select a Federal Account' }
-};
+const initialAccounts = initialState.accounts;
 
 const resolved = (data) => ({ promise: Promise.resolve({ data }), cancel: jest.fn() });
 
-// stands in for the redux-backed container: holds the filters and applies updateFilter to them
+// stands in for the redux-backed container, running the real reducer
 const Harness = ({ startingAccounts = initialAccounts }) => {
-    const [accounts, setAccounts] = useState(startingAccounts);
-    const updateFilter = (name, value) => setAccounts((prev) => ({ ...prev, [name]: value }));
+    const [state, dispatch] = useReducer(bulkDownloadReducer, { ...initialState, accounts: startingAccounts });
 
     return (
         <>
-            <button type="button" onClick={() => setAccounts(initialAccounts)}>reset filters</button>
-            <BudgetAgencyGroup accounts={accounts} updateFilter={updateFilter} />
+            <button
+                type="button"
+                onClick={() => dispatch({ type: 'CLEAR_DOWNLOAD_FILTERS', dataType: 'accounts' })}>
+                reset filters
+            </button>
+            <BudgetAgencyGroup
+                accounts={state.accounts}
+                selectFilter={(name, value) => dispatch(selectAccountFilter(name, value))}
+                clearFilter={(name) => dispatch(clearAccountFilter(name))} />
         </>
     );
 };

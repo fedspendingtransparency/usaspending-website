@@ -22,6 +22,8 @@ import { Button, FlexGridRow } from 'data-transparency-ui';
 const propTypes = {
     accounts: PropTypes.object,
     updateFilter: PropTypes.func,
+    selectFilter: PropTypes.func,
+    clearFilter: PropTypes.func,
     clearAccountFilters: PropTypes.func,
     clickedDownload: PropTypes.func
 };
@@ -29,6 +31,8 @@ const propTypes = {
 const AccountDataContent = ({
     accounts,
     updateFilter,
+    selectFilter,
+    clearFilter,
     clearAccountFilters,
     clickedDownload
 }) => {
@@ -68,8 +72,8 @@ const AccountDataContent = ({
                 </div>
                 <div className="download-center-form">
                     <BudgetAgencyGroup
-                        updateFilter={updateFilter}
-                        valid={accounts.budgetFunction.code !== '' || accounts.agency.id !== ''}
+                        selectFilter={selectFilter}
+                        clearFilter={clearFilter}
                         accounts={accounts} />
                     <AccountLevelFilter
                         accountLevels={accountDownloadOptions.accountLevels}
