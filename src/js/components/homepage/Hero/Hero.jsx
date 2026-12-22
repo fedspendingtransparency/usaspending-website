@@ -4,12 +4,10 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { throttle } from 'lodash-es';
-import { QAT, LLM_HEADER_VALUE } from 'GlobalConstants';
 import { mediumScreen } from 'dataMapping/shared/mobileBreakpoints';
-import useQueryParams from 'hooks/useQueryParams';
-import { setSmartAssistIsVisible } from 'redux/actions/search/searchViewActions';
+import useSmartAssistAccess from 'hooks/useSmartAssistAccess';
 import NLHeroSearch from 'components/search/naturalLanguage/NLHeroSearch';
 import DefaultHero from './DefaultHero';
 
@@ -17,8 +15,8 @@ const Hero = () => {
     const [windowWidth, setWindowWidth] = useState(0);
     const [isLargeScreen, setIsLargeScreen] = useState(window.innerWidth >= mediumScreen);
     const smartAssistIsVisible = useSelector((state) => state.searchView.smartAssistIsVisible);
-    const query = useQueryParams();
-    const dispatch = useDispatch();
+    // also sets the redux flag the other pages read, so the hero never needs to
+    const { hasAccess } = useSmartAssistAccess();
 
     useEffect(() => {
         const handleResize = throttle(() => {
@@ -32,16 +30,8 @@ const Hero = () => {
         return () => window.removeEventListener('resize', handleResize);
     }, [windowWidth]);
 
-    // derived during render so the hero never flashes the default content first
-    const isSmartAssistEnabled = QAT || query?.['smart-assist'] === LLM_HEADER_VALUE;
-    const showSmartAssist = smartAssistIsVisible || isSmartAssistEnabled;
-
-    // other pages (sidebar, mobile filters) read the flag from redux
-    useEffect(() => {
-        if (isSmartAssistEnabled) {
-            dispatch(setSmartAssistIsVisible(true));
-        }
-    }, [isSmartAssistEnabled, dispatch]);
+    // the default hero shows while the key is being checked, and stays if the key is missing or rejected
+    const showSmartAssist = smartAssistIsVisible || hasAccess;
 
     return (
         // the default hero (no Smart Assist) is a fixed 700px tall; with Smart Assist the stylesheet height is left alone
