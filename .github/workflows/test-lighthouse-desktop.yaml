@@ -23,7 +23,7 @@ jobs:
           node-version: "24.18.1"
 
       - name: Install Lighthouse
-        run: npm install -g @lhci/cli@0.14.x
+        run: npm install -g @lhci/cli@0.16.x
 
       - name: Init NPM
         run: npm install -g npm@10.8.3
