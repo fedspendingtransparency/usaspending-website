@@ -3,27 +3,27 @@
  * Created by Lizzie Salita 10/30/17
  */
 
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useState, useContext } from 'react';
 import PropTypes from 'prop-types';
 
-import IsMobileContext from "../../context/IsMobileContext";
+import IsMobileContext from 'context/IsMobileContext';
 import {
     downloadArchivePageMetaTags,
     downloadAwardPageMetaTags,
     downloadAccountPageMetaTags,
     metadataDownloadPageMetaTags
-} from '../../helpers/metaTagHelper';
-import { FlexGridCol, FlexGridRow } from "data-transparency-ui";
-import PageWrapper from '../../components/sharedComponents/PageWrapper';
-import MetadataDownload from '../../components/bulkDownload/MetadataDownload';
-import AwardDataContainer from '../../containers/bulkDownload/awards/AwardDataContainer';
-import AccountDataContainer from '../../containers/bulkDownload/accounts/AccountDataContainer';
-import AwardDataArchiveContainer from '../../containers/bulkDownload/archive/AwardDataArchiveContainer';
-import BulkDownloadModalContainer from '../../containers/bulkDownload/modal/BulkDownloadModalContainer';
+} from 'helpers/metaTagHelper';
+import { FlexGridCol, FlexGridRow } from 'data-transparency-ui';
+import PageWrapper from 'components/sharedComponents/PageWrapper';
+import MetadataDownload from 'components/bulkDownload/MetadataDownload';
+import AwardDataContainer from 'containers/bulkDownload/awards/AwardDataContainer';
+import AccountDataContainer from 'containers/bulkDownload/accounts/AccountDataContainer';
+import AwardDataArchiveContainer from 'containers/bulkDownload/archive/AwardDataArchiveContainer';
+import BulkDownloadModalContainer from 'containers/bulkDownload/modal/BulkDownloadModalContainer';
 import AwardsUserSelections from './awards/AwardsUserSelections';
 import AccountUserSelections from './accounts/AccountUserSelections';
-import AwardDataArchiveUserSelections from "./archive/AwardDataArchiveUserSelections";
-import { currentFiscalYear } from "../../helpers/fiscalYearHelper";
+import AwardDataArchiveUserSelections from './archive/AwardDataArchiveUserSelections';
+import { currentFiscalYear } from 'helpers/fiscalYearHelper';
 
 import DownloadInfoSection from './DownloadInfoSection';
 
@@ -50,7 +50,6 @@ const BulkDownloadPage = ({
     startAccountDownload
 }) => {
     const { isMedium } = useContext(IsMobileContext);
-    const [showModal, setShowModal] = useState(false);
     // filters and results for Award Data Archive
     const [filters, setFilters] = useState({
         agency: { id: 'all', name: 'All' },
@@ -58,18 +57,25 @@ const BulkDownloadPage = ({
         fy: `${currentFY}`
     });
     const [results, setResults] = useState([]);
+    // 'idle' -> 'pending' (download clicked, waiting on the API) -> 'open' (modal visible)
+    const [modalStatus, setModalStatus] = useState('idle');
 
-    const hideModal = () => setShowModal(false);
+    const { expectedUrl, showCollapsedProgress } = bulkDownload.download;
+    const hasDownloadToShow = expectedUrl !== '' || showCollapsedProgress;
 
-    useEffect(() => {
-        if (
-            showModal &&
-            bulkDownload.download.expectedUrl === "" &&
-            !bulkDownload.download.showCollapsedProgress
-        ) {
-            hideModal();
-        }
-    }, [bulkDownload.download.expectedUrl, bulkDownload.download.showCollapsedProgress, showModal]);
+    // advance/reset the status as the download state changes, so a later reset of the
+    // download (expectedUrl cleared) can't leave a stale request that re-opens the modal
+    // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+    if (modalStatus === 'pending' && hasDownloadToShow) {
+        setModalStatus('open');
+    }
+    else if (modalStatus === 'open' && !hasDownloadToShow) {
+        setModalStatus('idle');
+    }
+
+    const showModal = modalStatus === 'open';
+
+    const hideModal = () => setModalStatus('idle');
 
     const clickedDownload = () => {
         if (dataType === 'awards') {
@@ -79,7 +85,7 @@ const BulkDownloadPage = ({
             startAccountDownload();
         }
 
-        setShowModal(true);
+        setModalStatus('pending');
     };
 
     let downloadDataContent;
@@ -98,19 +104,19 @@ const BulkDownloadPage = ({
             userSelections = (
                 <AwardDataArchiveUserSelections filters={filters} results={results} />
             );
-            title = "Award Data Archive";
+            title = 'Award Data Archive';
             break;
         case 'accounts':
             downloadDataContent = (<AccountDataContainer clickedDownload={clickedDownload} />);
             userSelections = (<AccountUserSelections />);
-            title = "Custom Account Data";
+            title = 'Custom Account Data';
             break;
         case 'dataset_metadata': downloadDataContent = (<MetadataDownload />);
             break;
         default:
             downloadDataContent = (<AwardDataContainer clickedDownload={clickedDownload} />);
             userSelections = (<AwardsUserSelections />);
-            title = "Custom Award Data";
+            title = 'Custom Award Data';
     }
 
     return (
