@@ -54,17 +54,6 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
     const { data: budgetFunctions } = useRequestBudgetFunctionList();
 
     // Agency Options
-    let agenciesArray = [{ name: 'All', toptier_agency_id: 'all', toptier_code: 'all' }];
-
-    Object.entries(agencies).forEach(([key, value]) => {
-        const title = {
-            name: key === 'cfoAgencies' ? 'CFO AGENCIES' : 'OTHER AGENCIES',
-            toptier_agency_id: key,
-            toptier_code: null
-        };
-        agenciesArray = [...agenciesArray, title, ...value];
-    });
-
     const agenciesOptions = useMemo(() => [
         { text: 'All', value: ALL, fedCode: ALL },
         ...Object.entries(agencies).flatMap(([key, list]) => [
@@ -81,10 +70,10 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
     ], [agencies]);
 
     // the dependent lists are derived from the selected filters in redux, not mirrored in local state
-    const selectedBudgetFunction = budgetFunction.code === 'all' ? '' : budgetFunction.code;
-    const selectedAgencyCode = agency.id === 'all' ?
-        '' :
-        agenciesOptions.find((option) => option.value === agency.id)?.fedCode ?? '';
+    const selectedBudgetFunction = budgetFunction.code === ALL ? EMPTY : budgetFunction.code;
+    const selectedAgencyCode = agency.id === ALL ?
+        EMPTY :
+        agenciesOptions.find((option) => option.value === agency.id)?.fedCode ?? EMPTY;
 
     const { data: budgetSubfunctions } = useRequestBudgetSubfunctionList(selectedBudgetFunction);
 
@@ -100,9 +89,6 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
         }))
     ], [budgetFunctions]);
 
-    // add default to the beginning of options array.
-    budgetOptions.unshift({ text: 'All', id: 'all', value: 'all' });
-
     const handleBudgetSelect = (e) => {
         e.preventDefault();
         const target = e.target;
@@ -111,17 +97,14 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
             title: target.name
         });
 
-        if (agency.id === '') {
-            updateFilter('agency', {
-                id: 'all',
-                name: 'All'
-            });
+        if (agency.id === EMPTY) {
+            updateFilter('agency', DEFAULT_AGENCY);
         }
 
         // sub-functions only exist for a specific budget function
-        updateFilter('budgetSubfunction', target.value === 'all' ?
-            { code: '', title: 'Select a Budget Sub-Function' } :
-            { code: 'all', title: 'All' });
+        updateFilter('budgetSubfunction', target.value === ALL ?
+            CLEARED.budgetSubfunction :
+            DEFAULT_BUDGET_SUBFUNCTION);
     };
 
     // Sub Budget Functions
@@ -133,9 +116,6 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
             value: option.budget_subfunction_code
         }))
     ], [budgetSubfunctions]);
-
-    // add default to the beginning of options array.
-    subBudgetOptions.unshift({ text: 'All', id: 'all', value: 'all' });
 
     const handleBudgetSubfunctionSelect = (e) => {
         e.preventDefault();
@@ -155,25 +135,13 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
             name: target.name
         });
 
-        if (budgetFunction.code === '') {
-            updateFilter('budgetFunction', {
-                code: 'all',
-                title: 'All'
-            });
+        if (budgetFunction.code === EMPTY) {
+            updateFilter('budgetFunction', DEFAULT_BUDGET_FUNCTION);
         }
 
-        if (target.value === 'all') {
-            updateFilter('federalAccount', {
-                id: '',
-                name: 'Select a Federal Account'
-            });
-        }
-        else {
-            updateFilter('federalAccount', {
-                id: 'all',
-                name: 'All'
-            });
-        }
+        updateFilter('federalAccount', target.value === ALL ?
+            CLEARED.federalAccount :
+            DEFAULT_FEDERAL_ACCOUNT);
     };
 
     // Federal Account options
@@ -189,9 +157,6 @@ const BudgetAgencyGroup = memo(function BudgetAgencyGroup({
             value: id.toString()
         }))
     ], [federalAccounts]);
-
-    // add default to the beginning of options array.
-    federalAccountOptions.unshift({ text: 'All', id: 'all', value: 'all' });
 
     const handleFederalAccountSelect = (e) => {
         e.preventDefault();
