@@ -3,14 +3,18 @@
  * Created by Josue Aguilar on 05/07/2026
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { fetchBreakdown } from "helpers/explorerHelper";
 import { useQuery } from "@tanstack/react-query";
+
+// stable reference so consumers can compare data by identity while loading
+const EMPTY_DATA = { results: [] };
 
 const selectRandomIndex = () => Math.floor(Math.random() * 10);
 
 const useFetchBreakdown = (params) => {
-    const [randomIndex, setRandomIndex] = useState(0);
+    // picked once per mount
+    const [randomIndex] = useState(selectRandomIndex);
 
     const fy = params.filters?.fy;
     const period = params.filters?.period;
@@ -22,12 +26,8 @@ const useFetchBreakdown = (params) => {
         staleTime: 60000
     });
 
-    const data = res?.data || { results: [] };
+    const data = res?.data || EMPTY_DATA;
     const total = data?.total || [];
-
-    useEffect(() => {
-        if (data) setRandomIndex(selectRandomIndex());
-    }, [data]);
 
     return {
         data, total, randomIndex, error, loading: isLoading

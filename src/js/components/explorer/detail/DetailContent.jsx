@@ -3,7 +3,7 @@
  * Created by Kevin Li 8/16/17
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
 import LoadingSpinner from 'components/sharedComponents/LoadingSpinner';
@@ -54,8 +54,10 @@ const DetailContent = ({
     rewindToFilter,
     goToUnreported
 }) => {
-    const [showFakes, setShowFakes] = useState(false);
-    const [fakeDirection, setFakeDirection] = useState('below');
+    // const [showFakes, setShowFakes] = useState(false);
+    // const [fakeDirection, setFakeDirection] = useState('below');
+    const showFakes = transition === 'start' && Math.abs(transitionSteps) > 1;
+    const fakeDirection = transitionSteps < 0 ? 'above' : 'below';
     const divRef = useRef(null);
     const scrollDestinationRef = useRef(null);
 
@@ -72,13 +74,7 @@ const DetailContent = ({
         // of screens we'll be passing through
         scrollDestinationRef.current = (direction * absoluteSteps * wrapperHeight);
 
-        if (absoluteSteps > 1) {
-            const stepDirections = steps < 0 ? 'above' : 'below';
-
-            setFakeDirection(stepDirections);
-            setShowFakes(true);
-        }
-        else {
+        if (absoluteSteps <= 1) {
             // we don't have any fake screens, so just go straight to DOM animations
             divRef.current.classList.add('detail-animate');
             divRef.current.style.transform = `translate(0px,${scrollDestinationRef.current}px)`;
@@ -99,8 +95,6 @@ const DetailContent = ({
     };
 
     const finishTransition = () => {
-        // re-render the screen with the updated data and without the fake screens
-        setShowFakes(false);
         window.requestAnimationFrame(() => {
             divRef.current.classList.add('detail-animate');
             divRef.current.style.transform = `translate(0px,0px)`;
@@ -108,11 +102,9 @@ const DetailContent = ({
     };
 
     useEffect(() => {
-        if (transitionSteps !== 0) {
-            if (transition === 'start') startTransition(transitionSteps);
-            else if (transition === 'end') finishTransition();
-            else setShowFakes(false);
-        }
+        if (transitionSteps === 0) return;
+        if (transition === 'start') startTransition(transitionSteps);
+        else if (transition === 'end') finishTransition();
     }, [transition, transitionSteps]);
 
     useEffect(() => {
