@@ -53,7 +53,7 @@ const BreakdownDropdown = (props) => {
 
         // at or above the Federal Account level, hide program activity
         // (filter, not splice, so the shared dropdownScopes array is never mutated)
-        const visibleTree = currentIndex <= accountDepth ? 
+        const visibleTree = currentIndex <= accountDepth ?
             optionTree.filter((scope) => scope !== 'program_activity') :
             optionTree;
 

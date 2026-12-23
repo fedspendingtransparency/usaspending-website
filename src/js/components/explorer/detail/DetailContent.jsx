@@ -57,7 +57,7 @@ const DetailContent = ({
     // const [showFakes, setShowFakes] = useState(false);
     // const [fakeDirection, setFakeDirection] = useState('below');
     const showFakes = transition === 'start' && Math.abs(transitionSteps) > 1;
-    const fakeDirection = transitionSteps < 0 ? 'above' : 'below'
+    const fakeDirection = transitionSteps < 0 ? 'above' : 'below';
     const divRef = useRef(null);
     const scrollDestinationRef = useRef(null);
 
