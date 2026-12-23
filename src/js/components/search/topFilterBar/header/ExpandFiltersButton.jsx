@@ -4,7 +4,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import PropTypes from "prop-types";
 
 import { useSelector } from "react-redux";
-import useWindowWidth from 'hooks/useWindowWidth';
 import { getUrlHash } from 'helpers/searchHelper';
 import { logExpandEvent } from 'containers/search/helpers/searchEvents';
 
@@ -17,7 +16,6 @@ const propTypes = {
 const ExpandFiltersButton = ({ appliedFilters, expandedFilters, setExpandedFilters }) => {
     const [needExpandButton, setNeedExpandButton] = useState(false);
 
-    const windowWidth = useWindowWidth();
     const isSearchActive = useSelector((state) => state.sidebar.isSearchActive);
 
     const chevronIcon = useMemo(() => (
@@ -36,13 +34,18 @@ const ExpandFiltersButton = ({ appliedFilters, expandedFilters, setExpandedFilte
     }, [onClick]);
 
     useEffect(() => {
-        setNeedExpandButton(
-            document
-                .querySelector(".search-top-filters-content")
-                ?.scrollHeight > 124
-        );
-    // re-measure on resize, since the filter content wraps differently at different widths
-    }, [appliedFilters, windowWidth]);
+        const content = document.querySelector(".search-top-filters-content");
+        if (!content) return undefined;
+
+        const measure = () => setNeedExpandButton(content.scrollHeight > 124);
+        measure();
+
+        // re-measure whenever the content box changes size (window resize, sidebar toggle, the bar going from
+        // display: none to visible), since the filter chips wrap differently at different widths
+        const observer = new ResizeObserver(measure);
+        observer.observe(content);
+        return () => observer.disconnect();
+    }, [appliedFilters]);
 
     if (!needExpandButton) return (<></>);
 
