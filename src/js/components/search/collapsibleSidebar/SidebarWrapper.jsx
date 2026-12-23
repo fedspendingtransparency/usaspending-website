@@ -66,6 +66,10 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
 
     const isDesktopFilters = sidebarContent === FILTERS;
     const isMobileFilters = mobileSidebarContent === FILTERS;
+    // the mobile panel's open state is not reset when the window grows past the mobile breakpoint; without this, a
+    // panel left open on mobile gives the desktop container the mobile classes (a 352px column) while it renders
+    // nothing if the desktop sidebar is collapsed, which shows as an empty white bar
+    const isMobilePanelOpen = isMedium && showMobileFilters;
 
     const { parsedData, fetchNLSearch, cancelQuery, isFetching, fetchingError, isSuccess, clearNLCache } = useRequestNLSearch(text, 'side panel', { cleanupOnUnmount: true });
 
@@ -299,9 +303,9 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             {/* Eventually remove search-sidebar css */}
             <div
                 className={`search-collapsible-sidebar-container search-sidebar sticky ${
-                    sidebarIsOpen || showMobileFilters ? 'opened' : ''
+                    sidebarIsOpen || isMobilePanelOpen ? 'opened' : ''
                 } ${
-                    showMobileFilters ? 'mobile' : ''}`}>
+                    isMobilePanelOpen ? 'mobile' : ''}`}>
 
                 { isMedium ?
                     showMobileFilters && renderMobileSidebar() :
