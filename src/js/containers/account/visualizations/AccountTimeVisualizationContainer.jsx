@@ -12,6 +12,7 @@ import useFetchQuarters from './useFetchAccountTimeVisualization';
 const AccountTimeVisualizationContainer = () => {
     const reduxFilters = useSelector((state) => state.account.filters);
     const accountId = useSelector((state) => state.account.account.id);
+    const programActivityIdMap = useSelector((state) => state.account.filterOptions.programActivityIdMap);
     const [visualizationPeriod, setVisualizationPeriod] = useState('quarter');
 
     const hasFilteredObligated =
@@ -28,7 +29,8 @@ const AccountTimeVisualizationContainer = () => {
         accountId,
         reduxFilters,
         visualizationPeriod,
-        hasFilteredObligated
+        hasFilteredObligated,
+        programActivityIdMap
     );
 
     return (

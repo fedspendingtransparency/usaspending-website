@@ -21,6 +21,7 @@ export const initialState = {
     filterOptions: {
         objectClass: [],
         programActivity: [],
+        programActivityIdMap: {},
         tas: [],
         objectClassDefinitions: {},
         objectClassChildren: {}
@@ -114,7 +115,8 @@ const accountReducer = (state = initialState, action) => {
         // Program Activities
         case 'SET_AVAILABLE_PROGRAM_ACTIVITIES': {
             const updatedFilterOptions = Object.assign({}, state.filterOptions, {
-                programActivity: action.programActivities
+                programActivity: action.programActivities,
+                programActivityIdMap: action.programActivityIdMap || {}
             });
 
             return Object.assign({}, state, {

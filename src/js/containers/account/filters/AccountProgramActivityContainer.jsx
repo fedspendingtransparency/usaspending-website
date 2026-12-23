@@ -13,7 +13,7 @@ import { isCancel } from 'axios';
 import * as accountFilterActions from 'redux/actions/account/accountFilterActions';
 import * as AccountHelper from 'apis/account';
 
-import { _resetExchange, _convertToFrontendFilter } from 'models/v1/account/queries/queryBuilders/_programActivityTranslator';
+import { buildProgramActivityExchange } from 'models/v1/account/queries/queryBuilders/_programActivityTranslator';
 
 import ProgramActivityFilter from
     'components/account/filters/programActivity/ProgramActivityFilter';
@@ -112,27 +112,13 @@ export class AccountProgramActivityContainer extends React.Component {
     }
 
     parseResultData(data) {
-        _resetExchange();
-        const programActivities = data.reduce((parsed, activity) => {
-            const code = activity.program_activity__program_activity_code;
-            const name = activity.program_activity__program_activity_name;
-            const id = activity.program_activity__id;
-
-            // exchange the API response for a frontend version
-            const filter = _convertToFrontendFilter({
-                id,
-                code,
-                name
-            });
-
-            // if the frontend exchange returns a falsy item, that means it appended the API ID
-            // to an existing frontend filter object; pretend this item wasn't in the response
-            // otherwise, if it does return an actual object, add it to the parsed output
-            if (filter) {
-                parsed.push(filter);
-            }
-            return parsed;
-        }, []);
+        // exchange the API response for frontend options; API items sharing a code and name are
+        // collapsed into one option, and the id map keeps track of the API ids behind it
+        const { options: programActivities, idMap } = buildProgramActivityExchange(data.map((activity) => ({
+            id: activity.program_activity__id,
+            code: activity.program_activity__program_activity_code,
+            name: activity.program_activity__program_activity_name
+        })));
 
         let noResults = false;
         if (programActivities.length === 0) {
@@ -145,7 +131,7 @@ export class AccountProgramActivityContainer extends React.Component {
         });
 
         // Add search results to Redux
-        this.props.setAvailableProgramActivities(programActivities);
+        this.props.setAvailableProgramActivities(programActivities, idMap);
     }
 
     render() {

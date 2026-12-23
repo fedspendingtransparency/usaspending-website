@@ -24,11 +24,14 @@ export default class AccountAwardSearchOperation {
 
         this.objectClass = [];
         this.programActivity = [];
+        this.programActivityIdMap = {};
 
         this.awardType = [];
     }
 
-    fromState(state) {
+    // programActivityIdMap translates the selected frontend program activity ids to API ids
+    fromState(state, programActivityIdMap = {}) {
+        this.programActivityIdMap = programActivityIdMap;
         this.dateType = state.dateType;
         if (this.dateType === 'fy') {
             this.fy = state.fy.toArray();
@@ -61,7 +64,7 @@ export default class AccountAwardSearchOperation {
 
         if (this.programActivity.length > 0) {
             filters.push(ProgramActivityQuery
-                .buildAwardsProgramActivityQuery(this.programActivity));
+                .buildAwardsProgramActivityQuery(this.programActivity, this.programActivityIdMap));
         }
 
         // add award type to the filters
@@ -152,7 +155,7 @@ export default class AccountAwardSearchOperation {
 
         // Program Activity Param
         const programActivity = map(ProgramActivityQuery
-            .buildAwardsProgramActivityQuery(this.programActivity).value, (pa) => parseInt(pa, 10));
+            .buildAwardsProgramActivityQuery(this.programActivity, this.programActivityIdMap).value, (pa) => parseInt(pa, 10));
 
         const awardTableParams = {
             filters: {

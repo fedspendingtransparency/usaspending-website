@@ -37,9 +37,10 @@ export const resetObjectClass = () => ({
     type: 'RESET_ACCOUNT_OBJECT_CLASS'
 });
 
-export const setAvailableProgramActivities = (state) => ({
+export const setAvailableProgramActivities = (state, idMap = {}) => ({
     type: 'SET_AVAILABLE_PROGRAM_ACTIVITIES',
-    programActivities: state
+    programActivities: state,
+    programActivityIdMap: idMap
 });
 
 export const toggleProgramActivity = (state) => ({

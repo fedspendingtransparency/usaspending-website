@@ -46,7 +46,7 @@ describe('AccountTimeVisualizationContainer', () => {
         const initial = buildState();
         renderWithoutRouter(<AccountTimeVisualizationContainer />, { initialState: initial });
 
-        expect(useFetchQuarters).toHaveBeenCalledWith(123, initial.account.filters, 'quarter', false);
+        expect(useFetchQuarters).toHaveBeenCalledWith(123, initial.account.filters, 'quarter', false, {});
     });
 
     it('passes the hook result to the section', () => {
@@ -70,7 +70,7 @@ describe('AccountTimeVisualizationContainer', () => {
         });
 
         expect(screen.getByTestId('filtered')).toHaveTextContent('true');
-        expect(useFetchQuarters).toHaveBeenLastCalledWith(123, expect.anything(), 'quarter', true);
+        expect(useFetchQuarters).toHaveBeenLastCalledWith(123, expect.anything(), 'quarter', true, {});
     });
 
     it('sets hasFilteredObligated to true when a program activity is selected', () => {
@@ -87,7 +87,7 @@ describe('AccountTimeVisualizationContainer', () => {
         fireEvent.click(screen.getByRole('button', { name: 'sum' }));
 
         expect(screen.getByTestId('period')).toHaveTextContent('sum');
-        expect(useFetchQuarters).toHaveBeenLastCalledWith(123, expect.anything(), 'sum', false);
+        expect(useFetchQuarters).toHaveBeenLastCalledWith(123, expect.anything(), 'sum', false, {});
     });
 
     it('switches back to the quarter period after changing to sum', () => {
@@ -98,6 +98,6 @@ describe('AccountTimeVisualizationContainer', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'quarter' }));
         expect(screen.getByTestId('period')).toHaveTextContent('quarter');
-        expect(useFetchQuarters).toHaveBeenLastCalledWith(123, expect.anything(), 'quarter', false);
+        expect(useFetchQuarters).toHaveBeenLastCalledWith(123, expect.anything(), 'quarter', false, {});
     });
 });

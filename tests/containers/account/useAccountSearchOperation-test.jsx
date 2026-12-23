@@ -5,7 +5,7 @@
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Provider } from 'react-redux';
+import { Provider, useSelector } from 'react-redux';
 import { createStore, combineReducers } from 'redux';
 
 import { fetchTasCategoryTotals } from 'apis/account';
@@ -15,19 +15,12 @@ import {
     toggleProgramActivity,
     setAvailableProgramActivities
 } from 'redux/actions/account/accountFilterActions';
-import { _translateFrontendIDToPrimaryKeys } from 'models/v1/account/queries/queryBuilders/_programActivityTranslator';
 import accountReducer from 'redux/reducers/account/accountReducer';
 import useAccountSearchOperation from 'containers/account/visualizations/useAccountSearchOperation';
 
 jest.mock('apis/account', () => ({
     fetchTasCategoryTotals: jest.fn()
 }));
-
-// the real translator depends on a module-level exchange populated by the filter container
-jest.mock('models/v1/account/queries/queryBuilders/_programActivityTranslator', () => ({
-    _translateFrontendIDToPrimaryKeys: jest.fn()
-}));
-const translate = _translateFrontendIDToPrimaryKeys;
 
 const response = {
     data: {
@@ -49,7 +42,13 @@ const setup = () => {
     );
 
     const hook = renderHook(
-        () => useAccountSearchOperation('program_activity__program_activity_name', 123, 1, 'programActivity'),
+        () => {
+            const filters = useSelector((state) => state.account.filters);
+            const idMap = useSelector((state) => state.account.filterOptions.programActivityIdMap);
+            return useAccountSearchOperation(
+                'program_activity__program_activity_name', 123, 1, 'programActivity', filters, idMap
+            );
+        },
         { wrapper }
     );
 
@@ -73,7 +72,6 @@ const lastFilters = () => {
 
 describe('useAccountSearchOperation', () => {
     beforeEach(() => {
-        translate.mockImplementation((values) => values.map((v) => `api-${v}`));
         fetchTasCategoryTotals.mockReturnValue({ promise: Promise.resolve(response), cancel: jest.fn() });
     });
     afterEach(() => jest.clearAllMocks());
@@ -141,43 +139,45 @@ describe('useAccountSearchOperation', () => {
 
     it('sends the selected program activities', async () => {
         const { store, result } = setup();
+        act(() => store.dispatch(setAvailableProgramActivities([{ id: 'pa1' }], { pa1: [11, 12] })));
         act(() => store.dispatch(toggleProgramActivity('pa1')));
         await waitFor(() => expect(result.current.loading).toBe(false));
 
         expect(lastFilters()).toContainEqual({
             field: 'program_activity__id',
             operation: 'in',
-            value: ['api-pa1']
+            value: [11, 12]
         });
     });
 
-    it('re-translates program activity ids when the available options change', async () => {
+    it('re-translates program activity ids when the id map changes', async () => {
         const { store, result } = setup();
+        act(() => store.dispatch(setAvailableProgramActivities([{ id: 'pa1' }], { pa1: [11] })));
         act(() => store.dispatch(toggleProgramActivity('pa1')));
         await waitFor(() => expect(result.current.loading).toBe(false));
         const callsBefore = fetchTasCategoryTotals.mock.calls.length;
 
-        translate.mockImplementation((values) => values.map((v) => `new-${v}`));
-        act(() => store.dispatch(setAvailableProgramActivities([{ id: 'pa1' }])));
+        act(() => store.dispatch(setAvailableProgramActivities([{ id: 'pa1' }], { pa1: [21, 22] })));
 
         await waitFor(() => expect(fetchTasCategoryTotals.mock.calls.length).toBeGreaterThan(callsBefore));
         expect(lastFilters()).toContainEqual({
             field: 'program_activity__id',
             operation: 'in',
-            value: ['new-pa1']
+            value: [21, 22]
         });
     });
 
-    it('does not rebuild the filters on a re-render when nothing relevant changed', async () => {
+    it('does not refetch on a re-render when nothing relevant changed', async () => {
         const { store, result, rerender } = setup();
+        act(() => store.dispatch(setAvailableProgramActivities([{ id: 'pa1' }], { pa1: [11] })));
         act(() => store.dispatch(toggleProgramActivity('pa1')));
         await waitFor(() => expect(result.current.loading).toBe(false));
-        const translateCalls = translate.mock.calls.length;
+        const calls = fetchTasCategoryTotals.mock.calls.length;
 
         rerender();
         rerender();
 
-        expect(translate.mock.calls.length).toBe(translateCalls);
+        expect(fetchTasCategoryTotals.mock.calls.length).toBe(calls);
     });
 
     it('parses the response into chart series', async () => {

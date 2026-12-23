@@ -23,6 +23,7 @@ const columns = buildAccountColumns();
 const AccountAwardsContainer = () => {
     const account = useSelector((state) => state.account.account);
     const filters = useSelector((state) => state.account.filters);
+    const programActivityIdMap = useSelector((state) => state.account.filterOptions.programActivityIdMap);
     const tableInstance = useId();
     const [requestedSort, setSort] = useState({
         field: 'Award Amount',
@@ -43,10 +44,10 @@ const AccountAwardsContainer = () => {
     // build the account-specific API filters
     const baseFilters = useMemo(() => {
         const searchOperation = new AccountAwardSearchOperation(account.id);
-        searchOperation.fromState(filters);
+        searchOperation.fromState(filters, programActivityIdMap);
 
         return searchOperation.spendingByAwardTableParams({ account, filters }).filters;
-    }, [account, filters]);
+    }, [account, filters, programActivityIdMap]);
 
     const {
         data: countData,
