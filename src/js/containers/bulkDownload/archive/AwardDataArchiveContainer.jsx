@@ -4,12 +4,12 @@
  */
 
 import React, { useEffect, useCallback, memo } from 'react';
-import PropTypes from "prop-types";
+import PropTypes from 'prop-types';
 
 import AwardDataArchiveContent from 'components/bulkDownload/archive/AwardDataArchiveContent';
-import useRequestAgenciesList from "hooks/useRequestAgenciesList";
+import useRequestAgenciesList from 'hooks/useRequestAgenciesList';
 import { sanitizeUrl } from 'helpers/url';
-import useRequestArchiveFiles from "./useRequestArchiveFiles";
+import useRequestArchiveFiles from './useRequestArchiveFiles';
 
 const dayjs = require('dayjs');
 
@@ -20,16 +20,10 @@ const propTypes = {
     setResults: PropTypes.func
 };
 
-// eslint-disable-next-line prefer-arrow-callback
 const AwardDataArchiveContainer = memo(function AwardDataArchiveContainer(
     { filters, setFilters, results, setResults }
 ) {
-    const { data: agencyData } = useRequestAgenciesList("award_agencies");
-
-    const agencies = {
-        cfoAgencies: agencyData?.data.agencies.cfo_agencies || [],
-        otherAgencies: agencyData?.data.agencies.other_agencies || []
-    };
+    const { data: agencies } = useRequestAgenciesList('award_agencies');
 
     const updateFilter = (name, value) => setFilters(
         (prevState) => ({ ...prevState, [name]: value })
@@ -46,8 +40,8 @@ const AwardDataArchiveContainer = memo(function AwardDataArchiveContainer(
             }
 
             // Format Updated Date
-            const date = dayjs(item.updated_date, "YYYY-MM-DD");
-            const formattedDate = date.format("MM/DD/YYYY");
+            const date = dayjs(item.updated_date, 'YYYY-MM-DD');
+            const formattedDate = date.format('MM/DD/YYYY');
 
             // Format the Fiscal Year
             let formattedFY;

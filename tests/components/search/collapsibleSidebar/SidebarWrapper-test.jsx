@@ -13,6 +13,7 @@ import reducer from 'redux/reducers/index';
 import * as searchHelper from 'helpers/searchHelper';
 import SidebarWrapper from 'components/search/collapsibleSidebar/SidebarWrapper';
 import useRequestNLSearch from 'components/search/collapsibleSidebar/useRequestNLSearch';
+import useIsMobile from 'hooks/useIsMobile';
 import { mockFilters } from '../../../containers/search/mockSearchHashes';
 
 jest.mock('components/search/collapsibleSidebar/SidebarContent', () => jest.fn(() => null));
@@ -161,5 +162,45 @@ describe('SidebarWrapper hero hand-off status', () => {
 
         await waitFor(() => expect(useRequestNLSearch).toHaveBeenCalled());
         expect(store.getState().sidebar.isNLSearchComplete).toBe(false);
+    });
+});
+
+describe('SidebarWrapper container when the mobile panel was left open', () => {
+    const renderContainer = ({ isMedium, sidebarIsOpen }) => {
+        useIsMobile.mockReturnValue({ isMedium });
+        render(
+            <MemoryRouter initialEntries={['/search']}>
+                <QueryClientProvider client={new QueryClient()}>
+                    <Provider store={createStore(reducer)}>
+                        <SidebarWrapper
+                            showMobileFilters
+                            setShowMobileFilters={jest.fn()}
+                            mobileSidebarContent="filters"
+                            sidebarIsOpen={sidebarIsOpen}
+                            setSidebarIsOpen={jest.fn()} />
+                    </Provider>
+                </QueryClientProvider>
+            </MemoryRouter>
+        );
+        return document.querySelector('.search-collapsible-sidebar-container');
+    };
+
+    afterEach(() => useIsMobile.mockReturnValue({ isMedium: false }));
+
+    it('is the full-width mobile panel while the window is mobile-sized', () => {
+        const container = renderContainer({ isMedium: true, sidebarIsOpen: false });
+        expect(container).toHaveClass('opened', 'mobile');
+    });
+
+    it('does not keep the mobile classes, or the empty 352px column, after the window grows to desktop', () => {
+        const container = renderContainer({ isMedium: false, sidebarIsOpen: false });
+        expect(container).not.toHaveClass('opened');
+        expect(container).not.toHaveClass('mobile');
+    });
+
+    it('is the normal open desktop sidebar after the window grows, when the desktop sidebar is open', () => {
+        const container = renderContainer({ isMedium: false, sidebarIsOpen: true });
+        expect(container).toHaveClass('opened');
+        expect(container).not.toHaveClass('mobile');
     });
 });
