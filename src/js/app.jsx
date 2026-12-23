@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
 import AppContainer from 'containers/AppContainer';
@@ -18,6 +18,15 @@ registerIcons();
 
 // Create a QueryClient instance
 const queryClient = new QueryClient({
+    // log once per failed query, after retries are exhausted
+    queryCache: new QueryCache({
+        onError: (error, query) => {
+            console.error(
+                `Request failed [${query.queryKey[0]}]`,
+                error.response?.data?.message ?? error.message
+            );
+        }
+    }),
     defaultOptions: {
         queries: {
             staleTime: Infinity,

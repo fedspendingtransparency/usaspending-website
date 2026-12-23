@@ -22,7 +22,7 @@ import Analytics from '../../../helpers/analytics/Analytics';
 import useRequestNLSearch from './useRequestNLSearch';
 import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from './NLConstants';
 import { sanitizeNLInput } from 'helpers/search/naturalLanguage/sanitizeNLInput';
-import { setIsNLSearchComplete, setIsNLSearchError } from '../../../redux/actions/sidebar/sidebarActions';
+import { setIsNLSearchComplete, setIsNLSearchError, setNLQuery } from '../../../redux/actions/sidebar/sidebarActions';
 import useFetchDataFromHash from './useFetchDataFromHash';
 import useFilterChangeAnalytics from './useFilterChangeAnalytics';
 
@@ -45,6 +45,7 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
     const sidebarContent = useSelector((state) => state.sidebar.sidebarContent);
     const isSearchActive = useSelector((state) => state.sidebar.isSearchActive);
     const isNLSearchComplete = useSelector((state) => state.sidebar.isNLSearchComplete);
+    const nlQuery = useSelector((state) => state.sidebar.nlQuery);
 
     useFilterChangeAnalytics();
 
@@ -65,6 +66,10 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
 
     const isDesktopFilters = sidebarContent === FILTERS;
     const isMobileFilters = mobileSidebarContent === FILTERS;
+    // the mobile panel's open state is not reset when the window grows past the mobile breakpoint; without this, a
+    // panel left open on mobile gives the desktop container the mobile classes (a 352px column) while it renders
+    // nothing if the desktop sidebar is collapsed, which shows as an empty white bar
+    const isMobilePanelOpen = isMedium && showMobileFilters;
 
     const { parsedData, fetchNLSearch, cancelQuery, isFetching, fetchingError, isSuccess, clearNLCache } = useRequestNLSearch(text, 'side panel', { cleanupOnUnmount: true });
 
@@ -190,6 +195,14 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [parsedData, isSuccess, isFetching]);
 
+    useEffect(() => {
+        if (nlQuery) {
+            setText(sanitizeNLInput(nlQuery).trim().slice(0, NL_INPUT_MAX_CHARS));
+            // consume it so a later remount doesn't reuse a stale query
+            dispatch(setNLQuery(''));
+        }
+    }, [nlQuery, dispatch]);
+
     const renderDesktopSidebar = () => (
         <div className="collapsible-sidebar-header">
             <div className="sidebar-title-row">
@@ -290,9 +303,9 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             {/* Eventually remove search-sidebar css */}
             <div
                 className={`search-collapsible-sidebar-container search-sidebar sticky ${
-                    sidebarIsOpen || showMobileFilters ? 'opened' : ''
+                    sidebarIsOpen || isMobilePanelOpen ? 'opened' : ''
                 } ${
-                    showMobileFilters ? 'mobile' : ''}`}>
+                    isMobilePanelOpen ? 'mobile' : ''}`}>
 
                 { isMedium ?
                     showMobileFilters && renderMobileSidebar() :

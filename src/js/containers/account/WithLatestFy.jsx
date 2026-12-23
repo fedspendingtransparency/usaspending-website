@@ -1,77 +1,56 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { isCancel } from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { get } from 'lodash-es';
+import { useQuery } from '@tanstack/react-query';
 
 import { setSubmissionPeriods } from 'redux/actions/account/accountActions';
-import { getLatestPeriodAsDayjs, getLatestPeriod } from 'helpers/accountHelper';
+import { getLatestPeriod, getLatestPeriodAsDayjs } from 'helpers/accountHelper';
 import { fetchAllSubmissionDates } from 'apis/account';
 import {
-    isPeriodVisible,
-    isPeriodSelectable,
     getLastPeriodWithinQuarterByPeriod,
-    getPeriodWithTitleById
-} from "helpers/aboutTheDataHelper";
+    getPeriodWithTitleById,
+    isPeriodSelectable,
+    isPeriodVisible
+} from 'helpers/aboutTheDataHelper';
 import { combineQueryParams, getQueryParamString } from 'helpers/queryParams';
-import useQueryParams from "../../hooks/useQueryParams";
+import useQueryParams from 'hooks/useQueryParams';
 
 // TODO: Refactor existing consumers of WithLatestFy to use this custom hook
 export const useLatestAccountData = () => {
     const dispatch = useDispatch();
-    const [isLoading, setIsLoading] = useState(true);
-    const [errorMsg, setErrorMsg] = useState('');
     const { submissionPeriods } = useSelector((state) => state.account);
-    const [{ latestMoment, latestPeriod }, setLatestData] = useState(
-        { latestPeriod: getLatestPeriod([]), latestMoment: null }
-    );
-    const request = useRef();
 
-    useEffect(() => {
-        if (submissionPeriods.size && isLoading) {
-            setIsLoading(false);
-        }
-        if (!submissionPeriods.size) {
-            setIsLoading(true);
-            setErrorMsg('');
-            request.current = fetchAllSubmissionDates();
-            request.current.promise
-                .then(({ data: { available_periods: periods } }) => {
-                    dispatch(setSubmissionPeriods(periods));
-                    getLatestPeriodAsDayjs(periods);
-                    setLatestData({
-                        latestMoment: getLatestPeriodAsDayjs(periods),
-                        latestPeriod: getLatestPeriod(periods)
-                    });
-                    setIsLoading(false);
-                    request.current = null;
-                })
-                .catch((e) => {
-                    if (!isCancel(e)) {
-                        console.error('Error fetching active periods: ', e);
-                        setErrorMsg(get(
-                            e,
-                            'message', 'Error fetching active periods. Please refresh your browser.'
-                        ));
-                        request.current = null;
-                    }
-                });
-        }
-        else if (!latestMoment || !latestPeriod) {
-            setLatestData({
-                latestMoment: getLatestPeriodAsDayjs(submissionPeriods.toJS()),
-                latestPeriod: getLatestPeriod(submissionPeriods.toJS())
-            });
-        }
+    const hasPeriods = submissionPeriods.size > 0;
 
-        return () => {
-            if (request.current) {
-                console.info('cancelling request, fetchAllSubmissionDates');
-                request.current.cancel();
-            }
+    const { isError, error } = useQuery({
+        queryKey: ['fetchAllSubmissionDates'],
+        // the store is the single source of truth: populate it once per fetch (requests are
+        // shared between consumers), and cancel the request if every consumer unmounts
+        queryFn: async ({ signal }) => {
+            const request = fetchAllSubmissionDates();
+            signal?.addEventListener('abort', () => request.cancel());
+            const response = await request.promise;
+            dispatch(setSubmissionPeriods(response.data.available_periods));
+            return response;
+        },
+        enabled: !hasPeriods
+    });
+
+    const errorMsg = isError && !hasPeriods ?
+        get(error, 'message', 'Error fetching active periods. Please refresh your browser.') :
+        '';
+
+    // derived from the store so consumers never see "loaded but empty"
+    const isLoading = !hasPeriods && !isError;
+
+    const { latestMoment, latestPeriod } = useMemo(() => {
+        const periods = submissionPeriods.toJS();
+        return {
+            latestMoment: periods.length ? getLatestPeriodAsDayjs(periods) : null,
+            latestPeriod: getLatestPeriod(periods)
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [dispatch, submissionPeriods]);
+    }, [submissionPeriods]);
 
     return [
         latestMoment,
@@ -84,8 +63,7 @@ export const useLatestAccountData = () => {
 
 const isValidateParam = (param) => {
     const value = parseInt(param, 10);
-    const isValid = !isNaN(value) && isFinite(value) && param.trim() !== '';
-    return isValid;
+    return !isNaN(value) && isFinite(value) && param.trim() !== '';
 };
 
 /*
