@@ -6,6 +6,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import PropTypes from 'prop-types';
@@ -22,7 +23,7 @@ import Analytics from '../../../helpers/analytics/Analytics';
 import useRequestNLSearch from './useRequestNLSearch';
 import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from './NLConstants';
 import { sanitizeNLInput } from 'helpers/search/naturalLanguage/sanitizeNLInput';
-import { setIsNLSearchComplete, setIsNLSearchError, setNLQuery } from '../../../redux/actions/sidebar/sidebarActions';
+import { setIsNLSearchComplete, setIsNLSearchError, setIsSearchActive, setNLQuery } from '../../../redux/actions/sidebar/sidebarActions';
 import useFetchDataFromHash from './useFetchDataFromHash';
 import useFilterChangeAnalytics from './useFilterChangeAnalytics';
 
@@ -63,6 +64,7 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
     const [hash, setHash] = useState();
 
     const dispatch = useDispatch();
+    const queryClient = useQueryClient();
 
     const isDesktopFilters = sidebarContent === FILTERS;
     const isMobileFilters = mobileSidebarContent === FILTERS;
@@ -104,7 +106,11 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             wasCancelled.current = false;
             clearNLCache();
             // reset so an identical hash from a repeated search will trigger
-            // a fetch to the hash endpoint
+            // a fetch to the hash endpoint, and drop its cached result so the
+            // stale response can't be reused to set the active state
+            if (hash) {
+                queryClient.removeQueries({ queryKey: [`hash-${hash}`] });
+            }
             setHash(undefined);
             fetchNLSearch(query);
             dispatch(setIsNLSearchComplete(false));
@@ -147,10 +153,13 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
 
         dispatch(setIsNLSearchComplete(!isFetching));
 
-        // keep this as the last dispatch: useFilterChangeAnalytics treats any filter change as a manual
-        // edit unless the most recent action is RESTORE_HASHED_FILTERS, and a manual edit ends the NL search
         // check if the results is a filter object if not, show the hash error page
         if (filterResults?.filters && Object.keys(filterResults.filters).length > 0 && hashSuccess) {
+            // a hash that came from a Smart Assist search carries its search id; only mark the
+            // search active when its filters were actually restored
+            dispatch(setIsSearchActive(Boolean(filterResults.smartAssistSearchId)));
+            // keep this as the last dispatch: useFilterChangeAnalytics treats any filter change as a manual
+            // edit unless the most recent action is RESTORE_HASHED_FILTERS, and a manual edit ends the NL search
             restoreFiltersWithHash(dispatch, hash, filterResults.filters);
         }
     }, [filterResults, hashSuccess, hashError, fetchingError]);

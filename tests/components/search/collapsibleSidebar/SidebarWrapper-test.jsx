@@ -71,6 +71,44 @@ describe('SidebarWrapper', () => {
         expect(store.getState().appliedFilters.filters.keyword).toBeDefined();
     });
 
+    it.each([
+        ['sets isSearchActive when the hash response has a smartAssistSearchId', { smartAssistSearchId: '502' }, true],
+        ['leaves isSearchActive off when the hash response has no smartAssistSearchId', {}, false]
+    ])('%s', async (_, extra, expected) => {
+        mockHashResponse({ ...mockFilters.filter, ...extra });
+        const store = createStore(reducer);
+
+        setup(store);
+
+        await waitFor(() => expect(store.getState().searchView.result).toEqual('nl-hash'));
+        expect(store.getState().sidebar.isSearchActive).toBe(expected);
+    });
+
+    it('does not set isSearchActive when the hash has a smartAssistSearchId but no restorable filters', async () => {
+        const spy = mockHashResponse({ smartAssistSearchId: '502' });
+        const store = createStore(reducer);
+
+        setup(store);
+
+        await waitFor(() => expect(spy).toHaveBeenCalled());
+        await waitFor(() => expect(store.getState().sidebar.isNLSearchComplete).toBe(true));
+        expect(store.getState().sidebar.isSearchActive).toBe(false);
+    });
+
+    it('restores the filters as the last dispatched action', async () => {
+        mockHashResponse({ ...mockFilters.filter, smartAssistSearchId: '502' });
+        const actions = [];
+        const store = createStore((state, action) => {
+            actions.push(action.type);
+            return reducer(state, action);
+        });
+
+        setup(store);
+
+        await waitFor(() => expect(store.getState().sidebar.isSearchActive).toBe(true));
+        expect(actions[actions.length - 1]).toEqual('RESTORE_HASHED_FILTERS');
+    });
+
     it('runs the query passed from the homepage hero once on mount', async () => {
         const fetchNLSearch = jest.fn();
         useRequestNLSearch.mockReturnValue({
