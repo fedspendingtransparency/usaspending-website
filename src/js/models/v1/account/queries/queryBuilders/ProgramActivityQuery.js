@@ -3,7 +3,7 @@
  * Created by michaelbray on 4/17/17.
  */
 
-import { translateFrontendIDToPrimaryKeys } from './_programActivityTranslator';
+import { _translateFrontendIDToPrimaryKeys } from './_programActivityTranslator';
 
 const programActivityField = 'program_activity__id';
 
@@ -18,11 +18,11 @@ export const commonQuery = (field, values) => ({
     value: values
 });
 
-export const buildBalancesProgramActivityQuery = (values, idMap) =>
-    commonQuery(spendingOverTimeField, translateFrontendIDToPrimaryKeys(values, idMap));
+export const buildBalancesProgramActivityQuery = (values) =>
+    commonQuery(spendingOverTimeField, _translateFrontendIDToPrimaryKeys(values));
 
-export const buildCategoriesProgramActivityQuery = (values, idMap) =>
-    commonQuery(spendingByCategoryField, translateFrontendIDToPrimaryKeys(values, idMap));
+export const buildCategoriesProgramActivityQuery = (values) =>
+    commonQuery(spendingByCategoryField, _translateFrontendIDToPrimaryKeys(values));
 
-export const buildAwardsProgramActivityQuery = (values, idMap) =>
-    commonQuery(awardField, translateFrontendIDToPrimaryKeys(values, idMap));
+export const buildAwardsProgramActivityQuery = (values) =>
+    commonQuery(awardField, _translateFrontendIDToPrimaryKeys(values));

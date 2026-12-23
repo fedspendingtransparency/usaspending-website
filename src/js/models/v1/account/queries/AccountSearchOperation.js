@@ -22,12 +22,9 @@ class AccountSearchOperation {
 
         this.objectClass = [];
         this.programActivity = [];
-        this.programActivityIdMap = {};
     }
 
-    // programActivityIdMap translates the selected frontend program activity ids to API ids
-    fromState(state, programActivityIdMap = {}) {
-        this.programActivityIdMap = programActivityIdMap;
+    fromState(state) {
         this.dateType = state.dateType;
         if (this.dateType === 'fy') {
             this.fy = state.fy.toArray();
@@ -89,7 +86,7 @@ class AccountSearchOperation {
 
         if (this.programActivity.length > 0) {
             filters.push(ProgramActivityQuery
-                .buildCategoriesProgramActivityQuery(this.programActivity, this.programActivityIdMap));
+                .buildCategoriesProgramActivityQuery(this.programActivity));
         }
 
         return filters;

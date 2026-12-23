@@ -5,24 +5,28 @@
 
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { max } from 'lodash-es';
+import { is } from 'immutable';
+import { max, isEqual } from 'lodash-es';
 
 import { categoryLabelFields } from 'dataMapping/accounts/accountFields';
 import AccountRankVisualizationSection from 'components/account/visualizations/rank/AccountRankVisualizationSection';
-import useAccountSearchOperation from './useAccountSearchOperation';
+import useAccountSearchOperation from "./useAccountSearchOperation";
+
+// filters hold immutable sets alongside plain values, so compare by content rather than identity
+const filtersMatch = (a, b) => Object.keys({ ...a, ...b }).every((key) => is(a[key], b[key]) || isEqual(a[key], b[key]));
 
 const AccountRankVisualizationContainer = () => {
     const account = useSelector((state) => state.account.account);
-    const filters = useSelector((state) => state.account.filters);
-    const programActivityIdMap = useSelector((state) => state.account.filterOptions.programActivityIdMap);
+    const [page, setPage] = useState(1);
     const [categoryScope, setCategoryScope] = useState('programActivity');
+    const filters = useSelector((state) => state.account.filters);
+    const [prevFilters, setPrevFilters] = useState(filters);
 
-    // the filtered result set may have fewer pages, so a page only counts for the filters it was
-    // chosen under; filters hold immutable sets, so identify them by content rather than identity
-    const filtersKey = JSON.stringify(filters);
-    const [pageState, setPageState] = useState({ key: filtersKey, page: 1 });
-    const page = pageState.key === filtersKey ? pageState.page : 1;
-    const setPage = (newPage) => setPageState({ key: filtersKey, page: newPage });
+    // the filtered result set may have fewer pages, so go back to the first page when filters change
+    if (!filtersMatch(filters, prevFilters)) {
+        setPrevFilters(filters);
+        setPage(1);
+    }
 
     const changeScope = (scope) => {
         setCategoryScope(scope);
@@ -48,9 +52,7 @@ const AccountRankVisualizationContainer = () => {
         categoryLabelFields[categoryScope],
         account.id,
         page,
-        categoryScope,
-        filters,
-        programActivityIdMap
+        categoryScope
     );
 
     const {

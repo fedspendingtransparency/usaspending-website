@@ -250,13 +250,13 @@ const parseBalances = (res, visualizationPeriod, hasFilteredObligated, ref) => {
     });
 };
 
-export default (id, reduxFilters, visualizationPeriod, hasFilteredObligated, programActivityIdMap) => {
+export default (id, reduxFilters, visualizationPeriod, hasFilteredObligated) => {
     const searchOperation = new AccountSearchBalanceOperation(id);
-    searchOperation.fromState(reduxFilters, programActivityIdMap);
+    searchOperation.fromState(reduxFilters);
     const balanceFilters = searchOperation.toParams();
 
     const categorySearchOperation = new AccountSearchCategoryOperation(id);
-    categorySearchOperation.fromState(reduxFilters, programActivityIdMap);
+    categorySearchOperation.fromState(reduxFilters);
     const categoryFilters = categorySearchOperation.toParams();
 
     const emptyFilters = areFiltersEmpty(reduxFilters);

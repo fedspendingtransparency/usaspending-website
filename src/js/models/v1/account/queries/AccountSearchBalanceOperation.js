@@ -26,7 +26,7 @@ class AccountSearchBalanceOperation extends AccountSearchOperation {
 
         if (this.programActivity.length > 0) {
             filters.push(ProgramActivityQuery
-                .buildBalancesProgramActivityQuery(this.programActivity, this.programActivityIdMap));
+                .buildBalancesProgramActivityQuery(this.programActivity));
         }
 
         return filters;

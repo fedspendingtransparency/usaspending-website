@@ -25,9 +25,7 @@ class AccountSearchCategoryOperation extends AccountSearchOperation {
         }
 
         if (this.programActivity.length > 0) {
-            const paFilter = ProgramActivityQuery.buildCategoriesProgramActivityQuery(
-                this.programActivity, this.programActivityIdMap
-            );
+            const paFilter = ProgramActivityQuery.buildCategoriesProgramActivityQuery(this.programActivity);
             filters.push(paFilter);
         }
 
