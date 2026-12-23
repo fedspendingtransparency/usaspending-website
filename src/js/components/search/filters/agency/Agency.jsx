@@ -7,7 +7,6 @@ import React from 'react';
 import { useDispatch, useSelector } from "react-redux";
 
 import AgencyListContainer from "containers/search/filters/agencyList/AgencyListContainer";
-import { fetchAwardingAgencies, fetchFundingAgencies } from "helpers/searchHelper";
 import {
     updateSelectedAwardingAgencies,
     updateSelectedFundingAgencies
@@ -43,7 +42,6 @@ const Agency = () => {
             <div className="filter-item-wrap">
                 <AgencyListContainer
                     agencyType="Awarding"
-                    fetchAgencies={fetchAwardingAgencies}
                     toggleAgency={toggleAwardingAgency}
                     selectedAgencies={selectedAwardingAgencies} />
                 <SelectedAgencies
@@ -54,7 +52,6 @@ const Agency = () => {
             <div className="filter-item-wrap">
                 <AgencyListContainer
                     agencyType="Funding"
-                    fetchAgencies={fetchFundingAgencies}
                     toggleAgency={toggleFundingAgency}
                     selectedAgencies={selectedFundingAgencies} />
                 <SelectedAgencies
