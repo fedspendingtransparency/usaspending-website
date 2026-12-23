@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import PropTypes from "prop-types";
 
 import { useSelector } from "react-redux";
+import useIsMobile from 'hooks/useIsMobile';
 import { getUrlHash } from 'helpers/searchHelper';
 import { logExpandEvent } from 'containers/search/helpers/searchEvents';
 
@@ -16,6 +17,7 @@ const propTypes = {
 const ExpandFiltersButton = ({ appliedFilters, expandedFilters, setExpandedFilters }) => {
     const [needExpandButton, setNeedExpandButton] = useState(false);
 
+    const { isMedium } = useIsMobile();
     const isSearchActive = useSelector((state) => state.sidebar.isSearchActive);
 
     const chevronIcon = useMemo(() => (
@@ -39,7 +41,8 @@ const ExpandFiltersButton = ({ appliedFilters, expandedFilters, setExpandedFilte
                 .querySelector(".search-top-filters-content")
                 ?.offsetHeight > 124
         );
-    }, [appliedFilters]);
+    // re-measure when crossing the mobile breakpoint, since the filter content wraps differently
+    }, [appliedFilters, isMedium]);
 
     if (!needExpandButton) return (<></>);
 
