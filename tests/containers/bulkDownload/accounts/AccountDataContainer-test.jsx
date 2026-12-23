@@ -6,77 +6,69 @@
  */
 
 import React from 'react';
-import { mockProps } from "../mockData";
-import { render, waitFor } from '../../../testResources/test-utils';
-import * as BulkDownloadHelper from '../../../../src/js/helpers/bulkDownloadHelper';
-import { AccountDataContainer } from "../../../../src/js/containers/bulkDownload/accounts/AccountDataContainer";
-import AccountDataContent from "../../../../src/js/components/bulkDownload/accounts/AccountDataContent";
-import { mockApiCall } from "../../../testResources/mockApiHelper";
+import { createStore } from 'redux';
 
-const mockBulkDownload = mockProps.bulkDownload;
-mockApiCall(BulkDownloadHelper, 'requestAgenciesList', { response: "42" });
+import { render, act } from '../../../testResources/test-utils';
+import reducer from '../../../../src/js/redux/reducers/index';
+import AccountDataContainer from '../../../../src/js/containers/bulkDownload/accounts/AccountDataContainer';
+import AccountDataContent from '../../../../src/js/components/bulkDownload/accounts/AccountDataContent';
 
 jest.mock('../../../../src/js/components/bulkDownload/accounts/AccountDataContent', () => jest.fn(() => null));
-jest.mock('../../../../src/js/helpers/bulkDownloadHelper');
+
+// the props most recently passed to the (mocked) presentational component
+const latestProps = () => AccountDataContent.mock.calls[AccountDataContent.mock.calls.length - 1][0];
+
+const setup = () => {
+    const store = createStore(reducer);
+    const dispatch = jest.spyOn(store, 'dispatch');
+    const clickedDownload = jest.fn();
+
+    render(<AccountDataContainer clickedDownload={clickedDownload} />, { store });
+
+    return { store, dispatch, clickedDownload };
+};
 
 beforeEach(() => {
     jest.clearAllMocks();
 });
 
-const mockADCContainerProps = {
-    updateDownloadFilter: jest.fn(),
-    clearDownloadFilters: jest.fn(),
-    bulkDownload: mockBulkDownload,
-    clickedDownload: jest.fn(),
-    setDefCodes: jest.fn()
-};
+describe('AccountDataContainer', () => {
+    it('passes the accounts redux state and clickedDownload to the content component', () => {
+        const { store, clickedDownload } = setup();
 
-describe('AccountDataContainer tests', () => {
-    it('populates the agency list', () => {
-        const mockAgencyResponse = {
-            promise: new Promise((resolve) => {
-                process.nextTick(() => (
-                    resolve({
-                        data: {
-                            agencies: {
-                                cfo_agencies: 'stuff',
-                                other_agencies: 'other stuff'
-                            }
-                        }
-                    })
-                ));
-            })
-        };
+        expect(latestProps().accounts).toBe(store.getState().bulkDownload.accounts);
+        expect(latestProps().clickedDownload).toBe(clickedDownload);
+    });
 
-        const mockBudgetResponse = {
-            promise: new Promise((resolve) => {
-                process.nextTick(() => {
-                    resolve({
-                        data: {
-                            results: [
-                                {
-                                    budget_function_code: '300',
-                                    budget_function_title: 'Mock Budget Function'
-                                }
-                            ]
-                        }
-                    });
-                });
-            })
-        };
+    it('does not fetch or pass down list data (the filters own their requests)', () => {
+        setup();
 
-        const spyAgency = jest.spyOn(BulkDownloadHelper, 'requestAgenciesList')
-            .mockReturnValueOnce(mockAgencyResponse);
-        const spyBudget = jest.spyOn(BulkDownloadHelper, 'requestBudgetFunctionList').mockReturnValueOnce(mockBudgetResponse);
+        expect(latestProps()).not.toHaveProperty('agencies');
+        expect(latestProps()).not.toHaveProperty('budgetFunctions');
+        expect(latestProps()).not.toHaveProperty('federalAccounts');
+    });
 
-        render(<AccountDataContainer {...mockADCContainerProps} />);
+    it('updateFilter dispatches an accounts-scoped filter update', () => {
+        const { store, dispatch } = setup();
 
-        return waitFor(() => {
-            expect(spyAgency).toHaveBeenCalledTimes(1);
-            expect(spyBudget).toHaveBeenCalledTimes(1);
-            expect(AccountDataContent).toHaveBeenCalledTimes(2);
-            // this api call happens three times, with the successful call only being on the third and final call
-            expect(AccountDataContent).toMatchSnapshot();
+        act(() => latestProps().updateFilter('agency', { id: '123', name: 'Agency 1' }));
+
+        expect(dispatch).toHaveBeenCalledWith({
+            type: 'UPDATE_DOWNLOAD_FILTER',
+            dataType: 'accounts',
+            name: 'agency',
+            value: { id: '123', name: 'Agency 1' }
         });
+        expect(store.getState().bulkDownload.accounts.agency).toEqual({ id: '123', name: 'Agency 1' });
+    });
+
+    it('clearAccountFilters resets the accounts filters', () => {
+        const { store, dispatch } = setup();
+        act(() => latestProps().updateFilter('agency', { id: '123', name: 'Agency 1' }));
+
+        act(() => latestProps().clearAccountFilters());
+
+        expect(dispatch).toHaveBeenCalledWith({ type: 'CLEAR_DOWNLOAD_FILTERS', dataType: 'accounts' });
+        expect(store.getState().bulkDownload.accounts.agency).toEqual({ id: '', name: 'Select an Agency' });
     });
 });
