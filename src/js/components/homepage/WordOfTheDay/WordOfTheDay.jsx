@@ -3,127 +3,130 @@
  * Created by Brian Petway 08/22/22
  */
 
-import React, { useEffect, useState } from 'react';
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import React, { useMemo } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { CardContainer, CardBody, CardButton } from 'data-transparency-ui';
-import { useLocation } from "react-router";
-import { useQuery } from "@tanstack/react-query";
-import { fetchAllTerms } from "helpers/glossaryHelper";
+import useRequestGlossaryTerms from 'hooks/useRequestGlossaryTerms';
 import Analytics from '../../../helpers/analytics/Analytics';
-import { LoadingWrapper } from "../../sharedComponents/Loading";
-import ErrorWordOfTheDay from "./ErrorWordOfTheDay";
+import { LoadingWrapper } from '../../sharedComponents/Loading';
+import ErrorWordOfTheDay from './ErrorWordOfTheDay';
 import { showSlideout } from '../../../helpers/slideoutHelper';
 
+// Please note before adding terms to this list, verify the term exactly matches the term returned from /v2/references/glossary
+const glossaryTerms = [
+    'Account Balance (File A)',
+    'Account Breakdown by Award (File C)',
+    'Account Breakdown by Program Activity & Object Class (File B)',
+    'Action Date',
+    'Appropriation',
+    'Assistance Listings (CFDA Program)',
+    'Award',
+    'Award Type',
+    'Awards Data (File D)',
+    'Budget Authority',
+    'Budget Function',
+    'Budgetary Resources',
+    'Contract',
+    'Deobligation',
+    'Direct Loan',
+    'Direct Payment',
+    'Disaster Emergency Fund Code (DEFC)',
+    'Face Value of Loan',
+    'FAIN',
+    'Federal Account',
+    'Federal Action Obligation',
+    'Financial Assistance',
+    'Fiscal Year (FY)',
+    'Funding Opportunity Number',
+    'Grant',
+    'Indefinite Delivery Vehicle (IDV)',
+    'Insurance',
+    'Loan',
+    'Loan Subsidy Cost',
+    'Multiple Recipients',
+    'NAICS',
+    'National Interest Action (NIA)',
+    'Object Class',
+    'Obligation',
+    'Other Budgetary Resources',
+    'Outlay',
+    'Period of Performance Current End Date',
+    'Period of Performance Potential End Date',
+    'Period of Performance Start Date',
+    'Potential Award Amount',
+    'Primary Place of Performance',
+    'Prime Award',
+    'Prime Recipient',
+    'Procurement Instrument Identifier (PIID)',
+    'Product or Service Code (PSC)',
+    'Program Activity',
+    'Recipient',
+    'Recipient Location',
+    'Recipient/Business Types',
+    'Redacted Due to PII',
+    'Set Aside Type',
+    'Spending',
+    'Sub-Award',
+    'Submission Period',
+    'Sub-Recipient',
+    'Transaction',
+    'Treasury Account Symbol (TAS)',
+    'Unique Entity Identifier (UEI)',
+    'Unlinked Award',
+    'Unobligated Balance',
+    'URI'
+];
+
+const dateDataMapper = {
+    0: { startingIndex: 31 },
+    1: { startingIndex: 0 },
+    2: { startingIndex: 31 },
+    3: { startingIndex: 0 },
+    4: { startingIndex: 31 },
+    5: { startingIndex: 0 },
+    6: { startingIndex: 31 },
+    7: { startingIndex: 31 },
+    8: { startingIndex: 0 },
+    9: { startingIndex: 31 },
+    10: { startingIndex: 0 },
+    11: { startingIndex: 31 }
+};
+
+// Shortened headlines for terms that are too long to display as-is
+const shortenedTerms = {
+    'Account Balance (File A)': 'File A',
+    'Account Breakdown by Award (File C)': 'File C',
+    'Account Breakdown by Program Activity & Object Class (File B)': 'File B',
+    'Period of Performance Current End Date': 'Current End Date',
+    'Period of Performance Potential End Date': 'Potential End Date',
+    'Period of Performance Start Date': 'Start Date',
+    'Procurement Instrument Identifier (PIID)': 'PIID'
+};
+
 const WordOfTheDay = () => {
-    const [noResults, setNoResults] = useState(false);
-    const [term, setTerm] = useState('');
-    const [changedTerm, setChangedTerm] = useState('');
-    const [definition, setDefinition] = useState('');
-    const [glossary, setGlossary] = useState('');
-    const [glossarySlug, setGlossarySlug] = useState('');
-    const { pathname, search } = useLocation();
-    const [currentMonth, setCurrentMonth] = useState(-1);
-    const [currentDate, setCurrentDate] = useState(-1);
+    const { data: allTerms, isLoading: loading, error } = useRequestGlossaryTerms();
 
-    // Please note before adding terms to this list, verify the term exactly matches the term returned from /v2/references/glossary
-    const glossaryTerms = ["Account Balance (File A)",
-        "Account Breakdown by Award (File C)",
-        "Account Breakdown by Program Activity & Object Class (File B)",
-        "Action Date",
-        "Appropriation",
-        "Assistance Listings (CFDA Program)",
-        "Award",
-        "Award Type",
-        "Awards Data (File D)",
-        "Budget Authority",
-        "Budget Function",
-        "Budgetary Resources",
-        "Contract",
-        "Deobligation",
-        "Direct Loan",
-        "Direct Payment",
-        "Disaster Emergency Fund Code (DEFC)",
-        "Face Value of Loan",
-        "FAIN",
-        "Federal Account",
-        "Federal Action Obligation",
-        "Financial Assistance",
-        "Fiscal Year (FY)",
-        "Funding Opportunity Number",
-        "Grant",
-        "Indefinite Delivery Vehicle (IDV)",
-        "Insurance",
-        "Loan",
-        "Loan Subsidy Cost",
-        "Multiple Recipients",
-        "NAICS",
-        "National Interest Action (NIA)",
-        "Object Class",
-        "Obligation",
-        "Other Budgetary Resources",
-        "Outlay",
-        "Period of Performance Current End Date",
-        "Period of Performance Potential End Date",
-        "Period of Performance Start Date",
-        "Potential Award Amount",
-        "Primary Place of Performance",
-        "Prime Award",
-        "Prime Recipient",
-        "Procurement Instrument Identifier (PIID)",
-        "Product or Service Code (PSC)",
-        "Program Activity",
-        "Recipient",
-        "Recipient Location",
-        "Recipient/Business Types",
-        "Redacted Due to PII",
-        "Set Aside Type",
-        "Spending",
-        "Sub-Award",
-        "Submission Period",
-        "Sub-Recipient",
-        "Transaction",
-        "Treasury Account Symbol (TAS)",
-        "Unique Entity Identifier (UEI)",
-        "Unlinked Award",
-        "Unobligated Balance",
-        "URI"];
-
-    const dateDataMapper = {
-        0: { startingIndex: 31 },
-        1: { startingIndex: 0 },
-        2: { startingIndex: 31 },
-        3: { startingIndex: 0 },
-        4: { startingIndex: 31 },
-        5: { startingIndex: 0 },
-        6: { startingIndex: 31 },
-        7: { startingIndex: 31 },
-        8: { startingIndex: 0 },
-        9: { startingIndex: 31 },
-        10: { startingIndex: 0 },
-        11: { startingIndex: 31 }
-    };
-
-    const selectWordOfTheDay = () => {
+    // the word of the day is fixed for the lifetime of the component
+    const term = useMemo(() => {
         const d = new Date();
-        setCurrentDate(d.getUTCDate());
-        setCurrentMonth(d.getUTCMonth());
-    };
-
-    const {
-        data: allTerms, isSuccess: allTermsSuccess, isLoading: loading, error
-    } = useQuery({
-        queryKey: ['allGlossaryTerms'],
-        queryFn: () => fetchAllTerms().promise,
-        staleTime: 60000
-    });
-
-    useEffect(() => {
-        if (allTerms && allTermsSuccess) {
-            selectWordOfTheDay();
-            setGlossary(allTerms.data.results);
+        const currentDate = d.getUTCDate();
+        const currentMonth = d.getUTCMonth();
+        let index = dateDataMapper[currentMonth]?.startingIndex + currentDate;
+        if (index >= glossaryTerms.length) {
+            index = currentDate;
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [allTerms, allTermsSuccess]);
+        return glossaryTerms[index];
+    }, []);
+
+    const glossaryEntry = useMemo(() => {
+        const normalizedTerm = term?.trim().toLowerCase();
+        return allTerms.find((value) => value.term?.trim().toLowerCase() === normalizedTerm);
+    }, [allTerms, term]);
+
+    const noResults = !glossaryEntry;
+    const definition = glossaryEntry?.plain ?? '';
+    const glossarySlug = glossaryEntry?.slug ?? '';
+    const headline = shortenedTerms[term] ?? term;
 
     const readMoreAction = () => {
         Analytics.event({
@@ -135,57 +138,6 @@ const WordOfTheDay = () => {
         showSlideout('glossary', { url: glossarySlug });
     };
 
-    useEffect(() => {
-        if (currentDate > -1 && currentMonth > -1) {
-            let index = dateDataMapper[currentMonth]?.startingIndex + currentDate;
-            if (index >= glossaryTerms.length) {
-                index = currentDate;
-            }
-            setTerm(glossaryTerms[index]);
-        }
-    }, [currentDate, currentMonth, dateDataMapper, glossaryTerms]);
-
-    useEffect(() => {
-        let found = false;
-        if (glossary && term) {
-            for (const value of glossary) {
-                if (value.term?.trim().toLowerCase() === term?.trim().toLowerCase()) {
-                    setGlossarySlug(value.slug);
-                    found = true;
-                    setNoResults(false);
-                    setDefinition(value.plain);
-                }
-            }
-        }
-        if (!found) {
-            setNoResults(true);
-        }
-
-        if (term === "Account Balance (File A)") {
-            setChangedTerm("File A");
-        }
-        else if (term === "Account Breakdown by Award (File C)") {
-            setChangedTerm("File C");
-        }
-        else if (term === "Account Breakdown by Program Activity & Object Class (File B)") {
-            setChangedTerm("File B");
-        }
-        else if (term === "Period of Performance Current End Date") {
-            setChangedTerm("Current End Date");
-        }
-        else if (term === "Period of Performance Potential End Date") {
-            setChangedTerm("Potential End Date");
-        }
-        else if (term === "Period of Performance Start Date") {
-            setChangedTerm("Start Date");
-        }
-        else if (term === "Procurement Instrument Identifier (PIID)") {
-            setChangedTerm("PIID");
-        }
-
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [glossary, pathname, search, term, currentDate, currentMonth]);
-
     return (
         <section className="word-of-the-day__section">
             <div className="word-of-the-day__heading">
@@ -195,11 +147,10 @@ const WordOfTheDay = () => {
                 <span>Word of the Day</span>
             </div>
             <CardContainer variant="outline" fill="#1a4480">
-                {/* eslint-disable-next-line no-nested-ternary */}
                 {!loading && !noResults && !error ?
                     (
                         <>
-                            <div className="word-of-the-day__headline">{changedTerm === "" ? term : changedTerm}</div>
+                            <div className="word-of-the-day__headline">{headline}</div>
                             <div className="word-of-the-day__divider" />
                             <CardBody customClassName="word-of-the-day__body">
                                 <>
