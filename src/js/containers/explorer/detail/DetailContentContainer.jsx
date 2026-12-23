@@ -34,6 +34,50 @@ const trackSpendingEvent = ({
     ...(label ? { label } : {})
 });
 
+const buildRootRequest = (rootType, fy, period) => ({
+    requestObj: { within: 'root', subdivision: rootType },
+    rootLocal: true,
+    rewind: false,
+    // at the root level, ignore all filters except for the root (and quarter is never sent)
+    params: { type: rootType, filters: { fy, period } }
+});
+
+const parseRootResults = ({ results, end_date: endDate }) => ({
+    // save the data as an Immutable object for easy change comparison within the treemap
+    data: new List(results),
+    lastUpdate: endDate,
+    isTruncated: false // root will never be truncated
+});
+
+const parseResults = ({ total, results, end_date: endDate }, request) => {
+    let truncated = false;
+    let parsedResults = truncateDataForTreemap(results);
+
+    if (request.subdivision === 'award') {
+        // link to award page using new human legible id
+        parsedResults = parsedResults.map(
+            (obj) => ({ ...obj, id: encodeURIComponent(obj.generated_unique_award_id) })
+        );
+    }
+
+    if (request.subdivision === 'award' || request.subdivision === 'recipient') {
+        truncated = results.length > 500;
+    }
+
+    if (truncated) {
+        parsedResults = appendCellForDataOutsideTree(
+            parsedResults, total, request.subdivision
+        )
+            .sort((a, b) => b.amount - a.amount);
+    }
+
+    return {
+        data: new List(parsedResults),
+        lastUpdate: endDate,
+        isTruncated: truncated
+    };
+};
+
 const propTypes = {
     showTooltip: PropTypes.func,
     hideTooltip: PropTypes.func,
@@ -55,13 +99,41 @@ const DetailContentContainer = ({
     const [transitionSteps, setTransitionSteps] = useState(0);
     const [isTruncated, setIsTruncated] = useState(false);
     const [transition, setTransition] = useState('');
-    const [requestObj, setRequestObject] = useState({});
-    const [rootLocal, setRootLocal] = useState(true);
-    const [rewind, setRewind] = useState(false);
-    const [params, setParams] = useState({});
+    const [requestState, setRequestState] = useState(
+        () => buildRootRequest(root, fy, period)
+    );
+    const {
+        requestObj, rootLocal, rewind, params
+    } = requestState;
+
+    // when the root, FY or period changes, restart from a fresh root request
+    // (adjusting state during render instead of in an effect)
+    const rootKey = `${root}|${fy}|${quarter}|${period}`;
+    const [prevRootKey, setPrevRootKey] = useState(rootKey);
+    if (prevRootKey !== rootKey) {
+        setPrevRootKey(rootKey);
+        setRequestState(buildRootRequest(root, fy, period));
+    }
+
     const {
         data: fetchData, loading
     } = useFetchBreakdown(params);
+
+    // when new results arrive (or the request changes), derive the display state
+    const [syncedInputs, setSyncedInputs] = useState({ fetchData: null, requestState: null });
+    if (syncedInputs.fetchData !== fetchData || syncedInputs.requestState !== requestState) {
+        setSyncedInputs({ fetchData, requestState });
+        if (fetchData?.results.length > 0) {
+            const parsed = rootLocal ?
+                parseRootResults(fetchData) :
+                parseResults(fetchData, requestObj);
+            setData(parsed.data);
+            setLastUpdate(parsed.lastUpdate);
+            setIsTruncated(parsed.isTruncated);
+            // if there is going to be a transition, trigger the exit animation
+            setTransition(transitionSteps !== 0 ? 'start' : '');
+        }
+    }
 
     const setActive = (state) => dispatch(setExplorerActive(state));
     const overwriteTrail = (state) => dispatch(overwriteExplorerTrail(state));
@@ -70,170 +142,47 @@ const DetailContentContainer = ({
     // TODO: Move setExplorerPeriod down to child component? It's not used in this component
     const setPeriod = (state) => dispatch(setExplorerPeriod(state));
 
-    const parseRootData = ({ total, results, end_date: endDate }) => {
-        // build the active screen root object
-        const activeScreen = {
-            total,
-            within: 'root',
-            subdivision: root
-        };
-
-        // update the trail to consist of only this screen (since we are at the root, there cannot
-        // be anything else in the trail)
-        const explorerTrail = [
+    const updateStoreForRoot = ({ total }) => {
+        // at the root, the trail consists of only this screen
+        overwriteTrail([
             {
-                total,
-                within: 'root',
-                subdivision: root,
-                title: '',
-                id: ''
+                total, within: 'root', subdivision: root, title: '', id: ''
             }
-        ];
-
-        overwriteTrail(explorerTrail);
-
+        ]);
         resetTable();
-
-        const updateState = () => {
-            setData(new List(results));
-            setLastUpdate(endDate);
-            setIsTruncated(false);
-        };
-
-        if (transitionSteps !== 0) {
-            // there is going to be a transition, so trigger the exit animation
-            // then, 250ms later (after the exit animation completes), apply the props and state
-            // so the entry animation occurs with the new data
-            setTransition('start');
-
-            setActive(activeScreen);
-            // save the data as an Immutable object
-            // for easy change comparison within the treemap
-            updateState();
-        }
-        else {
-            // there are no transition steps, so apply changes immediately
-            setActive(activeScreen);
-
-            // save the data as an Immutable object for easy change comparison within
-            // the treemap
-            updateState();
-            setTransition('');// root will never be truncated
-        }
+        setActive({ total, within: 'root', subdivision: root });
     };
 
-    const parseData = ({ total, results, end_date: endDate }, request, isRewind) => {
-        let truncated = false;
-        let parsedResults = truncateDataForTreemap(results);
-
-        if (request.subdivision === 'award') {
-            // link to award page using new human legible id
-            parsedResults = parsedResults.map(
-                (obj) => ({ ...obj, id: encodeURIComponent(obj.generated_unique_award_id) })
-            );
-        }
-
-        if (request.subdivision === 'award' || request.subdivision === 'recipient') {
-            truncated = results.length > 500;
-        }
-
-        if (truncated) {
-            parsedResults = appendCellForDataOutsideTree(
-                parsedResults, total, request.subdivision
-            )
-                .sort((a, b) => b.amount - a.amount);
-        }
-        // build the trail item of the last applied filter using the request object
-        const trailItem = Object.assign({}, request, {
-            total
-        });
-
-        // add it to the sidebar trail, but only if the "within" value has changed
-        // otherwise, we're simply cutting the data up in a different way (ie, only the subdivision
-        // unit has changed), so we shouldn't add anything to the trail.
-        // Also, if the data load was part of a rewind operation (going back up the path via
-        // the sidebar), the sidebar is already rendered with the correct items, so don't add
-        // anything
+    const updateStoreForLevel = ({ total }, request, isRewind) => {
+        // add to the sidebar trail only if the "within" value has changed, and not on a rewind
+        // (the sidebar is already rendered with the correct items then)
         if (request.within !== active.within && !isRewind) {
-            addTrail(trailItem);
+            addTrail(Object.assign({}, request, { total }));
         }
 
         // update the active screen within and subdivision values using the request object
-        const activeScreen = {
+        setActive({
             total,
             within: request.within,
             subdivision: request.subdivision,
             accountNumber: request.accountNumber || ''
-        };
-
-        const updateState = () => {
-            setIsTruncated(truncated);
-            setData(new List(parsedResults));
-            setLastUpdate(endDate);
-        };
-
-        if (transitionSteps !== 0) {
-            // there is going to be a transition, so trigger the exit animation
-            // then, 250ms later (after the exit animation completes), apply the props and state
-            // so the entry animation occurs with the new data
-            setTransition('start');
-
-            // save the data as an Immutable object for
-            // easy change comparison within the treemap
-            setActive(activeScreen);
-            updateState();
-        }
-        else {
-            // no animation required if there are 0 transition steps
-            setActive(activeScreen);
-
-            // save the data as an Immutable object for easy change comparison within the treemap
-            updateState();
-            setTransition('');
-        }
+        });
 
         trackSpendingEvent({ event: 'Data Type', action: request.subdivision });
     };
 
     useEffect(() => {
         if (fetchData?.results.length > 0) {
-            if (rootLocal) parseRootData(fetchData);
-            else parseData(fetchData, requestObj, rewind);
+            if (rootLocal) updateStoreForRoot(fetchData);
+            else updateStoreForLevel(fetchData, requestObj, rewind);
         }
         // eslint-disable-next-line
-    }, [rootLocal, fetchData, params, rewind, requestObj]);
-
-    const prepareRootRequest = (rootType, newFy, newQuarter, newPeriod) => {
-        // we need to make a root request
-        // at the root level, ignore all filters except for the root
-        // in fact, just to be safe, let's overwrite the filter props
-        const resetFilters = { fy: newFy, quarter: newQuarter, period: newPeriod };
-
-        delete resetFilters.quarter;
-
-        setRequestObject({ within: 'root', subdivision: rootType });
-        setRootLocal(true);
-        setRewind(false);
-        setParams({ type: rootType, filters: resetFilters });
-
-        // log the analytics event for a Spending Explorer starting point
-        trackSpendingEvent({ event: 'Starting Point', action: rootType });
-    };
+    }, [fetchData, requestState]);
 
     useEffect(() => {
-        prepareRootRequest(
-            root,
-            fy,
-            quarter,
-            period
-        );
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [
-        root,
-        fy,
-        quarter,
-        period
-    ]);
+        // log the analytics event for a Spending Explorer starting point
+        trackSpendingEvent({ event: 'Starting Point', action: root });
+    }, [root, fy, quarter, period]);
 
     const goDeeper = (id, {
         name, id: dataId, account_number: accountNumber, link
@@ -312,16 +261,16 @@ const DetailContentContainer = ({
 
         setTransitionSteps(1);
 
-        setRequestObject(request);
-        setRootLocal(false);
-        setRewind(false);
-        setParams((prevState) =>
-            ({
-                ...prevState,
+        setRequestState((prevState) => ({
+            requestObj: request,
+            rootLocal: false,
+            rewind: false,
+            params: {
+                ...prevState.params,
                 type: request.subdivision,
-                filters: Object.assign({}, prevState.filters, newFilter)
-            })
-        );
+                filters: Object.assign({}, prevState.params.filters, newFilter)
+            }
+        }));
 
         trackSpendingEvent({
             event: 'Drilldown', action: filterBy, label: `${name} - ${dataId}`
@@ -344,10 +293,12 @@ const DetailContentContainer = ({
         resetTable();
         setTransitionSteps(0);
 
-        setRequestObject(request);
-        setRootLocal(false);
-        setRewind(false);
-        setParams((prevState) => ({ ...prevState, type }));
+        setRequestState((prevState) => ({
+            requestObj: request,
+            rootLocal: false,
+            rewind: false,
+            params: { ...prevState.params, type }
+        }));
     };
 
     const rewindToFilter = (index) => {
@@ -364,7 +315,8 @@ const DetailContentContainer = ({
         if (index === 0) {
             // we are going all the way back to the start
             setTransitionSteps(steps);
-            prepareRootRequest(root, fy, quarter, period);
+            setRequestState(buildRootRequest(root, fy, period));
+            trackSpendingEvent({ event: 'Starting Point', action: root });
             return;
         }
 
@@ -404,10 +356,12 @@ const DetailContentContainer = ({
 
         delete newFilters.quarter;
 
-        setRequestObject(selectedTrailItem);
-        setRootLocal(isRoot);
-        setRewind(true);
-        setParams({ type: selectedTrailItem.subdivision, filters: newFilters });
+        setRequestState({
+            requestObj: selectedTrailItem,
+            rootLocal: isRoot,
+            rewind: true,
+            params: { type: selectedTrailItem.subdivision, filters: newFilters }
+        });
     };
 
     const goToUnreported = (d) => {

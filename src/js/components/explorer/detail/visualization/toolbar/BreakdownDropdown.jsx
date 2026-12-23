@@ -3,7 +3,7 @@
  * Created by Kevin Li 8/17/17
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useNavigate } from 'react-router';
@@ -25,8 +25,6 @@ const propTypes = {
 
 const BreakdownDropdown = (props) => {
     const [expanded, setExpanded] = useState(false);
-    const [options, setOptions] = useState([]);
-    const [active, setActive] = useState(null);
     const history = useNavigate();
 
     const wrapperRef = useRef(null);
@@ -37,67 +35,40 @@ const BreakdownDropdown = (props) => {
         }
     });
 
-    const prepareOptions = () => {
-        let tempOptions;
-        let tempActive = props.root;
+    const { options, active } = useMemo(() => {
         if (props.isRoot) {
             // we're at the root level, so populate the full list
-            tempOptions = rootScopes;
-        }
-        else {
-            // we're not at the root, so we need to determine our current position in the tree using
-            // the last filter that was applied
-            const optionTree = dropdownScopes[props.root];
-
-            const lastTrailItem = props.trail[props.trail.length - 1];
-            const lastFilter = lastTrailItem.subdivision;
-
-            const currentIndex = Math.min(optionTree.indexOf(lastFilter),
-                optionTree.length - 1);
-            const accountDepth = optionTree.indexOf('federal_account');
-            const programActivityIndex = optionTree.indexOf('program_activity');
-
-            // Check if at or above the Federal Account level
-            if (currentIndex <= accountDepth) {
-                if (programActivityIndex !== -1) {
-                    // remove program activity from the options
-                    optionTree.splice(programActivityIndex, 1);
-                }
-            }
-
-            tempOptions = optionTree.slice(currentIndex);
-
-            tempActive = props.active.subdivision;
+            return { options: rootScopes, active: props.root };
         }
 
-        setOptions(tempOptions);
-        setActive(tempActive);
-    };
+        // we're not at the root, so we need to determine our current position in the tree using
+        // the last filter that was applied
+        const optionTree = dropdownScopes[props.root];
+        const lastTrailItem = props.trail[props.trail.length - 1];
+        const lastFilter = lastTrailItem.subdivision;
+
+        const currentIndex = Math.min(optionTree.indexOf(lastFilter),
+            optionTree.length - 1);
+        const accountDepth = optionTree.indexOf('federal_account');
+
+        // at or above the Federal Account level, hide program activity
+        // (filter, not splice, so the shared dropdownScopes array is never mutated)
+        const visibleTree = currentIndex <= accountDepth ? 
+            optionTree.filter((scope) => scope !== 'program_activity') :
+            optionTree;
+
+        return {
+            options: visibleTree.slice(currentIndex),
+            active: props.active.subdivision
+        };
+    }, [props.isRoot, props.root, props.trail, props.active]);
 
     useEffect(() => {
-        prepareOptions(props);
+        if (!expanded) return undefined;
+        document.addEventListener('mousedown', handleClickOutside);
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
-        /* eslint-disable react-hooks/exhaustive-deps */
-    }, []);
-
-    useEffect(() => {
-        prepareOptions(props);
-
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-        /* eslint-disable react-hooks/exhaustive-deps */
-    }, [props.active, props.root, props.isRoot]);
-
-    useEffect(() => {
-        if (expanded) {
-            document.addEventListener('mousedown', handleClickOutside);
-        }
-        else {
-            document.removeEventListener('mousedown', handleClickOutside);
-        }
         /* eslint-disable react-hooks/exhaustive-deps */
     }, [expanded]);
 
