@@ -13,12 +13,14 @@ const useAccountSearchOperation = (group, id, page, categoryScope) => {
     const programActivityOptions = useSelector((state) => state.account.filterOptions.programActivity);
 
     const filterParams = useMemo(() => {
+        // fromState translates ids through the exchange built from these options, so they must
+        // be populated before the params are built
+        if (!programActivityOptions) return [];
+
         const filters = new AccountSearchOperation(id);
         filters.fromState(reduxFilters);
         // plain, serializable params keep the query key stable and reflect every applied filter
         return filters.toParams();
-        // programActivityOptions is not read directly, but fromState translates ids through its exchange
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [reduxFilters, id, programActivityOptions]);
 
     const { data, isError, isLoading } = useQuery({
@@ -57,7 +59,7 @@ const useAccountSearchOperation = (group, id, page, categoryScope) => {
             const adjustedValue = parseFloat(item.aggregate);
 
             labelSeries.push(item[labelField]);
-            dataSeries.push(parseFloat(adjustedValue));
+            dataSeries.push(adjustedValue);
 
             const description = `Obligated balance for ${item[labelField]}: \
 ${formatMoney(adjustedValue)}`;
