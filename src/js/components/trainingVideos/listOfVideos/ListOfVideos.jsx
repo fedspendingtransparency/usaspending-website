@@ -3,58 +3,44 @@
  * Created by Brian Petway 12/05/22
  */
 
-import React, { useState, useEffect, useRef } from 'react';
-import PropTypes from "prop-types";
+import React, { useState, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
+import { FlexGridRow, FlexGridCol, Picker } from 'data-transparency-ui';
 import { showTrainingVideoModal } from 'redux/actions/modal/modalActions';
-import { FlexGridRow, FlexGridCol, Picker } from "data-transparency-ui";
 import VideoCard from '../videoCard/VideoCard';
 
-const propTypes = {
-    videos: PropTypes.array
+const propTypes = { videos: PropTypes.array };
+
+// a missing or invalid date would otherwise make the comparator return NaN
+const toTime = (date) => Date.parse(date) || 0;
+const toNumber = (n) => Number(n) || 0;
+
+const SORTS = {
+    Newest: (a, b) => toTime(b._publishedAt) - toTime(a._publishedAt),
+    Oldest: (a, b) => toTime(a._publishedAt) - toTime(b._publishedAt),
+    Shortest: (a, b) => toNumber(a.durationInSecs) - toNumber(b.durationInSecs),
+    Longest: (a, b) => toNumber(b.durationInSecs) - toNumber(a.durationInSecs)
 };
 
-const ListOfVideos = ({ videos }) => {
+// Picker's default sort moves the selected option first, then orders alphabetically;
+// keep the options in the order they're declared instead
+const keepOptionOrder = () => 0;
+
+const ListOfVideos = ({ videos = [] }) => {
     const dispatch = useDispatch();
-    const [sortOrder, setSortOrder] = useState();
-    const [videoList, setVideoList] = useState(videos);
-    const originalVideoList = videos;
-    const prevSortRef = useRef();
+    const [sortOrder, setSortOrder] = useState('Newest');
 
-    useEffect(() => {
-        setSortOrder("Newest");
-    }, []);
+    const videoList = useMemo(
+        () => [...videos].sort(SORTS[sortOrder]),
+        [videos, sortOrder]
+    );
 
-    useEffect(() => {
-        const tmpVideos = [...originalVideoList];
-        if (prevSortRef.current === sortOrder) {
-            return;
-        }
-
-        prevSortRef.current = sortOrder;
-        if (sortOrder === "Newest") {
-            tmpVideos.sort((a, b) => new Date(b._publishedAt) - new Date(a._publishedAt));
-        }
-
-        if (sortOrder === "Oldest") {
-            tmpVideos.sort((a, b) => new Date(a._publishedAt) - new Date(b._publishedAt));
-        }
-
-        if (sortOrder === "Longest") {
-            tmpVideos.sort((a, b) => new Date(b.durationInSecs) - new Date(a.durationInSecs));
-        }
-
-        if (sortOrder === "Shortest") {
-            tmpVideos.sort((a, b) => new Date(a.durationInSecs) - new Date(b.durationInSecs));
-        }
-
-        setVideoList(tmpVideos);
-    }, [originalVideoList, sortOrder]);
-
-    const sortBy = () => {
-        const tmpVideos = [...originalVideoList];
-        tmpVideos.sort((a, b) => b.value > a.value);
-    };
+    const options = Object.keys(SORTS).map((name, i) => ({
+        name,
+        value: i,
+        onClick: () => setSortOrder(name)
+    }));
 
     return (
         <section className="list-of-videos__section">
@@ -64,35 +50,8 @@ const ListOfVideos = ({ videos }) => {
                         <div className="video-sort-label">Sort By: </div>
                         <Picker
                             className="video-sort-list"
-                            sortFn={sortBy}
-                            options={[{
-                                name: 'Newest',
-                                value: '0',
-                                onClick: () => {
-                                    setSortOrder("Newest");
-                                }
-                            },
-                            {
-                                name: 'Oldest',
-                                value: 1,
-                                onClick: () => {
-                                    setSortOrder("Oldest");
-                                }
-                            },
-                            {
-                                name: 'Shortest',
-                                value: 2,
-                                onClick: () => {
-                                    setSortOrder("Shortest");
-                                }
-                            },
-                            {
-                                name: 'Longest',
-                                value: 3,
-                                onClick: () => {
-                                    setSortOrder("Longest");
-                                }
-                            }]}
+                            sortFn={keepOptionOrder}
+                            options={options}
                             dropdownDirection="right"
                             backgroundColor="#ffffff"
                             selectedOption={sortOrder} />
