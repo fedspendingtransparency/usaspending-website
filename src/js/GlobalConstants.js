@@ -23,8 +23,7 @@ const globalConstants = {
     FILES_SERVER_BASE_URL: process.env.FILES_SERVER_BASE_URL || filesServerUrlByEnv[process.env.ENV],
     DUNS_LABEL: 'Legacy ',
     REQUEST_VERSION: '2020-06-01',
-    FEATURED_CONTENT_ROTATION: 'week', // "week" or "sprint"
-    LLM_HEADER_VALUE: local?.localConstants?.LLM_HEADER_VALUE || process.env.X_LLM_API_KEY
+    FEATURED_CONTENT_ROTATION: 'week' // "week" or "sprint"
 };
 
 module.exports = globalConstants;

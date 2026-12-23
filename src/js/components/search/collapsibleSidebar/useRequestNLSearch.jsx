@@ -2,11 +2,14 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useQuery, experimental_streamedQuery as streamedQuery, useQueryClient } from '@tanstack/react-query';
 import GlobalConstants from 'GlobalConstants';
 import Analytics from '../../../helpers/analytics/Analytics';
+import { getSmartAssistKey } from '../../../helpers/smartAssistKey';
+import { revokeSmartAssistAccess } from '../../../hooks/useSmartAssistAccess';
 import { RESPONSE_TYPE } from './NLConstants';
 
-const headers = {
-    'Content-Type': 'application/json',
-    'X-LLM-API-Key': GlobalConstants?.LLM_HEADER_VALUE
+// read per request: the key comes from the visitor's link, so it is not known when this module loads
+const getHeaders = () => {
+    const key = getSmartAssistKey();
+    return key ? { 'Content-Type': 'application/json', 'X-LLM-API-Key': key } : { 'Content-Type': 'application/json' };
 };
 
 const LLM_API = GlobalConstants?.API + 'v2/llm/filter-search/';
@@ -26,6 +29,8 @@ const QUERY_KEY = ['nl-search-stream'];
 // Only the long-lived consumer (the sidebar) should set it, so a returning visit never sees the previous
 // search's stream; short-lived consumers must not, or they would cancel the request they started.
 const useRequestNLSearch = (prompt, method, { cleanupOnUnmount = false } = {}) => {
+    const queryClient = useQueryClient();
+
     // the stream reads the prompt from a ref so a caller can submit a query that
     // hasn't been rendered into `prompt` yet (e.g. the one passed from the homepage hero)
     const promptRef = useRef(prompt);
@@ -44,10 +49,16 @@ const useRequestNLSearch = (prompt, method, { cleanupOnUnmount = false } = {}) =
                 try {
                     const request = await fetch(LLM_API, {
                         method: 'POST',
-                        headers,
+                        headers: getHeaders(),
                         body: JSON.stringify({ query: promptRef.current?.trim() }),
                         signal
                     });
+
+                    if (request.status === 401) {
+                        // the key was revoked or is wrong: drop it so Smart Assist goes away instead of failing again
+                        revokeSmartAssistAccess(queryClient);
+                        throw new Error('Smart Assist access was rejected');
+                    }
 
                     const reader = request.body.getReader();
                     const decoder = new TextDecoder();
@@ -90,8 +101,6 @@ const useRequestNLSearch = (prompt, method, { cleanupOnUnmount = false } = {}) =
     });
 
     // allow cancel api request
-    const queryClient = useQueryClient();
-
     const cancelQuery = useCallback(() => {
         queryClient.cancelQueries({ queryKey: QUERY_KEY })
             .then(() => queryClient.setQueryData(QUERY_KEY, []));

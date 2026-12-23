@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, act, waitFor } from '@testing-library/react';
 
 import useRequestNLSearch from 'components/search/collapsibleSidebar/useRequestNLSearch';
+import { SMART_ASSIST_ACCESS_QUERY_KEY } from 'hooks/useSmartAssistAccess';
 
 const encoder = new TextEncoder();
 
@@ -45,6 +46,7 @@ describe('useRequestNLSearch', () => {
     };
 
     beforeEach(() => {
+        window.sessionStorage.clear();
         signals = [];
         global.fetch = jest.fn((url, opts) => {
             signals.push(opts.signal);
@@ -111,5 +113,47 @@ describe('useRequestNLSearch', () => {
         unmount();
 
         await waitFor(() => expect(client.getQueryCache().find({ queryKey: ['nl-search-stream'] })).toBeUndefined());
+    });
+
+    describe('Smart Assist key', () => {
+        const KEY = 'usaspending-smart-assist-key';
+        const sendRequest = async (client) => {
+            render(
+                <QueryClientProvider client={client}>
+                    <Observer />
+                </QueryClientProvider>
+            );
+            act(() => {
+                observed.fetchNLSearch('awards to Acme');
+            });
+            await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
+        };
+
+        it('sends the key from the session as the X-LLM-API-Key header', async () => {
+            window.sessionStorage.setItem(KEY, 'abc123');
+            await sendRequest(new QueryClient());
+
+            expect(global.fetch.mock.calls[0][1].headers).toEqual({
+                'Content-Type': 'application/json',
+                'X-LLM-API-Key': 'abc123'
+            });
+        });
+
+        it('sends no key header, rather than the text "null", when the visitor has no key', async () => {
+            await sendRequest(new QueryClient());
+
+            expect(global.fetch.mock.calls[0][1].headers).toEqual({ 'Content-Type': 'application/json' });
+        });
+
+        it('forgets the key and revokes access when the API answers 401', async () => {
+            window.sessionStorage.setItem(KEY, 'revoked');
+            global.fetch = jest.fn(() => Promise.resolve({ status: 401 }));
+            const client = new QueryClient();
+            await sendRequest(client);
+
+            await waitFor(() => expect(observed.fetchingError).toBe(true));
+            expect(window.sessionStorage.getItem(KEY)).toBeNull();
+            expect(client.getQueryData(SMART_ASSIST_ACCESS_QUERY_KEY)).toBe(false);
+        });
     });
 });

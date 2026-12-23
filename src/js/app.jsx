@@ -4,6 +4,7 @@ import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-qu
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
 import AppContainer from 'containers/AppContainer';
+import { captureSmartAssistKey } from 'helpers/smartAssistKey';
 import registerIcons from './registerIcons';
 
 /**
@@ -15,6 +16,9 @@ require('core-js');
 require('helpers/rafPolyfill');
 
 registerIcons();
+
+// move a Smart Assist key from the link into the session before the router reads the URL
+captureSmartAssistKey();
 
 // Create a QueryClient instance
 const queryClient = new QueryClient({
