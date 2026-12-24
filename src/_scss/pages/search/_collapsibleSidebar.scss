@@ -257,18 +257,15 @@
       &.response {
         min-height: rem(356);
 
-        // result lines are plain text under "Results:", so drop the icon and start at the heading's edge
+        // result lines are plain text under "Results:", so start at the heading's edge
         .sidebar-icon-item {
           padding: 0 rem(24);
+          margin-top: rem(4);
 
           // the row's own 20px side margin would push the text past the heading
           .icon-row {
             margin-left: 0;
             margin-right: 0;
-          }
-
-          .icon-container {
-            display: none;
           }
         }
 

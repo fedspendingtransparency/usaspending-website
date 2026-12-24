@@ -20,14 +20,17 @@ const NLSidebarSuggestions = ({ suggestions = [], selected, onSelect, labelledBy
     // once one is picked it is the only suggestion left on screen, highlighted.
     // The buttons stay mounted (and the picked one stays focusable, via aria-disabled rather than
     // disabled) so keyboard focus isn't dropped to the page when the list changes.
-    const visible = selected ? suggestions.filter((suggestion) => suggestion === selected) : suggestions;
+    // the original index goes into the key so duplicate suggestion strings can't collide
+    const visible = suggestions
+        .map((suggestion, index) => ({ suggestion, index }))
+        .filter(({ suggestion }) => !selected || suggestion === selected);
 
     return (
         <ul className="sidebar-suggestions" aria-labelledby={labelledBy}>
-            {visible.map((suggestion) => {
+            {visible.map(({ suggestion, index }) => {
                 const isSelected = suggestion === selected;
                 return (
-                    <li key={suggestion}>
+                    <li key={`${suggestion}-${index}`}>
                         <button
                             type="button"
                             className={`sidebar-default-hint${isSelected ? ' selected' : ''}`}
