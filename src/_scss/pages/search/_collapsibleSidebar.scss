@@ -272,12 +272,10 @@
           }
         }
 
-        // on desktop, pull the message box out by its border and padding (rem(17)) so the icon and
+        // pull the message box out by its border and padding (rem(17)) so the icon and
         // text inside line up with the "Progress:" and "Results:" headings
-        @media (min-width: $medium-screen) {
-          .sidebar-message {
-            margin-left: rem(7);
-          }
+        .sidebar-message {
+          margin-left: rem(7);
         }
       }
     }
@@ -316,13 +314,8 @@
       width: 100%;
 
       &.response {
-        // to align response icons in mobile screens.
-        padding: 0 rem(10);
+        padding: 0;
         margin-top: rem(4);
-
-        @media (min-width: $medium-screen) {
-          padding: 0;
-        }
       }
 
       .sidebar-default-hint {
