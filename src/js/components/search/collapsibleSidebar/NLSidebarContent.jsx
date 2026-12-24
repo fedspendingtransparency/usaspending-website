@@ -224,7 +224,7 @@ const NLSidebarContent = ({
                             {isInProgress && <h3 className="sidebar-example">Progress: </h3>}
                             <div className="sidebar-body-row response">
                                 {progressItems.map(renderItem)}
-                                {resultItems.length > 0 && <h3 className="sidebar-example">Results</h3>}
+                                {resultItems.length > 0 && <h3 className="sidebar-example">Results: </h3>}
                                 {resultItems.map(renderItem)}
                             </div>
                         </React.Fragment>

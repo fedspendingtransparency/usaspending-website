@@ -295,9 +295,7 @@
       &.response {
         // to align response icons in mobile screens.
         padding: 0 rem(10);
-        &:first-of-type {
-          margin-top: rem(4);
-        }
+        margin-top: rem(4);
 
         @media (min-width: $medium-screen) {
           padding: 0;
