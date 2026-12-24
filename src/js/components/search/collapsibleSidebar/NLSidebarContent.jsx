@@ -101,7 +101,7 @@ const NLSidebarContent = ({
     const lastItem = responseState.items[responseState.items.length - 1];
     const statusMessage = isSearchActive ? (lastItem?.header ?? lastItem?.label ?? '') : '';
 
-    const renderItem = ({ item, index }) => {
+    const renderItem = ({ item, index }, alignWithHeading = false) => {
         const isComplete = isResponseComplete(item);
         const selectionKey = item.searchId ?? index;
         return (
@@ -114,7 +114,7 @@ const NLSidebarContent = ({
                             onSuggestionClick={(suggestion) => handleSuggestionClick(suggestion, selectionKey)} />
                     ) :
                     (
-                        <div style={{ marginTop: isComplete ? '4px' : '' }}>
+                        <div className={alignWithHeading ? 'sidebar-icon-item' : undefined} style={{ marginTop: isComplete ? '4px' : '' }}>
                             <NLSearchSuggestionsIcon {...item} />
                         </div>
                     )}
@@ -223,9 +223,10 @@ const NLSidebarContent = ({
                         <React.Fragment key={key}>
                             {isInProgress && <h3 className="sidebar-example">Progress: </h3>}
                             <div className="sidebar-body-row response">
-                                {progressItems.map(renderItem)}
+                                {progressItems.map((entry) => renderItem(entry))}
                                 {resultItems.length > 0 && <h3 className="sidebar-example">Results: </h3>}
-                                {resultItems.map(renderItem)}
+                                {/* result lines are plain text aligned with the "Results:" heading */}
+                                {resultItems.map((entry) => renderItem(entry, true))}
                             </div>
                         </React.Fragment>
                     ))}

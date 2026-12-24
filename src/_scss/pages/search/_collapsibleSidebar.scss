@@ -256,6 +256,29 @@
 
       &.response {
         min-height: rem(356);
+
+        // result lines are plain text under "Results:", so drop the icon and start at the heading's edge
+        .sidebar-icon-item {
+          padding: 0 rem(24);
+
+          // the row's own 20px side margin would push the text past the heading
+          .icon-row {
+            margin-left: 0;
+            margin-right: 0;
+          }
+
+          .icon-container {
+            display: none;
+          }
+        }
+
+        // on desktop, pull the message box out by its border and padding (rem(17)) so the icon and
+        // text inside line up with the "Progress:" and "Results:" headings
+        @media (min-width: $medium-screen) {
+          .sidebar-message {
+            margin-left: rem(7);
+          }
+        }
       }
     }
 
