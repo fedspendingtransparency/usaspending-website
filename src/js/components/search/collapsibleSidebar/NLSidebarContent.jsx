@@ -3,24 +3,23 @@
  * Created by Nick Torres 8/28/2026
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
-import { hasSidebarMessage, isResponseComplete } from 'helpers/search/collapsiblesidebarHelper';
+import { isResponseComplete } from 'helpers/search/collapsiblesidebarHelper';
 import NLDefaultHint from './NLDefaultHint';
 import NLSearchButton from './NLSearchButton';
 import NLFeedback from './NLFeedback';
-import NLSearchSuggestionsIcon from '../naturalLanguage/NLSearchSuggestionsIcon';
 import { setIsSearchActive } from '../../../redux/actions/sidebar/sidebarActions';
 import { buildResponseState } from '../../../helpers/search/naturalLanguage/searchResponseHelper';
 import { sanitizeNLInput } from '../../../helpers/search/naturalLanguage/sanitizeNLInput';
 import { NL_INPUT_MAX_CHARS, VARIANT } from './NLConstants';
 import animatedTour from './NLAnimatedTour';
 import Analytics from '../../../helpers/analytics/Analytics';
-import NLSidebarMessage from './NLSidebarMessage';
+import NLSidebarItem from './NLSidebarItem';
 import useFireQueryEvent from '../../../hooks/useFireQueryEvent';
 
-const { BLOCKED } = VARIANT;
+const { BLOCKED, INIT } = VARIANT;
 
 const MAX_CHARS = NL_INPUT_MAX_CHARS;
 
@@ -52,28 +51,64 @@ const NLSidebarContent = ({
         [data]
     );
 
-    const isInProgress = responseState.items.some(({ variant }) => variant !== BLOCKED);
+    // the suggestion picked for a response (by search id, or item index without one); once picked, only that suggestion stays visible
+    const [selections, setSelections] = useState({});
 
-    // Split the streamed items so the "Results" heading can be rendered once, outside the loop.
+    // Group the streamed items by search: selecting a suggestion streams a second search below the first,
+    // and each search gets its own "Progress" and "Results" headings.
     // Keep the original index so React keys stay stable as the stream grows.
-    const indexedItems = responseState.items.map((item, index) => ({ item, index }));
-    const progressItems = indexedItems.filter(({ item }) => !isResponseComplete(item));
-    const resultItems = indexedItems.filter(({ item }) => isResponseComplete(item));
+    const searches = useMemo(() => {
+        const groups = [];
+        responseState.items.forEach((item, index) => {
+            const last = groups[groups.length - 1];
+            if (last && last.searchId === item.searchId) {
+                last.items.push({ item, index });
+            }
+            else {
+                groups.push({ searchId: item.searchId, items: [{ item, index }] });
+            }
+        });
+        return groups.map(({ searchId, items }, groupIndex) => {
+            // a follow up search doesn't repeat "Checking your question"
+            const visible = groupIndex === 0 ?
+                items :
+                items.filter(({ item }) => item.variant !== INIT);
+            return {
+                key: `${searchId ?? 'search'}-${groupIndex}`,
+                isInProgress: visible.some(({ item }) => item.variant !== BLOCKED),
+                progressItems: visible.filter(({ item }) => !isResponseComplete(item)),
+                resultItems: visible.filter(({ item }) => isResponseComplete(item))
+            };
+        });
+    }, [responseState]);
 
-    const renderItem = ({ item, index }) => {
-        const isComplete = isResponseComplete(item);
+    // a suggestion is searched right away and streams below the original search and progress
+    const handleSuggestionClick = (suggestion, selectionKey) => {
+        const query = sanitizeNLInput(suggestion).trim().slice(0, MAX_CHARS);
+        if (!query) return;
+        setSelections((prev) => ({ ...prev, [selectionKey]: suggestion }));
+        startNLSearch(query, { append: true });
+        fireQueryEvent();
+        Analytics.event({
+            category: 'Smart Assist - Refinement',
+            action: 'Suggestion Selected',
+            label: 'side panel'
+        });
+    };
+
+    // what the persistent status region announces: the latest streamed message
+    const lastItem = responseState.items[responseState.items.length - 1];
+    const statusMessage = isSearchActive ? (lastItem?.header ?? lastItem?.label ?? '') : '';
+
+    const renderItem = ({ item, index }, isResult = false) => {
+        const selectionKey = item.searchId ?? index;
         return (
-            <React.Fragment key={`${item.toolId ?? 'search'}-${index}`}>
-                {hasSidebarMessage(item) ?
-                    (
-                        <NLSidebarMessage {...item} />
-                    ) :
-                    (
-                        <div style={{ marginTop: isComplete ? '4px' : '' }}>
-                            <NLSearchSuggestionsIcon {...item} />
-                        </div>
-                    )}
-            </React.Fragment>
+            <NLSidebarItem
+                key={`${item.toolId ?? 'search'}-${index}`}
+                item={item}
+                isResult={isResult}
+                selectedSuggestion={selections[selectionKey]}
+                onSuggestionClick={(suggestion) => handleSuggestionClick(suggestion, selectionKey)} />
         );
     };
 
@@ -105,11 +140,13 @@ const NLSidebarContent = ({
     }
 
     const handleStartNLSearch = () => {
+        setSelections({});
         dispatch(setIsSearchActive(true));
         startNLSearch();
     };
 
     const handleNewNLSearch = () => {
+        setSelections({});
         dispatch(setIsSearchActive(false));
         if (isNLSearchComplete) {
             Analytics.event({
@@ -165,17 +202,23 @@ const NLSidebarContent = ({
     };
     return (
         <>
+            {/* always mounted so assistive tech registers it before the first message is added */}
+            <div className="usa-sr-only" role="status">{statusMessage}</div>
             {/* eslint-disable-next-line @stylistic/multiline-ternary */}
             { isSearchActive ? (
                 <div className="sidebar-nl-container response">
                     <h3 className="sidebar-example">Your Search: </h3>
                     <p className="sidebar-text semibold">{text}</p>
-                    {isInProgress && <h3 className="sidebar-example">Progress: </h3>}
-                    <div className="sidebar-body-row response">
-                        {progressItems.map(renderItem)}
-                        {resultItems.length > 0 && <h3 className="sidebar-example">Results</h3>}
-                        {resultItems.map(renderItem)}
-                    </div>
+                    {searches.map(({ key, isInProgress, progressItems, resultItems }) => (
+                        <React.Fragment key={key}>
+                            {isInProgress && <h3 className="sidebar-example">Progress: </h3>}
+                            <div className="sidebar-body-row response">
+                                {progressItems.map((entry) => renderItem(entry))}
+                                {resultItems.length > 0 && <h3 className="sidebar-example">Results: </h3>}
+                                {resultItems.map((entry) => renderItem(entry, true))}
+                            </div>
+                        </React.Fragment>
+                    ))}
                     {isNLSearchComplete && <NLFeedback />}
                 </div>
             ) : (

@@ -195,8 +195,85 @@
         }
       }
 
+      .sidebar-suggestions-container {
+        margin: rem(6) rem(24) 0 rem(24);
+        font-size: rem(14);
+        line-height: $base-line-height;
+
+        .sidebar-suggestions__header {
+          margin: 0 0 rem(8);
+        }
+
+        .sidebar-suggestions {
+          margin: 0;
+          padding: 0;
+          list-style: none;
+
+          // each button is the only button in its <li>, so it matches the :first-of-type and
+          // :last-of-type margins meant for the first and last example; restore the list's rhythm
+          li .sidebar-default-hint {
+            margin: 0 0 rem(8);
+          }
+
+          li:first-child .sidebar-default-hint {
+            margin-top: rem(4);
+          }
+
+          li:last-child .sidebar-default-hint {
+            margin-bottom: rem(24);
+          }
+        }
+
+        .sidebar-default-hint {
+          display: block;
+          width: 100%;
+          cursor: pointer;
+
+          // a <span> rather than a <p>, since a button may only contain phrasing content
+          .sidebar-default-hint__text {
+            display: block;
+            margin: 0;
+            font-size: $font-size-14;
+            line-height: 150%;
+            color: $gray-90;
+            font-weight: $font-normal;
+          }
+
+          &:hover,
+          &:active,
+          &.selected {
+            .sidebar-default-hint__text {
+              color: $color-white;
+            }
+          }
+
+          &.selected {
+            cursor: default;
+            background: $cyan-60v;
+          }
+        }
+      }
+
       &.response {
         min-height: rem(356);
+
+        // result lines are plain text under "Results:", so start at the heading's edge
+        .sidebar-icon-item {
+          padding: 0 rem(24);
+          margin-top: rem(4);
+
+          // the row's own 20px side margin would push the text past the heading
+          .icon-row {
+            margin-left: 0;
+            margin-right: 0;
+          }
+        }
+
+        // pull the message box out by its border and padding (rem(17)) so the icon and
+        // text inside line up with the "Progress:" and "Results:" headings
+        .sidebar-message {
+          margin-left: rem(7);
+        }
       }
     }
 
@@ -234,15 +311,8 @@
       width: 100%;
 
       &.response {
-        // to align response icons in mobile screens.
-        padding: 0 rem(10);
-        &:first-of-type {
-          margin-top: rem(4);
-        }
-
-        @media (min-width: $medium-screen) {
-          padding: 0;
-        }
+        padding: 0;
+        margin-top: rem(4);
       }
 
       .sidebar-default-hint {

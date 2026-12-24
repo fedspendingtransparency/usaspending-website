@@ -101,10 +101,13 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         }
     };
 
-    const runNLSearch = (query) => {
+    // append: keep the existing results on screen and stream the new search below them
+    const runNLSearch = (query, { append = false } = {}) => {
         if (query?.trim() && typeof fetchNLSearch === 'function') {
             wasCancelled.current = false;
-            clearNLCache();
+            if (!append) {
+                clearNLCache();
+            }
             // reset so an identical hash from a repeated search will trigger
             // a fetch to the hash endpoint, and drop its cached result so the
             // stale response can't be reused to set the active state
@@ -112,7 +115,7 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
                 queryClient.removeQueries({ queryKey: [`hash-${hash}`] });
             }
             setHash(undefined);
-            fetchNLSearch(query);
+            fetchNLSearch(query, { append });
             dispatch(setIsNLSearchComplete(false));
             dispatch(setIsNLSearchError(false));
         }
@@ -123,7 +126,8 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         });
     };
 
-    const startNLSearch = () => runNLSearch(text);
+    // optionally accepts a query (e.g. a selected suggestion) that hasn't been rendered into `text` yet
+    const startNLSearch = (query = text, options) => runNLSearch(query, options);
 
     const request = useRef();
     const wasCancelled = useRef(false);
@@ -190,11 +194,8 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         }
 
         if (isSuccess && parsedData && Object.keys(parsedData).length > 0) {
-            const done = parsedData.find((res) => {
-                if (res.type === RESPONSE_TYPE.SEARCH_COMPLETE) {
-                    return res;
-                }
-            });
+            // the latest one, since a selected suggestion streams a second search onto the first
+            const done = parsedData.findLast((res) => res.type === RESPONSE_TYPE.SEARCH_COMPLETE);
 
             if (done?.result) {
                 setHash(done.result);
