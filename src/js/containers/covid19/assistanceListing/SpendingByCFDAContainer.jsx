@@ -34,8 +34,8 @@ import {
 import Analytics from 'helpers/analytics/Analytics';
 import { calculateUnlinkedTotals } from 'helpers/covid19Helper';
 
-import CFDADetailModal from 'components/covid19/assistanceListing/CFDADetailModal';
-import { showModal } from 'redux/actions/modal/modalActions';
+import CFDADetailModal from '../../../components/covid19/assistanceListing/CFDADetailModal';
+import { showModal } from '../../../redux/actions/modal/modalActions';
 
 const propTypes = {
     activeTab: PropTypes.string.isRequired,

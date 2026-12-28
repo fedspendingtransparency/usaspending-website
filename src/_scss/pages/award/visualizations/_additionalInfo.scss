@@ -58,7 +58,7 @@
         }
 
         &.accordion-table__data_info-tooltip {
-          @include display(flex);
+          display: flex;
           @import "../../../components/visualizations/tooltip/csstooltip";
 
           .tooltip-popover-container {
@@ -105,17 +105,17 @@
       .accordion-row {
         border-bottom: rem(2) solid $color-gray-lightest;
         padding: rem(8) rem(40);
-        @include display(flex);
+        display: flex;
         //width: 100%;
         font-size: rem(14);
 
         .accordion-row__title {
-          @include flex-direction(column);
+          flex-direction: column;
           flex: 1;
         }
 
         .accordion-row__data {
-          @include flex-direction(column);
+          flex-direction: column;
           flex: 1;
           font-weight: $font-light;
           padding-left: rem(40);
@@ -153,7 +153,7 @@
         }
 
         &.accordion-table__data_info-tooltip {
-          @include display(flex);
+          display: flex;
           @import "../../../components/visualizations/tooltip/csstooltip";
 
           .tooltip-popover-container {

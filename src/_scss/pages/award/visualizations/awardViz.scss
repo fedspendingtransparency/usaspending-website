@@ -1,8 +1,8 @@
 /* Shared Award Visualization styles */
 .award-viz {
-  @import "pages/search/results/table/_tableTypes";
+  @import "../../../pages/search/results/table/_tableTypes";
   @import "../table/resultsTablePicker";
-  @import "pages/search/results/visualizations/_messages";
+  @import "../../../pages/search/results/visualizations/_messages";
 
   .visualization-message-container {
     margin-top: rem(30);
@@ -11,12 +11,12 @@
   }
 
   .award-viz__heading {
-    @include display(flex);
-    @include justify-content(flex-start);
-    @include align-items(center);
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
 
     .award-viz__icon {
-      @include flex(0 0 auto);
+      flex: 0 0 auto;
 
       height: rem(20);
       width: rem(20);
@@ -28,8 +28,8 @@
     }
 
     h3.award-viz__title {
-      @include display(flex);
-      @include flex(1 1 auto);
+      display: flex;
+      flex: 1 1 auto;
 
       margin: 0;
       line-height: $base-line-height;
@@ -38,15 +38,15 @@
     }
 
     .award__info-wrapper {
-      @include display(flex);
-      @include flex(0 0 auto);
-      @include align-self(flex-end);
+      display: flex;
+      flex: 0 0 auto;
+      align-self: flex-end;
     }
   }
 
   .award-viz__button {
     @include button-unstyled;
-    @include display(flex);
+    display: flex;
     line-height: normal;
     color: $color-link;
 
@@ -60,17 +60,17 @@
   }
 
   .award-viz__link {
-    @include display(flex);
-    @include justify-content(flex-start);
-    @include flex(0 0 auto);
-    @include align-items(center);
+    display: flex;
+    justify-content: flex-start;
+    flex: 0 0 auto;
+    align-items: center;
 
     width: fit-content;
     padding: rem(4) 0;
 
     .award-viz__link-icon {
-      @include display(flex);
-      @include flex(0 0 auto);
+      display: flex;
+      flex: 0 0 auto;
 
       margin-right: rem(5);
 
@@ -86,8 +86,8 @@
     }
 
     .award-viz__link-text {
-      @include display(flex);
-      @include flex(0 0 auto);
+      display: flex;
+      flex: 0 0 auto;
     }
 
     &:hover {
@@ -109,8 +109,8 @@
     }
   }
   .award-viz__link-icon {
-    @include display(flex);
-    @include flex(0 0 auto);
+    display: flex;
+    flex: 0 0 auto;
     margin-right: rem(5);
     svg {
       height: rem(15);
@@ -122,7 +122,7 @@
     display: none;
   }
   .award-viz__link-text {
-    @include display(flex);
-    @include flex(0 0 auto);
+    display: flex;
+    flex: 0 0 auto;
   }
 }

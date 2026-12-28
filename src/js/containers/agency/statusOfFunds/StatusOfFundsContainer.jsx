@@ -17,7 +17,7 @@ import { setDataThroughDates,
     setCurrentLevelNameAndId,
     setLevel4ApiResponse,
     setIsSofChartLoaded }
-    from "redux/actions/agency/agencyActions";
+    from "../../../redux/actions/agency/agencyActions";
 import {
     fetchSubcomponentsList,
     fetchFederalAccountsList,

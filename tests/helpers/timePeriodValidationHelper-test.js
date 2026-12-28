@@ -1,9 +1,8 @@
 /**
  * @jest-environment jsdom
  */
+import dayjs from 'dayjs';
 import { errorTypes, validateDateRange } from 'helpers/timePeriodValidationHelper';
-
-const dayjs = require('dayjs');
 
 describe('validateDateRange', () => {
     it('commits a valid range', () => {

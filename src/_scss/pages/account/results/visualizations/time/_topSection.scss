@@ -5,7 +5,7 @@
   @import "../../../../../components/visualizations/_period";
   margin-left: 0;
   width: 100%;
-  @include display(flex);
+  display: flex;
   flex-direction: column;
   float: none;
 

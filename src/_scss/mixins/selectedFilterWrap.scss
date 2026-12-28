@@ -2,8 +2,8 @@
 //@import "mixins/selectedFilterWrap";
 // CALL WITH -- @include selected-filter-wrap; --
 @mixin selected-filter-wrap {
-  @include display(flex);
-  @include flex-flow(row wrap);
+  display: flex;
+  flex-flow: row wrap;
 
   margin: ($global-margin * 2) 0 0 0;
   padding: 0;

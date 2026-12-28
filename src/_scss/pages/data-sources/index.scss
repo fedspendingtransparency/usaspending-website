@@ -1,6 +1,6 @@
 .usa-da-dsm-page {
-  @import "all";
-  @import "layouts/default/default";
+  @import "../../all";
+  @import "../../layouts/default/default";
 
   $color-gray-border: $color-gray-lighter;
 
@@ -27,7 +27,8 @@
     @include fullSectionWrap(0, ($global-margin * 4));
     padding: 0;
 
-    @import "elements/_divider";
+    @import "../about/_contentWrap";
+    @import "../../elements/_divider";
     @import "../about/_section";
 
     .about-content-wrapper {

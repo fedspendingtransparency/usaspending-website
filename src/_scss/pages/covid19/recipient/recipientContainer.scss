@@ -17,7 +17,7 @@
           margin: 0;
         }
 
-        @import "pages/search/results/visualizations/geo/map/map";
+        @import "../../../pages/search/results/visualizations/geo/map/map";
 
         .map-container {
           margin-top: rem(20);
@@ -85,7 +85,7 @@
             }
 
             .map__filters-header {
-              @include display(flex);
+              display: flex;
               padding: 1rem 0 2rem 1rem;
               font-size: 1.4rem;
               font-weight: $font-semibold;
@@ -94,14 +94,14 @@
               transition: 2s;
 
               .map__filters-header__title {
-                @include display(flex);
+                display: flex;
                 font-size: 1.4rem;
                 font-weight: $font-semibold;
                 letter-spacing: 0;
                 line-height: 1.8rem;
 
                 .map__filters-header__title {
-                  @include display(flex);
+                  display: flex;
                   align-items: center;
 
                   .tooltip-wrapper {
@@ -170,7 +170,7 @@
                       }
 
                       .usa-dt-picker__button-text {
-                        @include flex(0 0 auto);
+                        flex: 0 0 auto;
                         margin-right: 0.3rem;
                         font-size: 1.4rem;
                         letter-spacing: 0;
@@ -223,7 +223,7 @@
           }
 
           .visualization-tooltip {
-            @import "components/visualizations/tooltip/_tooltip";
+            @import "../../../components/visualizations/tooltip/_tooltip";
 
             .tooltip {
               .tooltip-body {
@@ -254,7 +254,7 @@
             display: none !important;
           }
 
-          @import "pages/search/results/visualizations/geo/_message";
+          @import "../../../pages/search/results/visualizations/geo/_message";
 
           .map-message-container {
             .map-message {

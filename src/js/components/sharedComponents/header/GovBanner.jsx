@@ -1,6 +1,8 @@
 import React, { memo, useContext, useState } from 'react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import IsMobileContext from "../../../context/IsMobileContext";
+import usFlagSmall from 'img/us_flag_small.png';
+import uswdsLock from 'img/uswds/lock.svg';
 
 // eslint-disable-next-line prefer-arrow-callback
 const GovBanner = memo(function GovBanner() {
@@ -38,7 +40,7 @@ const GovBanner = memo(function GovBanner() {
                                 <img
                                     className="usa-banner__header-flag"
                                     alt="U.S. flag"
-                                    src="img/uswds/us_flag_small.png" />
+                                    src={usFlagSmall} />
                                 <div
                                     className="usa-banner__header-text">
                                     <div className="usa-banner__header-sub-text">
@@ -103,7 +105,7 @@ const GovBanner = memo(function GovBanner() {
                                         <img
                                             className="usa-banner__content-lock"
                                             alt="Lock"
-                                            src="img/uswds/lock.svg" />
+                                            src={uswdsLock} />
                                         )
                                     </strong>
                                     {' '}

@@ -10,14 +10,14 @@ import { isCancel } from 'axios';
 import { uniqueId, keyBy, isEqual } from 'lodash-es';
 import MapboxGL from 'mapbox-gl/dist/mapbox-gl';
 import { LoadingMessage, Tabs } from 'data-transparency-ui';
-import MapWrapper from 'components/covid19/recipient/map/MapWrapper';
+import MapWrapper from '../../../../components/covid19/recipient/map/MapWrapper';
 
 import { setIsMapLoaded } from 'redux/actions/covid19/covid19Actions';
 import MapBroadcaster from 'helpers/mapBroadcaster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import MapMessage from 'components/search/visualizations/geo/MapMessage';
-import RecipientMapTooltip from 'components/covid19/recipient/map/RecipientMapTooltip';
-import ResultsTableErrorMessage from 'components/keyword/table/ResultsTableErrorMessage';
+import MapMessage from '../../../../components/search/visualizations/geo/MapMessage';
+import RecipientMapTooltip from '../../../../components/covid19/recipient/map/RecipientMapTooltip';
+import ResultsTableErrorMessage from '../../../../components/keyword/table/ResultsTableErrorMessage';
 import {
     centerOfMap,
     filters,

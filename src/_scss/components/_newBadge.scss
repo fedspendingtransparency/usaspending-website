@@ -3,9 +3,9 @@
   width: rem(47);
   border-radius: rem(4);
   background-color: $color-secondary-dark;
-  @include display(inline-flex);
-  @include justify-content(center);
-  @include align-items(center);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
   font-size: rem(14);
   color: $color-white;
   font-weight: 600;
