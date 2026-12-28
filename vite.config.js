@@ -54,8 +54,8 @@ export default defineConfig(({ command, mode }) => {
     // Load environment variables based on the current mode (e.g., .env.production)
     const env = loadEnv(mode, process.cwd(), '');
     const apiUrl = env.VITE_USASPENDING_API || env.USASPENDING_API || 'https://api.usaspending.gov/api/';
-    // dev server/dev builds default to qat; production builds default to prod so an unset ENV never ships QAT config
-    const appEnv = env.ENV || (mode === 'development' ? 'qat' : 'prod');
+    // defaults to prod everywhere; set ENV=qat (or staging/sandbox) to override
+    const appEnv = env.ENV || 'prod';
     // Storybook merges this config into its own; skip the app-shell plugins it doesn't need (and that conflict with its MDX handling)
     const isStorybook = process.env.STORYBOOK === 'true';
     // Shared options used in both development and production
