@@ -12,15 +12,19 @@ const propTypes = {
     variant: PropTypes.string,
     label: PropTypes.string,
     icon: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
-    description: PropTypes.oneOfType([PropTypes.string, PropTypes.node])
+    description: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
+    // false renders the label as plain text, without the icon box
+    showIcon: PropTypes.bool
 };
 
-const NLSearchSuggestionsIcon = ({ variant, label, icon, description = '' }) => (
+const NLSearchSuggestionsIcon = ({ variant, label, icon, description = '', showIcon = true }) => (
     <div className={`icon-row icon-row--${variant}
         ${description ? 'icon-row__with-description' : ''}`}>
-        <div className={`icon-container icon-container--${variant}`}>
-            <FontAwesomeIcon className={`icon icon--${variant}`} icon={icon} />
-        </div>
+        {showIcon && (
+            <div className={`icon-container icon-container--${variant}`}>
+                <FontAwesomeIcon className={`icon icon--${variant}`} icon={icon} />
+            </div>
+        )}
         <div
             className={`icon-label icon-label--${variant} 
                 ${description ? 'icon-label__with-description' : ''}`}>
