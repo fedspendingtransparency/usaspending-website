@@ -99,7 +99,7 @@
     "morgan": "1.12.1",
     "ms": "^2.0.0",
     "p-locate": "^4.1.0",
-    "path-exists": "^4.0.0",
+    "path-exists": "^5.0.0",
     "playwright": "^1.65.2",
     "protocol-buffers-schema": "^3.6.1",
     "querystring-es3": "^0.2.1",
