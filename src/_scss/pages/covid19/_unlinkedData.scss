@@ -9,7 +9,7 @@
       }
     }
     .unlinked-tt {
-      @include display(inline-flex);
+      display: inline-flex;
       svg {
         width: 3rem;
       }

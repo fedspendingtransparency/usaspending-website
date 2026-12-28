@@ -8,22 +8,22 @@ import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { List } from 'immutable';
 
-import { dropdownScopes } from 'dataMapping/explorer/dropdownScopes';
+import { dropdownScopes } from '../../../dataMapping/explorer/dropdownScopes';
 import {
     addExplorerTrail,
     overwriteExplorerTrail,
     resetExplorerTable,
     setExplorerActive,
     setExplorerPeriod
-} from "redux/actions/explorer/explorerActions";
-import Analytics from 'helpers/analytics/Analytics';
+} from "../../../redux/actions/explorer/explorerActions";
+import Analytics from '../../../helpers/analytics/Analytics';
 import {
     appendCellForDataOutsideTree, truncateDataForTreemap
-} from "helpers/explorerHelper";
-import useFetchBreakdown from "hooks/useFetchBreakdown";
-import DetailContent from 'components/explorer/detail/DetailContent';
-import ExplorerSidebar from 'components/explorer/detail/sidebar/ExplorerSidebar';
-import withAgencySlugs from "containers/agency/WithAgencySlugs";
+} from "../../../helpers/explorerHelper";
+import useFetchBreakdown from "../../../hooks/useFetchBreakdown";
+import DetailContent from '../../../components/explorer/detail/DetailContent';
+import ExplorerSidebar from '../../../components/explorer/detail/sidebar/ExplorerSidebar';
+import withAgencySlugs from "../../../containers/agency/WithAgencySlugs";
 
 const trackSpendingEvent = ({
     event, category, action, label = false

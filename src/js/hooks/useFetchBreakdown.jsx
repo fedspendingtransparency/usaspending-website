@@ -3,9 +3,9 @@
  * Created by Josue Aguilar on 05/07/2026
  */
 
-import { useState } from "react";
-import { fetchBreakdown } from "helpers/explorerHelper";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from 'react';
+import { fetchBreakdown } from 'helpers/explorerHelper';
+import { useQuery } from '@tanstack/react-query';
 
 // stable reference so consumers can compare data by identity while loading
 const EMPTY_DATA = { results: [] };

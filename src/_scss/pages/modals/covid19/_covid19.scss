@@ -19,7 +19,7 @@
       background: $color-disaster-covid-19;
       &.covid-header {
         color: $color-white;
-        @include display(flex);
+        display: flex;
         h1 {
           margin-top: rem(17);
           margin-bottom: rem(17);
@@ -27,12 +27,12 @@
           line-height: rem(35);
           padding: 0;
           padding-left: rem(30);
-          @include align-items(flex-start);
-          @include justify-content(flex-start);
+          align-items: flex-start;
+          justify-content: flex-start;
         }
       }
       .usa-dt-modal__close-button {
-        @include align-self(flex-start);
+        align-self: flex-start;
         svg {
           width: rem(20);
           height: rem(20);
@@ -60,32 +60,32 @@
         line-height: rem(18);
       }
       .usa-dt-modal__link {
-        @include display(flex);
+        display: flex;
         button {
           height: rem(36);
           width: rem(158);
         }
         &.covid-modal-button {
           margin-top: rem(45);
-          @include display(flex);
-          @include justify-content(center);
+          display: flex;
+          justify-content: center;
         }
       }
       .modal-disclaimer {
         margin: rem(14) 0 rem(2);
         @include usa-alert-warning;
-        @include display(flex);
+        display: flex;
         border: solid 1px $color-gold;
         text-align: left;
         padding: rem(18) rem(10);
         .modal-disclaimer__icon {
-          @include flex(0 0 auto);
+          flex: 0 0 auto;
           color: $color-gold;
           font-size: rem(26);
           margin-right: rem(10);
         }
         .modal-disclaimer__text {
-          @include flex(1 1 auto);
+          flex: 1 1 auto;
           h2 {
             margin: 0 0 rem(6);
             font-weight: $font-semibold;

@@ -4,18 +4,22 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import * as FiscalYearHelper from 'helpers/fiscalYearHelper';
+import * as FiscalYearHelper from '../../../helpers/fiscalYearHelper';
 import { FlexGridRow, FlexGridCol, CardContainer, CardButton, CardBody } from 'data-transparency-ui';
 import { isCancel } from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { initialState as defaultFilters } from 'redux/reducers/search/searchFiltersReducer';
+import { initialState as defaultFilters } from '../../../redux/reducers/search/searchFiltersReducer';
 import { throttle } from 'lodash-es';
 import GlossaryLink from '../../sharedComponents/GlossaryLink';
 import { generateUrlHash } from "../../../helpers/searchHelper";
-import { REQUEST_VERSION } from "../../../GlobalConstants";
+import globalConstants from "../../../GlobalConstants";
 import Analytics from '../../../helpers/analytics/Analytics';
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Keyboard, A11y } from 'swiper/modules';
+import homepageAwardSearchAwardSearchCommunities from 'img/homepage-award-search/award-search-communities.svg';
+import homepageAwardSearchAwardSearchOverTime2x from 'img/homepage-award-search/award-search-over-time-2x.svg';
+import homepageAwardSearchAwardSearchIndustry2x from 'img/homepage-award-search/award-search-industry-2x.svg';
+import homepageAwardSearchAwardSearchPsc2x from 'img/homepage-award-search/award-search-psc-2x.svg';
 import "swiper/css/bundle";
 import "swiper/css";
 
@@ -98,7 +102,7 @@ const AwardSearch = () => {
                     }
                 }
             },
-            version: REQUEST_VERSION
+            version: globalConstants.REQUEST_VERSION
         };
 
         if (section === "map") {
@@ -341,7 +345,7 @@ const AwardSearch = () => {
                                                 headline="Federal Spending to Communities"
                                                 text={placeOfPerformance}>
                                                 <div className="award-search__image">
-                                                    <img src="img/homepage-award-search/award-search-communities.svg" alt="" role="presentation" />
+                                                    <img src={homepageAwardSearchAwardSearchCommunities} alt="" role="presentation" />
                                                 </div>
                                                 <CardButton
                                                     onlyPerformAction
@@ -365,7 +369,7 @@ const AwardSearch = () => {
                                                 headline="Federal Spending Over Time"
                                                 text={fiscalYear}>
                                                 <div className="award-search__image">
-                                                    <img src="img/homepage-award-search/award-search-over-time-2x.svg" alt="" role="presentation" />
+                                                    <img src={homepageAwardSearchAwardSearchOverTime2x} alt="" role="presentation" />
                                                 </div>
                                                 <CardButton
                                                     onlyPerformAction
@@ -387,7 +391,7 @@ const AwardSearch = () => {
                                                 headline="Federal Spending by Industry"
                                                 text={naics}>
                                                 <div className="award-search__image">
-                                                    <img src="img/homepage-award-search/award-search-industry-2x.svg" alt="" role="presentation" />
+                                                    <img src={homepageAwardSearchAwardSearchIndustry2x} alt="" role="presentation" />
                                                 </div>
                                                 <CardButton
                                                     onlyPerformAction
@@ -409,7 +413,7 @@ const AwardSearch = () => {
                                                 headline="Federal Spending by Product or Service"
                                                 text={psc}>
                                                 <div className="award-search__image">
-                                                    <img src="img/homepage-award-search/award-search-psc-2x.svg" alt="" role="presentation" />
+                                                    <img src={homepageAwardSearchAwardSearchPsc2x} alt="" role="presentation" />
                                                 </div>
                                                 <CardButton
                                                     onlyPerformAction
