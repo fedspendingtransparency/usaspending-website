@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { useQuery } from '@tanstack/react-query';
 import { fetchTasCategoryTotals } from '../../../apis/account';
 import AccountSearchOperation from '../../../models/v1/account/queries/AccountSearchOperation';
@@ -6,16 +7,30 @@ import { categoryLabelFields } from '../../../dataMapping/accounts/accountFields
 import { formatMoney } from '../../../helpers/moneyFormatter';
 
 const useAccountSearchOperation = (group, id, page, categoryScope) => {
-    const filters = new AccountSearchOperation(id);
+    const reduxFilters = useSelector((state) => state.account.filters);
+    // program activity ids are translated using an exchange that the filter container fills in
+    // right before it stores the available options, so re-translate when they change
+    const programActivityOptions = useSelector((state) => state.account.filterOptions.programActivity);
+
+    const filterParams = useMemo(() => {
+        // fromState translates ids through the exchange built from these options, so they must
+        // be populated before the params are built
+        if (!programActivityOptions) return [];
+
+        const filters = new AccountSearchOperation(id);
+        filters.fromState(reduxFilters);
+        // plain, serializable params keep the query key stable and reflect every applied filter
+        return filters.toParams();
+    }, [reduxFilters, id, programActivityOptions]);
 
     const { data, isError, isLoading } = useQuery({
-        queryKey: ['fetchTasCategoryTotals', group, filters, page, categoryScope],
+        queryKey: ['fetchTasCategoryTotals', group, filterParams, page, categoryScope],
         queryFn: () => fetchTasCategoryTotals({
             group,
             field: 'obligations_incurred_by_program_object_class_cpe',
             aggregate: 'sum',
             order: ['-aggregate'],
-            filters: filters.toParams(),
+            filters: filterParams,
             page,
             limit: 5,
             auditTrail: `Rank vis - ${categoryScope}`
@@ -44,7 +59,7 @@ const useAccountSearchOperation = (group, id, page, categoryScope) => {
             const adjustedValue = parseFloat(item.aggregate);
 
             labelSeries.push(item[labelField]);
-            dataSeries.push(parseFloat(adjustedValue));
+            dataSeries.push(adjustedValue);
 
             const description = `Obligated balance for ${item[labelField]}: \
 ${formatMoney(adjustedValue)}`;

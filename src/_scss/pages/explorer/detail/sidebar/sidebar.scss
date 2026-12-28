@@ -2,7 +2,7 @@
   display: none;
   @include media($tablet-screen) {
     display: block;
-    @include flex(0 0 rem(300));
+    flex: 0 0 rem(300);
     position: relative;
   }
 
@@ -11,9 +11,9 @@
   background-color: $color-gray-dark;
   color: $color-white;
   .usa-dt-quarter-picker__list {
-    @include flex-wrap(wrap);
+    flex-wrap: wrap;
     @media (min-width: $tablet-screen) {
-      @include flex-wrap(nowrap);
+      flex-wrap: nowrap;
     }
   }
   .usa-dt-quarter-picker__period-list-container {

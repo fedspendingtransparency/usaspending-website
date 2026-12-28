@@ -9,7 +9,7 @@
     position: relative;
     margin-top: rem(16);
     min-height: rem(200);
-    @include transition(opacity 0.25s ease-in);
+    transition: opacity 0.25s ease-in;
 
     .usa-dt-pagination {
       .usa-dt-pagination__wrapper {
@@ -72,20 +72,20 @@
   }
 
   .table-section-header {
-    @include display(flex);
-    @include flex-direction(row);
-    @include align-items(center);
-    @include justify-content(center);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
 
     h2 {
       @include h3;
       margin: 0;
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
     }
 
     button.action-modal {
-      @include flex(0 0 auto);
-      @include transition(all 0.25s $ease-in-out-sine);
+      flex: 0 0 auto;
+      transition: all 0.25s $ease-in-out-sine;
       border: 1px solid $color-gray-lighter;
       background-color: $color-white;
       width: rem(58);
@@ -104,14 +104,14 @@
 
       &:hover,
       &:active {
-        @include transition(all 0.25s $ease-in-out-sine);
+        transition: all 0.25s $ease-in-out-sine;
         background-color: $color-gray-lightest;
         border: 1px solid #d5d6d8;
         cursor: pointer;
 
         & svg {
           cursor: pointer;
-          @include transition(all 0.25s $ease-in-out-sine);
+          transition: all 0.25s $ease-in-out-sine;
           fill: $color-gray;
         }
       }

@@ -6,8 +6,11 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { throttle } from 'lodash-es';
+import { mediumScreen } from '../../../dataMapping/shared/mobileBreakpoints';
+import homepageHeroMobileMobileHeroGraphicBackgroundRightHill2x from 'img/homepage-hero/mobile/mobile-hero-graphic-background-right-hill@2x.webp';
+import homepageHeroMobileMobileHeroGraphicBackgroundLeftHill2x from 'img/homepage-hero/mobile/mobile-hero-graphic-background-left-hill@2x.webp';
+import homepageHeroMobileMobileHeroGraphicForeground2x from 'img/homepage-hero/mobile/mobile-hero-graphic-foreground@2x.webp';
 import { QAT, LLM_HEADER_VALUE } from 'GlobalConstants';
-import { mediumScreen } from 'dataMapping/shared/mobileBreakpoints';
 import useQueryParams from 'hooks/useQueryParams';
 import { setSmartAssistIsVisible } from 'redux/actions/search/searchViewActions';
 import NLHeroSearch from 'components/search/naturalLanguage/NLHeroSearch';
@@ -44,13 +47,15 @@ const Hero = () => {
     }, [isSmartAssistEnabled, dispatch]);
 
     return (
-        <section className="homepage-hero">
+        // the default hero (no Smart Assist) is a fixed 700px tall; with Smart Assist the stylesheet height is left alone
+        // remove when we deploy
+        <section className="homepage-hero" style={showSmartAssist ? undefined : { height: '700px', overflow: 'hidden' }}>
             <div className="homepage-hero-content">
                 {showSmartAssist ? <NLHeroSearch /> : <DefaultHero />}
             </div>
             <div className="homepage-hero-graphic-container">
                 {isLargeScreen && (
-                    <div className="homepage-hero-graphic">
+                    <div className="homepage-hero-graphic" style={showSmartAssist ? undefined : { height: '700px' }}>
                         <div className="hero__graphic-layer-background">
                             <img
                                 role="presentation"
@@ -84,23 +89,23 @@ const Hero = () => {
                     </div>
                 )}
                 {!isLargeScreen && (
-                    <div className="homepage-hero-graphic">
+                    <div className="homepage-hero-graphic" style={showSmartAssist ? undefined : { height: '700px' }}>
                         <div className="hero__graphic-layer-windmills">
                             <img
                                 role="presentation"
-                                src="../../../../img/homepage-hero/mobile/mobile-hero-graphic-background-right-hill@2x.webp"
+                                src={homepageHeroMobileMobileHeroGraphicBackgroundRightHill2x}
                                 alt="" />
                         </div>
                         <div className="hero__graphic-layer-background">
                             <img
                                 role="presentation"
-                                src="../../../../img/homepage-hero/mobile/mobile-hero-graphic-background-left-hill@2x.webp"
+                                src={homepageHeroMobileMobileHeroGraphicBackgroundLeftHill2x}
                                 alt="" />
                         </div>
                         <div className="hero__graphic-layer-foreground">
                             <img
                                 role="presentation"
-                                src="../../../../img/homepage-hero/mobile/mobile-hero-graphic-foreground@2x.webp"
+                                src={homepageHeroMobileMobileHeroGraphicForeground2x}
                                 alt="" />
                         </div>
                     </div>

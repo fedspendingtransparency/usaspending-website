@@ -14,11 +14,11 @@ import { tableTypes, subTypes, transactionTypes } from 'dataMapping/search/resul
 import {
     defaultColumns,
     defaultSort
-} from 'dataMapping/search/awardTableColumns';
-import { awardTableColumnTypes } from 'dataMapping/search/awardTableColumnTypes';
-import ResultsTableSection from 'components/search/resultsView/table/ResultsTableSection';
+} from '../../../dataMapping/search/awardTableColumns';
+import { awardTableColumnTypes } from '../../../dataMapping/search/awardTableColumnTypes';
+import ResultsTableSection from '../../../components/search/resultsView/table/ResultsTableSection';
 import SearchSectionWrapper from
-    "components/search/resultsView/SearchSectionWrapper/SearchSectionWrapper";
+    "../../../components/search/resultsView/SearchSectionWrapper/SearchSectionWrapper";
 import useResultsTableSearch from './useResultsTableSearch';
 import { logAwardIdClickEvent, logResultsTableTabChangeEvent, logSubAwardIdClickEvent } from "../helpers/searchEvents";
 

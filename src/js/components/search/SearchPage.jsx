@@ -7,21 +7,21 @@ import React, { useState, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Helmet } from 'react-helmet';
 import { useDispatch } from "react-redux";
-import useIsMobile from "hooks/useIsMobile";
+import useIsMobile from "../../hooks/useIsMobile";
 
-import * as MetaTagHelper from 'helpers/metaTagHelper';
+import * as MetaTagHelper from '../../helpers/metaTagHelper';
 import FullDownloadModalContainer from
-    'containers/search/modals/fullDownload/FullDownloadModalContainer';
-import PageWrapper from 'components/sharedComponents/PageWrapper';
-import { showModal } from "redux/actions/modal/modalActions";
+    '../../containers/search/modals/fullDownload/FullDownloadModalContainer';
+import PageWrapper from '../../components/sharedComponents/PageWrapper';
+import { showModal } from "../../redux/actions/modal/modalActions";
 
-import TooltipContext from "context/TooltipContext";
+import TooltipContext from "../../context/TooltipContext";
 import ResultsView from "./resultsView/ResultsView";
 import CollapsibleSidebar from "./collapsibleSidebar/SidebarWrapper";
 import MobileFilterButton from "./mobile/MobileFilterButton";
 import searchPageToolBarComponents from "./header/SearchPageToolBarComponents";
 
-require('pages/search/searchPage.scss');
+import 'pages/search/searchPage.scss';
 
 const propTypes = {
     download: PropTypes.object,
@@ -63,6 +63,11 @@ const SearchPage = ({
     const { isMedium } = useIsMobile();
     const searchContents = useRef(null);
 
+    // the full-screen mobile filter panel locks the page behind it (position: fixed). The panel's open state is not
+    // reset when the window grows past the mobile breakpoint, so the lock only applies while the window is mobile-sized;
+    // otherwise a panel left open on mobile would leave the desktop page without a vertical scrollbar
+    const lockPageScroll = showMobileFilters && sidebarIsOpen && isMedium;
+
     const handleShareDispatch = (url) => {
         dispatch(showModal(url));
     };
@@ -81,7 +86,7 @@ const SearchPage = ({
         <PageWrapper
             pageName="Advanced Search"
             classNames={`usa-da-search-page v2 ${
-                showMobileFilters && sidebarIsOpen ? 'fixed-body' : ''
+                lockPageScroll ? 'fixed-body' : ''
             }`}
             title="Advanced Search"
             metaTagProps={MetaTagHelper.getSearchPageMetaTags(hash)}

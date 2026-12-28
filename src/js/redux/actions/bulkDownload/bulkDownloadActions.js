@@ -10,6 +10,19 @@ export const updateDownloadFilter = (state) => ({
     value: state.value
 });
 
+// the user picked a value for one of the linked account filters (budget function,
+// sub-function, agency, federal account); the reducer applies how the others respond
+export const selectAccountFilter = (name, value) => ({
+    type: 'SELECT_ACCOUNT_FILTER',
+    name,
+    value
+});
+
+export const clearAccountFilter = (name) => ({
+    type: 'CLEAR_ACCOUNT_FILTER',
+    name
+});
+
 export const updateCheckbox = (state) => ({
     type: 'UPDATE_CHECKBOX',
     filter: state.filter,
