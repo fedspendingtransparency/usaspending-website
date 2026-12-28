@@ -1,31 +1,31 @@
 // / <reference types="@vitest/browser-playwright" />
-import path, { extname } from 'path';
-import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import fs from 'fs';
+import path from 'path';
+import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, createLogger } from 'vite';
 import { fileURLToPath } from 'url';
-import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
-import { playwright } from '@vitest/browser-playwright';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { createHtmlPlugin } from 'vite-plugin-html';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import autoprefixer from 'autoprefixer';
 import mdx from '@mdx-js/rollup';
-import babel from 'vite-plugin-babel';
-import { configDefaults } from 'vitest/config';
 import svgr from 'vite-plugin-svgr';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
-// Mirrors webpack's old resolve.modules: bare imports like 'components/x', 'redux/...' or '_global.scss'
-// fall back to src/js and src/_scss after node_modules / aliases have had a chance to resolve them.
+// Bare imports like 'components/x', 'redux/...' or '_global.scss' fall back to
+// src/js and src/_scss after node_modules / aliases have had a chance to resolve them.
 const LOCAL_ROOTS = [path.resolve(__dirname, 'src/js'), path.resolve(__dirname, 'src/_scss')];
+// Top-level names (with and without extension) that can only be local imports. Anything else
+// (react, lodash-es, ...) is skipped so Vite resolves it once instead of twice per import.
+const LOCAL_TOP_LEVEL = new Set(LOCAL_ROOTS.flatMap((dir) => fs.readdirSync(dir).flatMap((name) => [name, name.replace(/\.[^.]+$/, '')])));
 const localRootsResolver = () => ({
     name: 'local-roots-resolver',
     enforce: 'pre',
     async resolveId(source, importer, options) {
         if (!importer || options?.isEntry) return null;
-        if (/^(\.|\/|\u0000|[a-zA-Z]:|https?:|data:)/.test(source) || source.startsWith('virtual:')) return null;
+        if (/^(\.|\/|[a-zA-Z]:|https?:|data:)/.test(source) || source.startsWith('\0') || source.startsWith('virtual:')) return null;
+        if (!LOCAL_TOP_LEVEL.has(source.split('/')[0])) return null;
         const normal = await this.resolve(source, importer, { ...options, skipSelf: true });
         if (normal) return normal;
         for (const dir of LOCAL_ROOTS) {
@@ -39,13 +39,12 @@ const localRootsResolver = () => ({
 // Get the default Vite logger instance
 const logger = createLogger();
 const originalWarn = logger.warn;
+const SUPPRESSED_WARNINGS = ['global-builtin', 'color-functions', 'slash-div'];
 
 // Override the warn method to filter out targeted messages
 logger.warn = (msg, options) => {
-    // Suppress generic vite:css warnings or specific sub-messages
-    if (msg.includes('vite:css') || msg.includes('EVAL') || msg.includes('global-builtin') || msg.includes('color-functions') || msg.includes('slash-div')) {
-    // Optional: Only suppress a specific pattern (e.g., 'is empty')
-    // if (msg.includes('is empty')) return;
+    // Suppress only the known Sass deprecation noise; anything else (including real CSS problems) still shows
+    if (SUPPRESSED_WARNINGS.some((pattern) => msg.includes(pattern))) {
         return;
     }
     originalWarn(msg, options);
@@ -54,12 +53,15 @@ logger.warn = (msg, options) => {
 export default defineConfig(({ command, mode }) => {
     // Load environment variables based on the current mode (e.g., .env.production)
     const env = loadEnv(mode, process.cwd(), '');
-    console.info('CURRENT ENV: ', env.VITE_USASPENDING_API);
+    const apiUrl = env.VITE_USASPENDING_API || env.USASPENDING_API || 'https://api.usaspending.gov/api/';
+    // defaults to prod everywhere; set ENV=qat (or staging/sandbox) to override
+    const appEnv = env.ENV || 'prod';
+    // Storybook merges this config into its own; skip the app-shell plugins it doesn't need (and that conflict with its MDX handling)
+    const isStorybook = process.env.STORYBOOK === 'true';
     // Shared options used in both development and production
     const sharedConfig = {
         base: './',
-        loglevel: 'error',
-        emptyOutDir: false,
+        logLevel: 'info',
         customLogger: logger,
         css: {
             preprocessorOptions: {
@@ -77,9 +79,9 @@ export default defineConfig(({ command, mode }) => {
         },
         // Individual keys (not the whole 'import.meta.env' object) so Vite's own import.meta.env.DEV/PROD/MODE keep working.
         define: {
-            'import.meta.env.ENV': JSON.stringify(env.ENV || 'qat'),
+            'import.meta.env.ENV': JSON.stringify(appEnv),
             'import.meta.env.FILES_SERVER_BASE_URL': JSON.stringify(env.FILES_SERVER_BASE_URL || ''),
-            'import.meta.env.VITE_USASPENDING_API': JSON.stringify(env.VITE_USASPENDING_API || env.USASPENDING_API || 'https://api.usaspending.gov/api/'),
+            'import.meta.env.VITE_USASPENDING_API': JSON.stringify(apiUrl),
             'import.meta.env.MAPBOX_TOKEN': JSON.stringify(env.MAPBOX_TOKEN || ''),
             'import.meta.env.X_LLM_API_KEY': JSON.stringify(env.X_LLM_API_KEY || '')
         },
@@ -98,8 +100,8 @@ export default defineConfig(({ command, mode }) => {
                 // Tell the React plugin to handle JSX inside regular .js files
                 include: /\.(jsx|tsx|js)$/
             }),
-            mdx(),
-            createHtmlPlugin({
+            !isStorybook && mdx(),
+            !isStorybook && createHtmlPlugin({
                 // must stay relative: with an absolute path the plugin's closeBundle
                 // moves the source index.html into the output dir, deleting it
                 template: 'index.html',
@@ -108,13 +110,13 @@ export default defineConfig(({ command, mode }) => {
                     // available in index.html as EJS variables, e.g. <%= GTM_ID %>
                     data: {
                         GA_TRACKING_ID: env.GA_TRACKING_ID || '',
-                        USE_GTM: env.ENV === 'qat' || env.ENV === 'sandbox',
+                        USE_GTM: appEnv === 'qat' || appEnv === 'sandbox',
                         GTM_ID: env.GTM_ID || '',
-                        IS_PROD: env.ENV === 'prod'
+                        IS_PROD: appEnv === 'prod'
                     }
                 }
             }),
-            viteStaticCopy({
+            !isStorybook && viteStaticCopy({
                 targets: [
                     {
                         src: '*.xml',
@@ -144,40 +146,19 @@ export default defineConfig(({ command, mode }) => {
                         suppressError: true
                     },
                     {
-                        src: 'src/fonts/*',
-                        dest: 'fonts',
-                        rename: { stripBase: 2 },
-                        suppressError: false
-                    },
-                    {
                         src: 'src/data/**/*',
                         dest: 'data',
                         rename: { stripBase: 2 },
                         suppressError: true
                     }],
                 silent: true })
-        ],
-        server: {
-            watch: {
-                usePolling: true
-            }
-        },
+        ].filter(Boolean),
         resolve: {
-            tsconfigPaths: true,
+            // Bare imports into src/js (components/..., helpers/..., GlobalConstants, propTypes, etc.) are
+            // handled by localRootsResolver above, so only non-src/js aliases belong here.
             alias: {
                 '@': path.resolve(__dirname, './src/_scss'),
                 '~': path.resolve(__dirname, './node_modules'),
-                'components': path.resolve(__dirname, './src/js/components'),
-                'helpers': path.resolve(__dirname, './src/js/helpers'),
-                'containers': path.resolve(__dirname, './src/js/containers'),
-                'apis': path.resolve(__dirname, './src/js/apis'),
-                'dataMapping': path.resolve(__dirname, './src/js/dataMapping'),
-                'context': path.resolve(__dirname, './src/js/context'),
-                'GlobalConstants': path.resolve(__dirname, './src/js/GlobalConstants.js'),
-                'propTypes': path.resolve(__dirname, './src/js/propTypes/index.js'),
-                'hooks': path.resolve(__dirname, './src/js/hooks'),
-                'features': path.resolve(__dirname, './src/js/features'),
-                'models': path.resolve(__dirname, './src/js/models'),
                 'img': path.resolve(__dirname, './src/img'),
                 'lodash': 'lodash-es',
                 'querystring': 'querystring-es3'
@@ -189,75 +170,32 @@ export default defineConfig(({ command, mode }) => {
             rolldownOptions: {
                 input: {
                     main: path.resolve(__dirname, 'index.html')
-                },
-                external: [/^moment\/locale\//],
-                usedExports: true
-            }
-        },
-        test: {
-            dir: './tests',
-            globals: true, // Enables Jest-like global APIs (describe, test, expect)
-            environment: 'jsdom', // Simulates browser DOM for UI tests
-            setupFiles: ['./tests/setup.js'], // Runs before each test file
-            exclude: [...configDefaults.exclude], // Ignores specific folders
-            include: ['**/*-{test,spec}.?(c|m)[jt]s?(x)'],
-            coverage: {
-                provider: 'v8', // Code coverage tool
-                reporter: ['text', 'json', 'html']
+                }
             }
         }
     };
 
-    if (mode === 'development') {
-        return {
-            ...sharedConfig,
-            build: {
-                emptyOutDir: false,
-                assetsInlineLimit: 0,
-                sourcemap: true,
-                minify: false,
-                cssCodeSplit: true,
-                rolldownOptions: {
-                    input: path.resolve(__dirname, 'index.html'),
-                    output: {
-                        codeSplitting: true
-                    }
-                }
-            },
-            logLevel: 'info',
-            server: {
-                hmr: {
-                    overlay: false
-                },
-                port: 3000,
-                open: true,
-                fs: {
-                    allow: ['..']
-                },
-                cors: true,
-                proxy: {
-                    '/api': {
-                        target: env.VITE_USASPENDING_API,
-                        changeOrigin: true,
-                        rewrite: (path) => path.replace(/^\/api/, '')
-                    }
-                }
-            }
-        };
-    }
-    // Production-specific configurations (command === 'build')
-    // production build
-    return {
+    const isDevMode = mode === 'development';
+    const config = {
         ...sharedConfig,
         build: {
-            sourcemap: true,
-            emptyOutDir: true,
-            minify: true,
-            cssCodeSplit: true
+            ...sharedConfig.build,
+            sourcemap: isDevMode,
+            minify: !isDevMode,
+            cssCodeSplit: true,
+            // dev builds keep the existing dist (previous behavior)
+            emptyOutDir: !isDevMode,
+            rolldownOptions: {
+                ...sharedConfig.build.rolldownOptions,
+                ...(isDevMode ? { output: { codeSplitting: true } } : {})
+            }
+        }
+    };
 
-        },
-        logLevel: 'info',
-        server: {
+    // dev server / preview settings only matter when serving, not building
+    if (command === 'serve') {
+        config.server = {
+            hmr: { overlay: false },
             port: 3000,
             open: true,
             fs: {
@@ -266,11 +204,12 @@ export default defineConfig(({ command, mode }) => {
             cors: true,
             proxy: {
                 '/api': {
-                    target: 'https://api.usaspending.gov/',
+                    target: apiUrl.replace(/\/+$/, ''),
                     changeOrigin: true,
-                    rewrite: (path) => path.replace(/^\/api/, '')
+                    rewrite: (reqPath) => reqPath.replace(/^\/api/, '')
                 }
             }
-        }
-    };
+        };
+    }
+    return config;
 });

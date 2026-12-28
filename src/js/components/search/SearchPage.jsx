@@ -63,6 +63,11 @@ const SearchPage = ({
     const { isMedium } = useIsMobile();
     const searchContents = useRef(null);
 
+    // the full-screen mobile filter panel locks the page behind it (position: fixed). The panel's open state is not
+    // reset when the window grows past the mobile breakpoint, so the lock only applies while the window is mobile-sized;
+    // otherwise a panel left open on mobile would leave the desktop page without a vertical scrollbar
+    const lockPageScroll = showMobileFilters && sidebarIsOpen && isMedium;
+
     const handleShareDispatch = (url) => {
         dispatch(showModal(url));
     };
@@ -81,7 +86,7 @@ const SearchPage = ({
         <PageWrapper
             pageName="Advanced Search"
             classNames={`usa-da-search-page v2 ${
-                showMobileFilters && sidebarIsOpen ? 'fixed-body' : ''
+                lockPageScroll ? 'fixed-body' : ''
             }`}
             title="Advanced Search"
             metaTagProps={MetaTagHelper.getSearchPageMetaTags(hash)}

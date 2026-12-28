@@ -9,7 +9,8 @@ export const initialState = {
     sidebarContent: 'filters',
     isSearchActive: false,
     isNLSearchComplete: false,
-    isNLSearchError: false
+    isNLSearchError: false,
+    nlQuery: ''
 };
 
 const sidebarReducer = (state = initialState, action) => {
@@ -25,6 +26,9 @@ const sidebarReducer = (state = initialState, action) => {
         }
         case sidebarActions.SET_IS_NL_SEARCH_ERROR: {
             return { ...state, isNLSearchError: action.isNLSearchError };
+        }
+        case sidebarActions.SET_NL_QUERY: {
+            return { ...state, nlQuery: action.nlQuery };
         }
         default: return state;
     }

@@ -3,9 +3,30 @@
  * Created by Kevin Li 3/27/17
  */
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import { interpolateNumber } from 'd3-interpolate';
+
+const buildFlowPath = ({ startX, endX, width, length }) => {
+    const midY = interpolateNumber(2, length)(0.5);
+    const startRight = startX + width;
+    const endRight = endX + width;
+
+    return [
+        // left edge: start above the origin, then run down to it
+        `M${startX},-2L${startX},0`,
+        // curve from the start to the end along the left edge
+        `C${startX},${midY} ${endX},${midY} ${endX},${length}`,
+        // run past the end, then across the flow's width
+        `L${endX},${length + 2} L${endRight},${length + 2}`,
+        // back up to the end of the curve
+        `L${endRight},${length}`,
+        // curve back along the right edge to the start
+        `C${endRight},${midY} ${startRight},${midY} ${startRight},0`,
+        // run up past the origin and close
+        `L${startRight},-2Z`
+    ].join('');
+};
 
 const propTypes = {
     startX: PropTypes.number,
@@ -19,46 +40,6 @@ const propTypes = {
 const SankeyFlowVertical = ({
     startX, endX, width, length, description = '', style
 }) => {
-    const [path, setPath] = useState('');
-
-    const calculatePath = () => {
-        let pathLocal = '';
-
-        // start at the startX,-2 position, then move down 2px to account for the 2px offset
-        pathLocal += `M${startX},-2L${startX},0`;
-
-        // calculate the curve (going from 2 to length -2 to account for the offset)
-        const curve = interpolateNumber(2, length);
-
-        pathLocal += `C${startX},${curve(0.5)}`;
-        pathLocal += ` ${endX},${curve(0.5)}`;
-
-        // move to the end (length, endY), then move right 2px more to account for the offset
-        pathLocal += ` ${endX},${length}L${endX},${length + 2}`;
-
-        // create the height by moving downward height px
-        pathLocal += ` L${endX + width},${length + 2}`;
-        // move left 2px to account for the offset
-        pathLocal += `L${endX + width},${length}`;
-        // go back to the start but at the bottom
-        pathLocal += `C${endX + width},${curve(0.5)}`;
-        pathLocal += ` ${startX + width},${curve(0.5)}`;
-        // end 2px to the right of the starting point due to the offset
-        pathLocal += ` ${startX + width},0`;
-        // now move left 2px to end the pathLocal
-        pathLocal += `L${startX + width},-2`;
-
-        // close the pathLocal
-        pathLocal += 'Z';
-
-        setPath(pathLocal);
-    };
-
-    useEffect(() => {
-        calculatePath();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [width]);
-
     if (width <= 0) {
         return null;
     }
@@ -70,7 +51,7 @@ const SankeyFlowVertical = ({
             <desc>{description}</desc>
             <path
                 className="flow-path"
-                d={path}
+                d={buildFlowPath({ startX, endX, width, length })}
                 style={style} />
         </g>
     );

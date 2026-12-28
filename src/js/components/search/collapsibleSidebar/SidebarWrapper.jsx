@@ -5,11 +5,13 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import PropTypes from 'prop-types';
 import useIsMobile from 'hooks/useIsMobile';
-import { restoreHashedFilters } from 'redux/actions/search/searchHashActions';
+import restoreFiltersWithHash from 'helpers/search/restoreFiltersWithHash';
 
 import SidebarContent from './SidebarContent';
 import MobileSidebarContent from './MobileSidebarContent';
@@ -21,7 +23,7 @@ import Analytics from '../../../helpers/analytics/Analytics';
 import useRequestNLSearch from './useRequestNLSearch';
 import { RESPONSE_TYPE, NL_INPUT_MAX_CHARS } from './NLConstants';
 import { sanitizeNLInput } from 'helpers/search/naturalLanguage/sanitizeNLInput';
-import { setIsNLSearchComplete, setIsNLSearchError } from '../../../redux/actions/sidebar/sidebarActions';
+import { setIsNLSearchComplete, setIsNLSearchError, setIsSearchActive, setNLQuery } from '../../../redux/actions/sidebar/sidebarActions';
 import useFetchDataFromHash from './useFetchDataFromHash';
 import useFilterChangeAnalytics from './useFilterChangeAnalytics';
 
@@ -44,18 +46,34 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
     const sidebarContent = useSelector((state) => state.sidebar.sidebarContent);
     const isSearchActive = useSelector((state) => state.sidebar.isSearchActive);
     const isNLSearchComplete = useSelector((state) => state.sidebar.isNLSearchComplete);
+    const nlQuery = useSelector((state) => state.sidebar.nlQuery);
 
     useFilterChangeAnalytics();
 
-    const [text, setText] = useState('');
+    // query submitted from the homepage hero (NLHeroSearch) arrives through router state
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [heroQuery] = useState(() => (
+        location.state?.nlQuery ?
+            sanitizeNLInput(location.state.nlQuery).trim().slice(0, NL_INPUT_MAX_CHARS) :
+            ''
+    ));
+    const heroQueryHandled = useRef(false);
+
+    const [text, setText] = useState(heroQuery);
     const [hash, setHash] = useState();
 
     const dispatch = useDispatch();
+    const queryClient = useQueryClient();
 
     const isDesktopFilters = sidebarContent === FILTERS;
     const isMobileFilters = mobileSidebarContent === FILTERS;
+    // the mobile panel's open state is not reset when the window grows past the mobile breakpoint; without this, a
+    // panel left open on mobile gives the desktop container the mobile classes (a 352px column) while it renders
+    // nothing if the desktop sidebar is collapsed, which shows as an empty white bar
+    const isMobilePanelOpen = isMedium && showMobileFilters;
 
-    const { parsedData, fetchNLSearch, cancelQuery, isFetching, fetchingError, isSuccess, clearNLCache } = useRequestNLSearch(text, 'side panel');
+    const { parsedData, fetchNLSearch, cancelQuery, isFetching, fetchingError, isSuccess, clearNLCache } = useRequestNLSearch(text, 'side panel', { cleanupOnUnmount: true });
 
     const toggleOpened = (e) => {
         e.preventDefault();
@@ -83,14 +101,18 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         }
     };
 
-    const startNLSearch = () => {
-        if (text?.trim() && typeof fetchNLSearch === 'function') {
+    const runNLSearch = (query) => {
+        if (query?.trim() && typeof fetchNLSearch === 'function') {
             wasCancelled.current = false;
             clearNLCache();
             // reset so an identical hash from a repeated search will trigger
-            // a fetch to the hash endpoint
+            // a fetch to the hash endpoint, and drop its cached result so the
+            // stale response can't be reused to set the active state
+            if (hash) {
+                queryClient.removeQueries({ queryKey: [`hash-${hash}`] });
+            }
             setHash(undefined);
-            fetchNLSearch();
+            fetchNLSearch(query);
             dispatch(setIsNLSearchComplete(false));
             dispatch(setIsNLSearchError(false));
         }
@@ -100,6 +122,8 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             label: 'side panel'
         });
     };
+
+    const startNLSearch = () => runNLSearch(text);
 
     const request = useRef();
     const wasCancelled = useRef(false);
@@ -129,11 +153,14 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
 
         dispatch(setIsNLSearchComplete(!isFetching));
 
-        // keep this as the last dispatch: useFilterChangeAnalytics treats any filter change as a manual
-        // edit unless the most recent action is RESTORE_HASHED_FILTERS, and a manual edit ends the NL search
         // check if the results is a filter object if not, show the hash error page
-        if (filterResults && Object.keys(filterResults).length > 0 && hashSuccess) {
-            dispatch(restoreHashedFilters(filterResults));
+        if (filterResults?.filters && Object.keys(filterResults.filters).length > 0 && hashSuccess) {
+            // a hash that came from a Smart Assist search carries its search id; only mark the
+            // search active when its filters were actually restored
+            dispatch(setIsSearchActive(Boolean(filterResults.smartAssistSearchId)));
+            // keep this as the last dispatch: useFilterChangeAnalytics treats any filter change as a manual
+            // edit unless the most recent action is RESTORE_HASHED_FILTERS, and a manual edit ends the NL search
+            restoreFiltersWithHash(dispatch, hash, filterResults.filters);
         }
     }, [filterResults, hashSuccess, hashError, fetchingError]);
 
@@ -142,6 +169,20 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             loadResultsView();
         }
     }, [hash]);
+
+    // run the hero's query once on mount. Keep this after the effects above that dispatch
+    // setIsNLSearchComplete on mount, otherwise they would mark the new search as complete.
+    // The ref guards against StrictMode's double effect.
+    useEffect(() => {
+        if (heroQuery && !heroQueryHandled.current) {
+            heroQueryHandled.current = true;
+            // drop the hero's query from the history entry so a refresh or back/forward
+            // doesn't re-run it; the URL keeps only its query params (e.g. ?hash=)
+            navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+            runNLSearch(heroQuery);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         if (wasCancelled.current) {
@@ -162,6 +203,14 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [parsedData, isSuccess, isFetching]);
+
+    useEffect(() => {
+        if (nlQuery) {
+            setText(sanitizeNLInput(nlQuery).trim().slice(0, NL_INPUT_MAX_CHARS));
+            // consume it so a later remount doesn't reuse a stale query
+            dispatch(setNLQuery(''));
+        }
+    }, [nlQuery, dispatch]);
 
     const renderDesktopSidebar = () => (
         <div className="collapsible-sidebar-header">
@@ -263,9 +312,9 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
             {/* Eventually remove search-sidebar css */}
             <div
                 className={`search-collapsible-sidebar-container search-sidebar sticky ${
-                    sidebarIsOpen || showMobileFilters ? 'opened' : ''
+                    sidebarIsOpen || isMobilePanelOpen ? 'opened' : ''
                 } ${
-                    showMobileFilters ? 'mobile' : ''}`}>
+                    isMobilePanelOpen ? 'mobile' : ''}`}>
 
                 { isMedium ?
                     showMobileFilters && renderMobileSidebar() :

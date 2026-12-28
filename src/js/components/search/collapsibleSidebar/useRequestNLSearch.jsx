@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef } from 'react';
 import { useQuery, experimental_streamedQuery as streamedQuery, useQueryClient } from '@tanstack/react-query';
 import GlobalConstants from 'GlobalConstants';
 import Analytics from '../../../helpers/analytics/Analytics';
@@ -16,15 +17,24 @@ const startTimer = () => {
     return () => Math.round(performance.now() - start);
 };
 
-const useRequestNLSearch = (prompt, method) => {
-    const requestHeader = {
-        method: 'POST',
-        headers: headers,
-        body: JSON.stringify({ query: prompt?.trim() })
-    };
+// Every consumer shares this key on purpose: the homepage/landing widget (NLSearchGovSpending) starts a
+// request and is unmounted right away (the results view shows its loading state), while the sidebar's
+// SidebarWrapper keeps observing the same stream and applies the result.
+const QUERY_KEY = ['nl-search-stream'];
+
+// cleanupOnUnmount: abort the in-flight stream and drop the cached result when the consumer unmounts.
+// Only the long-lived consumer (the sidebar) should set it, so a returning visit never sees the previous
+// search's stream; short-lived consumers must not, or they would cancel the request they started.
+const useRequestNLSearch = (prompt, method, { cleanupOnUnmount = false } = {}) => {
+    // the stream reads the prompt from a ref so a caller can submit a query that
+    // hasn't been rendered into `prompt` yet (e.g. the one passed from the homepage hero)
+    const promptRef = useRef(prompt);
+    useEffect(() => {
+        promptRef.current = prompt;
+    }, [prompt]);
 
     const { data, refetch, isFetching, isError, isSuccess } = useQuery({
-        queryKey: ['nl-search-stream'],
+        queryKey: QUERY_KEY,
         enabled: false,
         retry: false,
         queryFn: streamedQuery({
@@ -32,7 +42,12 @@ const useRequestNLSearch = (prompt, method) => {
                 const getElapsedTime = startTimer();
 
                 try {
-                    const request = await fetch(LLM_API, { ...requestHeader, signal });
+                    const request = await fetch(LLM_API, {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ query: promptRef.current?.trim() }),
+                        signal
+                    });
 
                     const reader = request.body.getReader();
                     const decoder = new TextDecoder();
@@ -77,19 +92,34 @@ const useRequestNLSearch = (prompt, method) => {
     // allow cancel api request
     const queryClient = useQueryClient();
 
-    const cancelQuery = () => {
-        queryClient.cancelQueries({ queryKey: ['nl-search-stream'] })
-            .then(() => queryClient.setQueryData(['nl-search-stream'], []));
-    };
+    const cancelQuery = useCallback(() => {
+        queryClient.cancelQueries({ queryKey: QUERY_KEY })
+            .then(() => queryClient.setQueryData(QUERY_KEY, []));
+    }, [queryClient]);
 
-    const clearNLCache = () => {
-        queryClient.removeQueries({
-            queryKey: ['nl-search-stream'],
-            exact: true
-        });
-    };
+    const clearNLCache = useCallback(() => {
+        queryClient.removeQueries({ queryKey: QUERY_KEY, exact: true });
+    }, [queryClient]);
 
-    return { parsedData: data, fetchNLSearch: refetch, cancelQuery, isFetching, fetchingError: isError, isSuccess, clearNLCache };
+    useEffect(() => {
+        if (!cleanupOnUnmount) {
+            return undefined;
+        }
+        return () => {
+            queryClient.cancelQueries({ queryKey: QUERY_KEY, exact: true });
+            queryClient.removeQueries({ queryKey: QUERY_KEY, exact: true });
+        };
+    }, [queryClient, cleanupOnUnmount]);
+
+    // optionally accepts the prompt to send, otherwise uses the latest rendered `prompt`
+    const fetchNLSearch = useCallback((overridePrompt) => {
+        if (typeof overridePrompt === 'string') {
+            promptRef.current = overridePrompt;
+        }
+        return refetch();
+    }, [refetch]);
+
+    return { parsedData: data, fetchNLSearch, cancelQuery, isFetching, fetchingError: isError, isSuccess, clearNLCache };
 };
 
 export default useRequestNLSearch;

@@ -4,9 +4,10 @@
  */
 
 import React, { useEffect, useCallback, memo } from 'react';
-import AwardDataArchiveContent from '../../../components/bulkDownload/archive/AwardDataArchiveContent';
-import useRequestAgenciesList from '../../../hooks/useRequestAgenciesList';
 import PropTypes from 'prop-types';
+
+import AwardDataArchiveContent from 'components/bulkDownload/archive/AwardDataArchiveContent';
+import useRequestAgenciesList from 'hooks/useRequestAgenciesList';
 import { sanitizeUrl } from 'helpers/url';
 import useRequestArchiveFiles from './useRequestArchiveFiles';
 
@@ -22,12 +23,7 @@ const propTypes = {
 const AwardDataArchiveContainer = memo(function AwardDataArchiveContainer(
     { filters, setFilters, results, setResults }
 ) {
-    const { data: agencyData } = useRequestAgenciesList('award_agencies');
-
-    const agencies = {
-        cfoAgencies: agencyData?.data.agencies.cfo_agencies || [],
-        otherAgencies: agencyData?.data.agencies.other_agencies || []
-    };
+    const { data: agencies } = useRequestAgenciesList('award_agencies');
 
     const updateFilter = (name, value) => setFilters(
         (prevState) => ({ ...prevState, [name]: value })

@@ -8,7 +8,9 @@ export const setSearchFilterIsUnfiltered = (state) => ({
     value: state
 });
 
-export const restoreHashedFilters = (filters) => ({
+// result is optional: when given (a string or null) it is set in the same update as the filters
+export const restoreHashedFilters = (filters, result) => ({
     filters,
+    result,
     type: 'RESTORE_HASHED_FILTERS'
 });
