@@ -12,6 +12,36 @@ import {
     clearSmartAssistKey,
     getSmartAssistKey
 } from 'helpers/smartAssistKey';
+import GlobalConstants from 'GlobalConstants';
+
+describe('development fallback key', () => {
+    beforeEach(() => {
+        clearSmartAssistKey();
+        window.sessionStorage.clear();
+    });
+
+    afterEach(() => {
+        delete GlobalConstants.LLM_HEADER_VALUE;
+    });
+
+    it('is used when the visitor has no key of their own', () => {
+        GlobalConstants.LLM_HEADER_VALUE = 'dev-key';
+        expect(getSmartAssistKey()).toBe('dev-key');
+    });
+
+    it('loses to the key from the visitor\'s link', () => {
+        GlobalConstants.LLM_HEADER_VALUE = 'dev-key';
+        window.sessionStorage.setItem(SMART_ASSIST_STORAGE_KEY, 'link-key');
+        expect(getSmartAssistKey()).toBe('link-key');
+    });
+
+    it('is not a key at all when it is empty or missing, as in every non-development build', () => {
+        GlobalConstants.LLM_HEADER_VALUE = null;
+        expect(getSmartAssistKey()).toBeNull();
+        delete GlobalConstants.LLM_HEADER_VALUE;
+        expect(getSmartAssistKey()).toBeNull();
+    });
+});
 
 describe('smartAssistKey', () => {
     beforeEach(() => {

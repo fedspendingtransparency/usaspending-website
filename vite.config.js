@@ -99,7 +99,10 @@ export default defineConfig(({ command, mode }) => {
             'import.meta.env.ENV': JSON.stringify(appEnv),
             'import.meta.env.FILES_SERVER_BASE_URL': JSON.stringify(env.FILES_SERVER_BASE_URL || ''),
             'import.meta.env.VITE_USASPENDING_API': JSON.stringify(apiUrl),
-            'import.meta.env.MAPBOX_TOKEN': JSON.stringify(env.MAPBOX_TOKEN || '')
+            'import.meta.env.MAPBOX_TOKEN': JSON.stringify(env.MAPBOX_TOKEN || ''),
+            // development builds only (npm start, npm run dev): any other mode gets an empty value, so the key can never
+            // be built into a qat, staging or production bundle
+            'import.meta.env.X_LLM_API_KEY': JSON.stringify(mode === 'development' ? env.X_LLM_API_KEY || '' : '')
         },
         plugins: [
             localRootsResolver(),

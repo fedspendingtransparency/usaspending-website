@@ -36,7 +36,9 @@ const writeStorage = (value) => {
     }
 };
 
-export const getSmartAssistKey = () => readStorage() || memoryKey || null;
+// the key from the visitor's link wins; development builds can fall back to a fixed key (GlobalConstants.LLM_HEADER_VALUE,
+// null in every other build)
+export const getSmartAssistKey = () => readStorage() || memoryKey || GlobalConstants.LLM_HEADER_VALUE || null;
 
 export const clearSmartAssistKey = () => {
     memoryKey = null;

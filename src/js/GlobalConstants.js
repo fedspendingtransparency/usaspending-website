@@ -26,7 +26,11 @@ const globalConstants = {
     FILES_SERVER_BASE_URL: import.meta.env.FILES_SERVER_BASE_URL || filesServerUrlByEnv[env],
     DUNS_LABEL: 'Legacy ',
     REQUEST_VERSION: '2020-06-01',
-    FEATURED_CONTENT_ROTATION: 'week' // "week" or "sprint"
+    FEATURED_CONTENT_ROTATION: 'week', // "week" or "sprint"
+    // a fixed Smart Assist key for local development only; every other build ignores it and relies on the key from the visitor's link
+    LLM_HEADER_VALUE: import.meta.env.MODE === 'development' ?
+        (local?.LLM_HEADER_VALUE || import.meta.env.X_LLM_API_KEY || null) :
+        null
 };
 
 // Named exports are kept alongside the default so both
@@ -42,7 +46,8 @@ export const {
     FILES_SERVER_BASE_URL,
     DUNS_LABEL,
     REQUEST_VERSION,
-    FEATURED_CONTENT_ROTATION
+    FEATURED_CONTENT_ROTATION,
+    LLM_HEADER_VALUE
 } = globalConstants;
 
 export default globalConstants;
