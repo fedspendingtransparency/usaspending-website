@@ -11,9 +11,10 @@ import replaceString from '../../../../helpers/replaceString';
 import AutocompleteWithCheckboxList from
     '../../../../components/sharedComponents/autocomplete/AutocompleteWithCheckboxList';
 import ShownValue from '../../../../components/search/filters/ShownValue';
-import useFetchRecipientAutocomplete, { MAX_RECIPIENTS } from './useFetchRecipientAutocomplete';
+import useFetchRecipientAutocomplete, { MAX_RECIPIENTS, MIN_SEARCH_LENGTH } from './useFetchRecipientAutocomplete';
 
 const SEARCH_DEBOUNCE_MS = 1000;
+const NO_RECIPIENTS = [];
 
 // results can carry the name as `name` or as `recipient_name`
 const getRecipientName = (recipient) => (recipient.name ? recipient.name : recipient.recipient_name);
@@ -23,8 +24,15 @@ const RecipientSearchContainer = () => {
     const [searchString, setSearchString] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
     const {
-        recipients, maxRecipients, noResults, isLoading, errorMessage
+        recipientResults, recipientError, isLoadingRecipients, recipientsSuccess
     } = useFetchRecipientAutocomplete(searchTerm);
+
+    const recipients = recipientResults?.recipients ?? NO_RECIPIENTS;
+    const maxRecipients = recipientResults?.count === MAX_RECIPIENTS;
+    const errorMessage = recipientError ? recipientError.message : '';
+    // the last search is the one for the text in the box, it finished, and it found nothing
+    const isSearchable = searchTerm.trim().length >= MIN_SEARCH_LENGTH;
+    const noResults = isSearchable && recipientsSuccess && !isLoadingRecipients && !recipientResults?.count;
 
     const selectedRecipients = useSelector((state) => state.filters.selectedRecipients);
     const dispatch = useDispatch();
@@ -186,7 +194,7 @@ const RecipientSearchContainer = () => {
                 toggleAll={toggleAll}
                 noResults={noResults}
                 additionalText={getMaxRecipientsText()}
-                isLoading={isLoading}
+                isLoading={isLoadingRecipients}
                 errorMessage={errorMessage}
                 searchId="recipient-autocomplete-input" />
 

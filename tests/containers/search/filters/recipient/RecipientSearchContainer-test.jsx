@@ -20,6 +20,7 @@ jest.mock('components/sharedComponents/autocomplete/AutocompleteWithCheckboxList
 jest.mock('containers/search/filters/recipient/useFetchRecipientAutocomplete', () => ({
     __esModule: true,
     MAX_RECIPIENTS: 500,
+    MIN_SEARCH_LENGTH: 3,
     default: jest.fn()
 }));
 
@@ -28,13 +29,19 @@ const lastProps = () => {
     return calls[calls.length - 1][0];
 };
 
+// what the hook returns before anything has been searched
 const hookResult = {
-    recipients: [],
-    maxRecipients: false,
-    noResults: false,
-    isLoading: false,
-    errorMessage: ''
+    recipientResults: undefined,
+    recipientError: null,
+    isLoadingRecipients: false,
+    recipientsSuccess: false
 };
+
+const withResults = (recipients, count = recipients.length) => ({
+    ...hookResult,
+    recipientResults: { recipients, count },
+    recipientsSuccess: true
+});
 
 const setup = (selected = []) => {
     const store = createStore(reducer);
@@ -125,14 +132,16 @@ describe('RecipientSearchContainer', () => {
 
     it('passes the loading, empty and error states, and the recipients, from the hook to the list', () => {
         useFetchRecipientAutocomplete.mockReturnValue({
-            recipients: [
-                { id: 1, name: 'Alpha LLC', uei: 'AAA111' },
-                { id: 2, recipient_name: 'Beta Inc' }
-            ],
-            maxRecipients: true,
-            noResults: false,
-            isLoading: true,
-            errorMessage: 'boom'
+            recipientResults: {
+                recipients: [
+                    { id: 1, name: 'Alpha LLC', uei: 'AAA111' },
+                    { id: 2, recipient_name: 'Beta Inc' }
+                ],
+                count: 500
+            },
+            recipientError: new Error('boom'),
+            isLoadingRecipients: true,
+            recipientsSuccess: false
         });
         setup();
 
@@ -148,8 +157,55 @@ describe('RecipientSearchContainer', () => {
     });
 
     it('shows no extra text unless the maximum number of recipients came back', () => {
+        useFetchRecipientAutocomplete.mockReturnValue(withResults(recipientsList.slice(0, 2), 2));
         setup();
         expect(lastProps().additionalText).toBeNull();
+    });
+
+    describe('no results', () => {
+        const typeAndSearch = (text) => act(() => {
+            lastProps().handleTextInputChange({ target: { value: text } });
+            jest.advanceTimersByTime(1000);
+        });
+
+        it('is shown when a finished search for the text in the box found nothing', () => {
+            useFetchRecipientAutocomplete.mockReturnValue(withResults([], 0));
+            setup();
+            typeAndSearch('zzz');
+
+            expect(lastProps().noResults).toBe(true);
+        });
+
+        it('is not shown before anything has been searched', () => {
+            useFetchRecipientAutocomplete.mockReturnValue(withResults([], 0));
+            setup();
+
+            expect(lastProps().noResults).toBe(false);
+        });
+
+        it('is not shown while the search is still loading', () => {
+            useFetchRecipientAutocomplete.mockReturnValue({ ...withResults([], 0), isLoadingRecipients: true });
+            setup();
+            typeAndSearch('zzz');
+
+            expect(lastProps().noResults).toBe(false);
+        });
+
+        it('is not shown when the text is too short to search', () => {
+            useFetchRecipientAutocomplete.mockReturnValue(withResults([], 0));
+            setup();
+            typeAndSearch('zz');
+
+            expect(lastProps().noResults).toBe(false);
+        });
+
+        it('is not shown when the search found recipients', () => {
+            useFetchRecipientAutocomplete.mockReturnValue(withResults(recipientsList));
+            setup();
+            typeAndSearch('alpha');
+
+            expect(lastProps().noResults).toBe(false);
+        });
     });
 
     it('clears the list as soon as the input is emptied, without waiting for the debounce', () => {
@@ -186,7 +242,7 @@ describe('RecipientSearchContainer', () => {
 
     describe('selected recipients', () => {
         beforeEach(() => {
-            useFetchRecipientAutocomplete.mockReturnValue({ ...hookResult, recipients: recipientsList });
+            useFetchRecipientAutocomplete.mockReturnValue(withResults(recipientsList));
         });
 
         const keys = () => lastProps().filters.map((filter) => filter.key);

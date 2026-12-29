@@ -54,18 +54,17 @@ describe('useFetchRecipientAutocomplete', () => {
 
         expect(fetchRecipientsAutocomplete).not.toHaveBeenCalled();
         expect(result.current).toEqual({
-            recipients: [],
-            maxRecipients: false,
-            noResults: false,
-            isLoading: false,
-            errorMessage: ''
+            recipientResults: undefined,
+            recipientError: null,
+            isLoadingRecipients: false,
+            recipientsSuccess: false
         });
     });
 
     it('does not search text that is under 3 characters once the spaces around it are ignored', () => {
         ['   ', 'ab ', ' ab', '  a  '].forEach((text) => {
             const { result } = renderUseFetch(text);
-            expect(result.current.isLoading).toBe(false);
+            expect(result.current.isLoadingRecipients).toBe(false);
         });
 
         expect(fetchRecipientsAutocomplete).not.toHaveBeenCalled();
@@ -75,25 +74,28 @@ describe('useFetchRecipientAutocomplete', () => {
         fetchRecipientsAutocomplete.mockReturnValue(mockResponse(recipientsData));
         const { result } = renderUseFetch('  acme ');
 
-        await waitFor(() => expect(result.current.recipients).toHaveLength(3));
+        await waitFor(() => expect(result.current.recipientsSuccess).toBe(true));
         expect(fetchRecipientsAutocomplete).toHaveBeenCalledWith({ search_text: 'acme', limit: 500 });
     });
 
-    it('searches with the text and the 500 recipient limit', async () => {
+    it('is loading while the search runs, then has the results', async () => {
         fetchRecipientsAutocomplete.mockReturnValue(mockResponse(recipientsData));
         const { result } = renderUseFetch('acme');
 
-        expect(result.current.isLoading).toBe(true);
-        await waitFor(() => expect(result.current.isLoading).toBe(false));
-        expect(fetchRecipientsAutocomplete).toHaveBeenCalledWith({ search_text: 'acme', limit: 500 });
+        expect(result.current.isLoadingRecipients).toBe(true);
+        expect(result.current.recipientResults).toBeUndefined();
+
+        await waitFor(() => expect(result.current.recipientsSuccess).toBe(true));
+        expect(result.current.isLoadingRecipients).toBe(false);
+        expect(result.current.recipientResults.count).toBe(3);
     });
 
     it('returns the recipients alphabetically by name, including those that only have a recipient_name', async () => {
         fetchRecipientsAutocomplete.mockReturnValue(mockResponse(recipientsData));
         const { result } = renderUseFetch('corp');
 
-        await waitFor(() => expect(result.current.recipients).toHaveLength(3));
-        expect(result.current.recipients.map((r) => r.id)).toEqual([3, 1, 2]);
+        await waitFor(() => expect(result.current.recipientResults).toBeDefined());
+        expect(result.current.recipientResults.recipients.map((r) => r.id)).toEqual([3, 1, 2]);
     });
 
     it('does not reorder the response it was given', async () => {
@@ -101,26 +103,30 @@ describe('useFetchRecipientAutocomplete', () => {
         fetchRecipientsAutocomplete.mockReturnValue(mockResponse(response));
         const { result } = renderUseFetch('corp');
 
-        await waitFor(() => expect(result.current.recipients).toHaveLength(3));
+        await waitFor(() => expect(result.current.recipientResults).toBeDefined());
         expect(response.results.map((r) => r.id)).toEqual([2, 3, 1]);
     });
 
-    it('reports when the maximum number of recipients came back', async () => {
-        fetchRecipientsAutocomplete.mockReturnValue(mockResponse({ count: 500, results: recipientsData.results }));
-        const { result } = renderUseFetch('inc');
+    it('returns the same recipients array on every render until the results change', async () => {
+        fetchRecipientsAutocomplete.mockReturnValue(mockResponse(recipientsData));
+        const { result, rerender } = renderUseFetch('corp');
 
-        await waitFor(() => expect(result.current.maxRecipients).toBe(true));
+        await waitFor(() => expect(result.current.recipientResults).toBeDefined());
+        const first = result.current.recipientResults.recipients;
+        rerender({ text: 'corp' });
+
+        expect(result.current.recipientResults.recipients).toBe(first);
     });
 
-    it('reports no results when the search finds nothing', async () => {
-        fetchRecipientsAutocomplete.mockReturnValue(mockResponse({ count: 0, results: [] }));
+    it('returns an empty recipients list for a response with no results', async () => {
+        fetchRecipientsAutocomplete.mockReturnValue(mockResponse({ count: 0 }));
         const { result } = renderUseFetch('zzz');
 
-        await waitFor(() => expect(result.current.noResults).toBe(true));
-        expect(result.current.recipients).toEqual([]);
+        await waitFor(() => expect(result.current.recipientsSuccess).toBe(true));
+        expect(result.current.recipientResults).toEqual({ recipients: [], count: 0 });
     });
 
-    it('reports the error message when the request fails', async () => {
+    it('returns the error when the request fails', async () => {
         const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
         fetchRecipientsAutocomplete.mockReturnValue({
             promise: Promise.reject(new Error('network down')),
@@ -128,23 +134,25 @@ describe('useFetchRecipientAutocomplete', () => {
         });
         const { result } = renderUseFetch('acme');
 
-        await waitFor(() => expect(result.current.errorMessage).toBe('network down'));
-        expect(result.current.noResults).toBe(false);
+        await waitFor(() => expect(result.current.recipientError).toBeInstanceOf(Error));
+        expect(result.current.recipientError.message).toBe('network down');
+        expect(result.current.recipientsSuccess).toBe(false);
+        expect(result.current.isLoadingRecipients).toBe(false);
         errorSpy.mockRestore();
     });
 
-    it('keeps the previous list while the text is too short to search, and drops it when the text is cleared', async () => {
+    it('keeps the previous results while the text is too short to search, and drops them when the text is cleared', async () => {
         fetchRecipientsAutocomplete.mockReturnValue(mockResponse(recipientsData));
         const { result, rerender } = renderUseFetch('acme');
-        await waitFor(() => expect(result.current.recipients).toHaveLength(3));
+        await waitFor(() => expect(result.current.recipientResults).toBeDefined());
 
         rerender({ text: 'ac' });
-        expect(result.current.recipients).toHaveLength(3);
+        expect(result.current.recipientResults.recipients).toHaveLength(3);
         expect(fetchRecipientsAutocomplete).toHaveBeenCalledTimes(1);
 
         rerender({ text: '' });
-        expect(result.current.recipients).toEqual([]);
-        expect(result.current.maxRecipients).toBe(false);
+        expect(result.current.recipientResults).toBeUndefined();
+        expect(result.current.recipientsSuccess).toBe(false);
     });
 
     it('cancels the request when the text changes before it finishes', async () => {
@@ -155,7 +163,7 @@ describe('useFetchRecipientAutocomplete', () => {
 
         rerender({ text: 'acmes' });
 
-        await waitFor(() => expect(result.current.recipients).toHaveLength(3));
+        await waitFor(() => expect(result.current.recipientResults).toBeDefined());
         expect(cancel).toHaveBeenCalled();
     });
 });
