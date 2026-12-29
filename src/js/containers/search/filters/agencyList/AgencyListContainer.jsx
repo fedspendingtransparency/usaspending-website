@@ -3,7 +3,7 @@
 * Created by Emily Gullo 12/23/2016
 **/
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import Autocomplete from 'components/sharedComponents/autocomplete/Autocomplete';
@@ -28,6 +28,9 @@ const AgencyListContainer = ({
     const timeoutRef = useRef(null);
 
     const { agencies, noResults } = useAgencyAutocomplete(agencyType, searchText, selectedAgencies);
+
+    // don't let a pending debounce fire after unmount
+    useEffect(() => () => window.clearTimeout(timeoutRef.current), []);
 
     const clearAutocompleteSuggestions = () => {
         setDismissed(true);

@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useQuery } from "@tanstack/react-query";
 import { filter, sortBy, slice, concat } from 'lodash-es';
 import { Search } from 'js-search';
@@ -108,16 +109,24 @@ const useAgencyAutocomplete = (agencyType, searchText, selectedAgencies) => {
     // only search if search is 3 or more characters
     const enabled = searchText.length >= 3;
 
+    // memoized so react-query doesn't re-run the secondary search on every render
+    const select = useCallback(
+        (results) => performSecondarySearch(results, searchText, selectedAgencies),
+        [searchText, selectedAgencies]
+    );
+
     const { data, isSuccess, isError, isLoading, error } = useQuery({
         queryKey: ['agencyAutocomplete', agencyType, searchText],
         queryFn: ({ signal }) => {
             const request = fetchAgencies({ search_text: searchText, limit: 20 });
             // cancel the in-flight request if the query is cancelled
-            signal?.addEventListener('abort', () => request.cancel());
+            signal.addEventListener('abort', () => request.cancel(), { once: true });
             return request.promise.then((res) => res.data.results);
         },
-        select: (results) => performSecondarySearch(results, searchText, selectedAgencies),
-        enabled
+        select,
+        enabled,
+        // surface failures right away instead of after the default retries
+        retry: false
     });
 
     const agencies = data || [];
