@@ -8,6 +8,7 @@
 import React from 'react';
 import { createStore } from 'redux';
 import { act } from '@testing-library/react';
+import { updateSelectedRecipients } from 'redux/actions/search/searchFilterActions';
 
 import reducer from 'redux/reducers/index';
 import { render } from '../../../../testResources/test-utils';
@@ -35,7 +36,18 @@ const hookResult = {
     errorMessage: ''
 };
 
-const setup = () => render(<RecipientSearchContainer />, { store: createStore(reducer) });
+const setup = (selected = []) => {
+    const store = createStore(reducer);
+    selected.forEach((recipient) => store.dispatch(updateSelectedRecipients(recipient)));
+    render(<RecipientSearchContainer />, { store });
+    return store;
+};
+
+const recipientsList = [
+    { id: 1, name: 'Alpha LLC', uei: 'AAA111' },
+    { id: 2, name: 'Beta Inc', uei: 'BBB222' },
+    { id: 3, recipient_name: 'Gamma Co' }
+];
 
 describe('RecipientSearchContainer', () => {
     beforeEach(() => {
@@ -138,5 +150,93 @@ describe('RecipientSearchContainer', () => {
     it('shows no extra text unless the maximum number of recipients came back', () => {
         setup();
         expect(lastProps().additionalText).toBeNull();
+    });
+
+    it('clears the list as soon as the input is emptied, without waiting for the debounce', () => {
+        setup();
+
+        act(() => {
+            lastProps().handleTextInputChange({ target: { value: 'texas' } });
+            jest.advanceTimersByTime(1000);
+        });
+        expect(useFetchRecipientAutocomplete).toHaveBeenLastCalledWith('texas');
+
+        act(() => {
+            lastProps().handleTextInputChange({ target: { value: '' } });
+        });
+
+        expect(lastProps().searchString).toBe('');
+        expect(useFetchRecipientAutocomplete).toHaveBeenLastCalledWith('');
+    });
+
+    it('treats an input of only spaces as empty, clearing the list at once', () => {
+        setup();
+
+        act(() => {
+            lastProps().handleTextInputChange({ target: { value: 'texas' } });
+            jest.advanceTimersByTime(1000);
+        });
+        act(() => {
+            lastProps().handleTextInputChange({ target: { value: '   ' } });
+        });
+
+        expect(lastProps().searchString).toBe('');
+        expect(useFetchRecipientAutocomplete).toHaveBeenLastCalledWith('');
+    });
+
+    describe('selected recipients', () => {
+        beforeEach(() => {
+            useFetchRecipientAutocomplete.mockReturnValue({ ...hookResult, recipients: recipientsList });
+        });
+
+        const keys = () => lastProps().filters.map((filter) => filter.key);
+
+        it('lists the recipients in the order they came in when none are selected', () => {
+            setup();
+            expect(keys()).toEqual(['UEI-AAA111', 'UEI-BBB222', 'Name-3']);
+        });
+
+        it('puts selected recipients first, keeping each group in order', () => {
+            setup(['Gamma Co', 'Beta Inc']);
+            expect(keys()).toEqual(['UEI-BBB222', 'Name-3', 'UEI-AAA111']);
+        });
+
+        it('treats a recipient selected by UEI as selected', () => {
+            setup(['BBB222']);
+            expect(keys()).toEqual(['UEI-BBB222', 'UEI-AAA111', 'Name-3']);
+        });
+
+        it('does not move a recipient to the top the moment it is selected', () => {
+            const store = setup();
+
+            act(() => {
+                store.dispatch(updateSelectedRecipients('Gamma Co'));
+            });
+
+            expect(keys()).toEqual(['UEI-AAA111', 'UEI-BBB222', 'Name-3']);
+        });
+
+        it('selects every recipient on select all, whichever field holds the name', () => {
+            const store = setup();
+
+            act(() => {
+                lastProps().toggleAll(true);
+            });
+
+            const selected = store.getState().filters.selectedRecipients.toArray();
+            expect(selected.sort()).toEqual(['Alpha LLC', 'Beta Inc', 'Gamma Co']);
+            expect(selected).not.toContain(undefined);
+        });
+
+        it('does not select a recipient again on select all if it is already selected', () => {
+            const store = setup(['Beta Inc']);
+
+            act(() => {
+                lastProps().toggleAll(true);
+            });
+
+            expect(store.getState().filters.selectedRecipients.toArray().sort())
+                .toEqual(['Alpha LLC', 'Beta Inc', 'Gamma Co']);
+        });
     });
 });

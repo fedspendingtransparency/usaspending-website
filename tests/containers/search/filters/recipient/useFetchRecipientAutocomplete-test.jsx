@@ -62,6 +62,23 @@ describe('useFetchRecipientAutocomplete', () => {
         });
     });
 
+    it('does not search text that is under 3 characters once the spaces around it are ignored', () => {
+        ['   ', 'ab ', ' ab', '  a  '].forEach((text) => {
+            const { result } = renderUseFetch(text);
+            expect(result.current.isLoading).toBe(false);
+        });
+
+        expect(fetchRecipientsAutocomplete).not.toHaveBeenCalled();
+    });
+
+    it('searches for the text without the spaces around it', async () => {
+        fetchRecipientsAutocomplete.mockReturnValue(mockResponse(recipientsData));
+        const { result } = renderUseFetch('  acme ');
+
+        await waitFor(() => expect(result.current.recipients).toHaveLength(3));
+        expect(fetchRecipientsAutocomplete).toHaveBeenCalledWith({ search_text: 'acme', limit: 500 });
+    });
+
     it('searches with the text and the 500 recipient limit', async () => {
         fetchRecipientsAutocomplete.mockReturnValue(mockResponse(recipientsData));
         const { result } = renderUseFetch('acme');

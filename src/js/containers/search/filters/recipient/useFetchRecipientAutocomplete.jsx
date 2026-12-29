@@ -11,53 +11,61 @@ import { fetchRecipientsAutocomplete } from 'helpers/searchHelper';
 export const MIN_SEARCH_LENGTH = 3;
 export const MAX_RECIPIENTS = 500;
 
-const recipientName = (recipient) => (recipient.name ? recipient.name : recipient.recipient_name);
+const ONE_MINUTE = 60 * 1000;
+
+// results can carry the name as `name` or as `recipient_name`
+const getName = (recipient) => (recipient.name || recipient.recipient_name || '').toUpperCase();
+
+// returns a sorted copy: the query's cached results must not be mutated
+const sortByName = (recipients) => recipients.toSorted((a, b) => {
+    const nameA = getName(a);
+    const nameB = getName(b);
+    if (nameA < nameB) return -1;
+    if (nameA > nameB) return 1;
+    return 0;
+});
+
+// cancels the request when the query is aborted, e.g. the search text changed before it finished
+const searchRecipients = (searchText, signal) => {
+    const request = fetchRecipientsAutocomplete({ search_text: searchText, limit: MAX_RECIPIENTS });
+    signal?.addEventListener('abort', () => request.cancel(), { once: true });
+    return request.promise.then((response) => response.data);
+};
 
 // searchText is expected to be debounced by the caller
 const useFetchRecipientAutocomplete = (searchText) => {
-    const enabled = searchText.length >= MIN_SEARCH_LENGTH;
+    // spaces around the text do not count toward the minimum, and are not searched for
+    const term = searchText.trim();
+    const hasText = term.length > 0;
+    const isLongEnoughToSearch = term.length >= MIN_SEARCH_LENGTH;
 
     const {
         data, isFetching, isError, error
     } = useQuery({
-        queryKey: ['recipientAutocomplete', searchText],
-        queryFn: ({ signal }) => {
-            const request = fetchRecipientsAutocomplete({ search_text: searchText, limit: MAX_RECIPIENTS });
-            signal?.addEventListener('abort', () => request.cancel(), { once: true });
-            return request.promise.then((res) => res.data);
-        },
-        enabled,
+        queryKey: ['recipientAutocomplete', term],
+        queryFn: ({ signal }) => searchRecipients(term, signal),
+        enabled: isLongEnoughToSearch,
         retry: false,
-        // keep the previous list on screen while a new term loads or while the text is too short to search,
-        // and treat results as fresh so revisiting a term doesn't flash stale items while it refetches
+        // keep the previous list while a new term loads, or while the text is too short to search
         placeholderData: keepPreviousData,
-        staleTime: 60 * 1000
+        // a term that was searched recently is not searched again
+        staleTime: ONE_MINUTE
     });
 
     useEffect(() => {
         if (isError) console.error(`Recipient Request Error: ${error}`);
     }, [isError, error]);
 
-    // cleared text means no list; text that is just too short keeps the previous list
-    const hasText = searchText.length > 0;
+    // Cleared text means no list. Text that is only too short keeps the previous list (placeholderData above).
+    const response = hasText ? data : undefined;
 
-    // sorted copies: the query's cached results must not be mutated
-    const recipients = useMemo(() => {
-        if (!hasText || !data?.results) return [];
-        return data.results.toSorted((a, b) => {
-            const nameA = recipientName(a)?.toUpperCase();
-            const nameB = recipientName(b)?.toUpperCase();
-            if (nameA < nameB) return -1;
-            if (nameA > nameB) return 1;
-            return 0;
-        });
-    }, [data, hasText]);
+    const recipients = useMemo(() => (response?.results ? sortByName(response.results) : []), [response]);
 
     return {
         recipients,
-        maxRecipients: hasText && data?.count === MAX_RECIPIENTS,
-        noResults: hasText && enabled && !isFetching && !isError && !data?.count,
-        isLoading: enabled && isFetching,
+        maxRecipients: response?.count === MAX_RECIPIENTS,
+        noResults: isLongEnoughToSearch && !isFetching && !isError && !response?.count,
+        isLoading: isLongEnoughToSearch && isFetching,
         errorMessage: isError ? error.message : ''
     };
 };
