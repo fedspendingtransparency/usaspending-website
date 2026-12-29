@@ -5,16 +5,16 @@
 }
 
 .explorer-detail {
-  @include display(flex);
-  @include justify-content(flex-start);
-  @include align-items(stretch);
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
   position: relative;
   overflow: hidden;
 
   @import "./sidebar/sidebar";
 
   .explorer-detail-content {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     padding: rem(10);
     @include media($tablet-screen) {
       padding: rem(40);
@@ -42,27 +42,27 @@
     }
 
     .fake-treemap {
-      @include display(flex);
-      @include justify-content(flex-start);
-      @include align-items(stretch);
+      display: flex;
+      justify-content: flex-start;
+      align-items: stretch;
       position: relative;
 
       .left-block {
-        @include flex(1 1 auto);
+        flex: 1 1 auto;
         margin-right: rem(5);
         background-color: #1c4956;
         height: rem(530);
       }
 
       .middle-block {
-        @include flex(1 1 auto);
+        flex: 1 1 auto;
         margin-right: rem(5);
         height: rem(530);
         background-color: rgb(53, 137, 161);
       }
 
       .right-block {
-        @include flex(1 1 auto);
+        flex: 1 1 auto;
         background-color: #47bad9;
         height: rem(530);
       }
@@ -72,9 +72,9 @@
       height: 100%;
       width: 100%;
       background-color: rgba(241, 241, 241, 0.9);
-      @include display(flex);
-      @include align-items(center);
-      @include justify-content(center);
+      display: flex;
+      align-items: center;
+      justify-content: center;
 
       .explorer-detail-content__loading-message {
         display: block;

@@ -1,8 +1,8 @@
 .usda-page-header {
   .usda-page-header__container {
     .usda-page-header__toolbar {
-      @include align-items(center);
-      @include justify-content(flex-end);
+      align-items: center;
+      justify-content: flex-end;
       margin-left: auto;
       @media (min-width: $medium-screen) {
         width: 85%;
@@ -13,15 +13,15 @@
       .keyword-header__summary {
         display: none;
         @media (min-width: $medium-screen) {
-          @include display(flex);
-          @include align-items(center);
+          display: flex;
+          align-items: center;
         }
         margin: auto;
         p {
           color: $color-white;
           margin: 0;
           font-size: rem(14);
-          @include display(flex);
+          display: flex;
           padding: 0 rem(10);
           &:first-of-type {
             font-weight: $font-semibold;

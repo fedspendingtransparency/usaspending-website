@@ -38,11 +38,17 @@ const useRequestNLSearch = (prompt, method, { cleanupOnUnmount = false } = {}) =
         promptRef.current = prompt;
     }, [prompt]);
 
+    // when true the next request streams onto the existing results instead of replacing them
+    // (e.g. a selected suggestion keeps the original search and progress on screen)
+    const appendRef = useRef(false);
+
     const { data, refetch, isFetching, isError, isSuccess } = useQuery({
         queryKey: QUERY_KEY,
         enabled: false,
         retry: false,
-        queryFn: streamedQuery({
+        // the mode is read when the request runs, not when the hook renders
+        queryFn: (context) => streamedQuery({
+            refetchMode: appendRef.current ? 'append' : 'reset',
             streamFn: async function* ({ signal }) {
                 const getElapsedTime = startTimer();
 
@@ -97,7 +103,7 @@ const useRequestNLSearch = (prompt, method, { cleanupOnUnmount = false } = {}) =
             },
             reducer: (acc, parsed) => [...acc, parsed],
             initialValue: []
-        })
+        })(context)
     });
 
     // allow cancel api request
@@ -121,10 +127,11 @@ const useRequestNLSearch = (prompt, method, { cleanupOnUnmount = false } = {}) =
     }, [queryClient, cleanupOnUnmount]);
 
     // optionally accepts the prompt to send, otherwise uses the latest rendered `prompt`
-    const fetchNLSearch = useCallback((overridePrompt) => {
+    const fetchNLSearch = useCallback((overridePrompt, { append = false } = {}) => {
         if (typeof overridePrompt === 'string') {
             promptRef.current = overridePrompt;
         }
+        appendRef.current = append;
         return refetch();
     }, [refetch]);
 

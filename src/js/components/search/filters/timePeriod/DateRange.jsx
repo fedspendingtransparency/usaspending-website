@@ -8,14 +8,14 @@ import PropTypes from 'prop-types';
 import { useSelector } from "react-redux";
 import { Button, NewPicker } from "data-transparency-ui";
 
-import Analytics from 'helpers/analytics/Analytics';
-import DatePicker from 'components/sharedComponents/DatePicker';
+import Analytics from '../../../../helpers/analytics/Analytics';
+import DatePicker from '../../../../components/sharedComponents/DatePicker';
 import dateRangeDropdownTimePeriods from '../../../../helpers/search/dateRangeDropdownHelper';
 import ShownValue from "../ShownValue";
 import { dateRangeChipLabel } from "../../../../helpers/searchHelper";
 
-const dayjs = require('dayjs');
-const isSameOrAfter = require('dayjs/plugin/isSameOrAfter');
+import dayjs from 'dayjs';
+import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 
 dayjs.extend(isSameOrAfter);
 

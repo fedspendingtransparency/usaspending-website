@@ -1,3 +1,4 @@
+@use "sass:color";
 //UNDERLINED BUTTON STYLE
 //@import "../../elements/underlineButton";
 //@include underlineButton();
@@ -11,9 +12,9 @@
     line-height: rem(18);
     padding: 0 rem(10) rem(5);
     &:hover {
-      border-bottom: rem(4) solid darken($color-primary-alt-lightest, 15%);
-      color: lighten($color-gray-dark, 15%);
-      @include transition(all 0.25s $ease-in-out-sine);
+      border-bottom: rem(4) solid color.adjust($color-primary-alt-lightest, $lightness: -15%);
+      color: color.adjust($color-gray-dark, $lightness: 15%);
+      transition: all 0.25s $ease-in-out-sine;
     }
     &.active,
     &:active {

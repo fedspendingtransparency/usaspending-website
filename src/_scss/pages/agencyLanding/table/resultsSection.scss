@@ -4,12 +4,12 @@
 
     .loading-table {
       opacity: 0.5;
-      @include transition(opacity 0.25s ease-in);
+      transition: opacity 0.25s ease-in;
     }
 
     .loaded-table {
       opacity: 1;
-      @include transition(opacity 0.25s ease-in);
+      transition: opacity 0.25s ease-in;
     }
 
     .agency-landing-table-width-master {

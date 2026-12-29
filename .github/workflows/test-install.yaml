@@ -1,4 +1,4 @@
-name: Run install, check webpack
+name: Run install
 
 on:
   workflow_call:
@@ -11,7 +11,7 @@ jobs:
     # These checks are not broken out into multiple jobs because the steps to prepare the environment
     # take the bulk of the time. Running them in parallel saves minimal time at the cost of using more
     # runners than needed.
-    name: Run setup, install, webpack
+    name: Run setup, install
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Repository
@@ -25,18 +25,12 @@ jobs:
       - name: Init NPM
         run: npm install -g npm@10.8.3
 
-      - name: Install webpack
-        run: npm install -g webpack@5.105.0
-
       - name: Add FontAwesome Pro token
         env:
           FONTAWESOME_NPM_TOKEN: ${{ secrets.FASECRET }}
         run: |
           echo "@fortawesome:registry=https://npm.fontawesome.com/" >> ~/.npmrc
           echo "//npm.fontawesome.com/:_authToken=${FONTAWESOME_NPM_TOKEN}" >> ~/.npmrc
-
-      - name: Install webpack cli
-        run: npm install -g webpack-cli@5.1.4
 
       - name: Run NPM install
         run: npm ci --legacy-peer-deps --timeout=90000

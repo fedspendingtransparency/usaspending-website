@@ -14,9 +14,18 @@ import { handleShareOptionClick } from 'helpers/socialShare';
 import { LoadingWrapper } from '../sharedComponents/Loading';
 import { showModal } from '../../redux/actions/modal/modalActions';
 
-const drilldownComponent = (slug) => lazy(() => import(
-    /* webpackPreload: true */ `../../../content/about-the-data/${slug}`
-));
+// Vite can't resolve a dynamic import whose path has no file extension, and these
+// content files are a mix of .md and .mdx, so map every file by slug up front.
+const drilldownModules = import.meta.glob('../../../content/about-the-data/*.{md,mdx}');
+const drilldownLoaders = Object.fromEntries(
+    Object.entries(drilldownModules).map(([filePath, loader]) => [
+        filePath.split('/').pop().replace(/\.mdx?$/, ''),
+        loader
+    ])
+);
+
+// Unknown slugs (and Jest, where import.meta.glob is stubbed out) render nothing instead of crashing.
+const drilldownComponent = (slug) => lazy(drilldownLoaders[slug] || (() => Promise.resolve({ default: () => null })));
 
 const propTypes = {
     section: PropTypes.string,
@@ -105,7 +114,7 @@ const AboutTheDataDrilldown = ({
                     <div className="atd__overline">{ section }</div>
                     <div className="atd__drilldown__heading">{ name }</div>
                     <div className="atd__copy">
-                        {/* suppressing rule due to webpack exception */}
+                        {/* suppressing rule: component is resolved dynamically from the drilldown */}
                         {/* eslint-disable-next-line react-hooks/static-components */}
                         <DrilldownComponent />
                     </div>

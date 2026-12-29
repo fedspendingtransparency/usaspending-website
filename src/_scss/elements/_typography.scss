@@ -246,9 +246,9 @@ dfn {
   margin-top: 0;
 }
 
-@import "mixins/profilePage";
+@import "../mixins/profilePage";
 .section__date-note {
-  @include display(flex);
+  display: flex;
   width: 100%;
   justify-content: left;
   font-size: 1.2rem;

@@ -5,21 +5,21 @@
   margin-left: rem(40);
 
   .checkbox-item-wrapper {
-    @include display(flex);
-    @include justify-content(center);
-    @include align-items(center);
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
     margin-right: rem(10);
 
     input[type="checkbox"] {
-      @include flex(0 0 auto);
-      @include align-self(flex-start);
+      flex: 0 0 auto;
+      align-self: flex-start;
 
       width: rem(14);
       height: rem(14);
     }
     .checkbox-item-label {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
     }
   }
 }

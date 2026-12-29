@@ -115,45 +115,33 @@ describe('useRequestNLSearch', () => {
         await waitFor(() => expect(client.getQueryCache().find({ queryKey: ['nl-search-stream'] })).toBeUndefined());
     });
 
-    describe('Smart Assist key', () => {
-        const KEY = 'usaspending-smart-assist-key';
-        const sendRequest = async (client) => {
-            render(
-                <QueryClientProvider client={client}>
-                    <Observer />
-                </QueryClientProvider>
-            );
-            act(() => {
-                observed.fetchNLSearch('awards to Acme');
-            });
-            await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
-        };
-
-        it('sends the key from the session as the X-LLM-API-Key header', async () => {
-            window.sessionStorage.setItem(KEY, 'abc123');
-            await sendRequest(new QueryClient());
-
-            expect(global.fetch.mock.calls[0][1].headers).toEqual({
-                'Content-Type': 'application/json',
-                'X-LLM-API-Key': 'abc123'
-            });
+    it('streams onto the existing results when appending, and replaces them otherwise', async () => {
+        const client = new QueryClient();
+        let call = 0;
+        global.fetch = jest.fn(() => {
+            call += 1;
+            return Promise.resolve({ body: mockStream([{ type: 'search_start', search_id: `s${call}` }], 5) });
         });
+        render(
+            <QueryClientProvider client={client}>
+                <Observer />
+            </QueryClientProvider>
+        );
 
-        it('sends no key header, rather than the text "null", when the visitor has no key', async () => {
-            await sendRequest(new QueryClient());
-
-            expect(global.fetch.mock.calls[0][1].headers).toEqual({ 'Content-Type': 'application/json' });
+        await act(async () => {
+            await observed.fetchNLSearch('first');
         });
+        expect(observed.parsedData.map((e) => e.search_id)).toEqual(['s1']);
 
-        it('forgets the key and revokes access when the API answers 401', async () => {
-            window.sessionStorage.setItem(KEY, 'revoked');
-            global.fetch = jest.fn(() => Promise.resolve({ status: 401 }));
-            const client = new QueryClient();
-            await sendRequest(client);
-
-            await waitFor(() => expect(observed.fetchingError).toBe(true));
-            expect(window.sessionStorage.getItem(KEY)).toBeNull();
-            expect(client.getQueryData(SMART_ASSIST_ACCESS_QUERY_KEY)).toBe(false);
+        await act(async () => {
+            await observed.fetchNLSearch('second', { append: true });
         });
+        expect(observed.parsedData.map((e) => e.search_id)).toEqual(['s1', 's2']);
+        expect(JSON.parse(global.fetch.mock.calls[1][1].body)).toEqual({ query: 'second' });
+
+        await act(async () => {
+            await observed.fetchNLSearch('third');
+        });
+        expect(observed.parsedData.map((e) => e.search_id)).toEqual(['s3']);
     });
 });

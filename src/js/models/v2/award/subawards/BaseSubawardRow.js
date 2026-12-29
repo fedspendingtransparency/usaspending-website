@@ -3,9 +3,9 @@
  * Created by Lizzie Salita 3/8/18
  */
 
-import * as MoneyFormatter from 'helpers/moneyFormatter';
+import * as MoneyFormatter from '../../../../helpers/moneyFormatter';
 
-const dayjs = require('dayjs');
+import dayjs from 'dayjs';
 
 export const parseDate = (string) => dayjs(string, 'YYYY-MM-DD');
 export const formatDate = (date) => date.format('MM/DD/YYYY');
