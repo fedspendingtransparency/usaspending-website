@@ -3,7 +3,7 @@
  * Created by Kevin Li 8/17/17
  */
 
-import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useNavigate } from 'react-router';
@@ -28,12 +28,6 @@ const BreakdownDropdown = (props) => {
     const history = useNavigate();
 
     const wrapperRef = useRef(null);
-
-    const handleClickOutside = useCallback((event) => {
-        if (expanded && wrapperRef?.current && !wrapperRef?.current.contains(event.target)) {
-            setExpanded(false);
-        }
-    });
 
     const { options, active } = useMemo(() => {
         if (props.isRoot) {
@@ -65,11 +59,17 @@ const BreakdownDropdown = (props) => {
 
     useEffect(() => {
         if (!expanded) return undefined;
+
+        const handleClickOutside = (event) => {
+            if (expanded && wrapperRef?.current && !wrapperRef?.current.contains(event.target)) {
+                setExpanded(false);
+            }
+        };
+
         document.addEventListener('mousedown', handleClickOutside);
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
-        /* eslint-disable react-hooks/exhaustive-deps */
     }, [expanded]);
 
     const toggleMenu = () => {
