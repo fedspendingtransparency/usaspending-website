@@ -3,7 +3,7 @@
  * Created by Kevin Li 8/17/17
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 
 import { hierarchy, treemap, treemapBinary } from 'd3-hierarchy';
@@ -38,8 +38,6 @@ export const ExplorerTreemap = ({
     hideTooltip,
     goToUnreported
 }) => {
-    const [virtualChart, setVirtualChart] = useState([]);
-
     const truncateText = (text, type, maxWidth) => {
     // calculate the text width of the full label
         let label = text;
@@ -128,7 +126,7 @@ export const ExplorerTreemap = ({
         goDeeper(id, title);
     }, [goDeeper]);
 
-    const buildVirtualChart = useCallback(() => {
+    const virtualChart = useMemo(() => {
         const localData = data.toJS();
         // parse the inbound data into D3's treemap hierarchy structure
         const treemapData = hierarchy({ children: localData })
@@ -146,9 +144,7 @@ export const ExplorerTreemap = ({
 
         if (treeItems.length === 0 || localData.length === 0) {
             // we have no data, so don't draw a chart
-            setVirtualChart([]);
-
-            return;
+            return [];
         }
 
         // now generate a function that can return colors given the current range of data
@@ -167,18 +163,8 @@ export const ExplorerTreemap = ({
         }
 
         // we can now begin creating the individual treemap cells
-        const cells = [];
-        treeItems.forEach((item) => {
-            const cell = buildVirtualCell(item, scale, total);
-            cells.push(cell);
-        });
-
-        setVirtualChart(cells);
+        return treeItems.map((item) => buildVirtualCell(item, scale, total));
     }, [data, width, height, buildVirtualCell, total]);
-
-    useEffect(() => {
-        buildVirtualChart();
-    }, [buildVirtualChart]);
 
     if (width <= 0) {
         return null;
