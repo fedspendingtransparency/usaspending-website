@@ -1,14 +1,14 @@
 .state-footer {
-  @include display(flex);
-  @include align-items(center);
-  @include justify-content(center);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background-color: $color-primary-darkest;
   color: $color-white;
   padding: ($global-padding * 8) 0;
   position: relative;
   width: 100%;
   .footer-content {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     margin: 0 rem(20);
     h4,
     p {

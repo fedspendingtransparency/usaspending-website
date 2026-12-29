@@ -2,7 +2,7 @@
 .award-expandable-section__primary {
   .award-expandable-btn {
     @include button-unstyled;
-    @include display(flex);
+    display: flex;
     color: $color-link;
     margin-top: $global-margin * 2;
     .award-description__button-icon {

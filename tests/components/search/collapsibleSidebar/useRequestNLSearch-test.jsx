@@ -112,4 +112,34 @@ describe('useRequestNLSearch', () => {
 
         await waitFor(() => expect(client.getQueryCache().find({ queryKey: ['nl-search-stream'] })).toBeUndefined());
     });
+
+    it('streams onto the existing results when appending, and replaces them otherwise', async () => {
+        const client = new QueryClient();
+        let call = 0;
+        global.fetch = jest.fn(() => {
+            call += 1;
+            return Promise.resolve({ body: mockStream([{ type: 'search_start', search_id: `s${call}` }], 5) });
+        });
+        render(
+            <QueryClientProvider client={client}>
+                <Observer />
+            </QueryClientProvider>
+        );
+
+        await act(async () => {
+            await observed.fetchNLSearch('first');
+        });
+        expect(observed.parsedData.map((e) => e.search_id)).toEqual(['s1']);
+
+        await act(async () => {
+            await observed.fetchNLSearch('second', { append: true });
+        });
+        expect(observed.parsedData.map((e) => e.search_id)).toEqual(['s1', 's2']);
+        expect(JSON.parse(global.fetch.mock.calls[1][1].body)).toEqual({ query: 'second' });
+
+        await act(async () => {
+            await observed.fetchNLSearch('third');
+        });
+        expect(observed.parsedData.map((e) => e.search_id)).toEqual(['s3']);
+    });
 });

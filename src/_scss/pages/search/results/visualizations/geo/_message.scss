@@ -1,7 +1,7 @@
 .map-message-container {
-  @include display(flex);
-  @include justify-content(center);
-  @include align-items(center);
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
   position: absolute;
   top: 0;
@@ -12,7 +12,7 @@
   pointer-events: none;
 
   .map-message {
-    @include flex(0 0 auto);
+    flex: 0 0 auto;
     z-index: 2;
     background-color: $color-white;
     display: block;

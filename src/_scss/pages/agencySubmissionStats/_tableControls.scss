@@ -16,16 +16,16 @@
       padding-left: rem(25);
     }
     margin-top: rem(25);
-    @include display(flex);
-    @include justify-content(flex-start);
-    @include align-items(flex-start);
-    @include flex-wrap(wrap);
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    flex-wrap: wrap;
     @include media($tablet-screen) {
-      @include flex-wrap(nowrap);
+      flex-wrap: nowrap;
     }
     .filter-container {
-      @include display(flex);
-      @include flex-direction(column);
+      display: flex;
+      flex-direction: column;
       .filter__title {
         font-size: rem(14);
         margin-left: rem(15);
@@ -98,8 +98,8 @@
           order: 11;
         }
         .usa-dt-picker__list {
-          @include display(flex);
-          @include flex-direction(column);
+          display: flex;
+          flex-direction: column;
         }
         .usa-dt-picker__list li.usa-dt-picker__list-item {
           &.last {
@@ -110,8 +110,8 @@
             padding: 0;
             .period {
               padding: rem(10) rem(15);
-              @include display(flex);
-              @include justify-content(flex-end);
+              display: flex;
+              justify-content: flex-end;
               &:not(.last) span {
                 width: 75%;
               }
@@ -185,7 +185,7 @@
           }
         }
         .usa-dt-search-bar__button {
-          @include display(flex);
+          display: flex;
           svg {
             font-size: rem(17);
           }
@@ -197,12 +197,12 @@
     outline: none;
   }
   .table-tab-label {
-    @include display(flex);
+    display: flex;
   }
   .tooltip-wrapper {
     display: none;
     @media (min-width: $tablet-screen) {
-      @include display(flex);
+      display: flex;
       white-space: normal;
     }
   }

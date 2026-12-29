@@ -1,5 +1,5 @@
 .usa-da-top-banner {
-  @include align-self(stretch);
+  align-self: stretch;
   background: as-alpha($color-gold-lightest, 0.95);
   height: rem(60);
   padding: rem(15) 0;
