@@ -13,7 +13,7 @@ const useRequestGlossaryTerms = () => {
     const { data, isSuccess, isLoading, error } = useQuery({
         queryKey: ['allGlossaryTerms'],
         queryFn: () => fetchAllTerms().promise,
-        select: (res) => res.data.results ?? emptyArray,
+        select: (res) => res?.data?.results ?? emptyArray,
         staleTime: 60000
     });
 

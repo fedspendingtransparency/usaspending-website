@@ -7,10 +7,10 @@ import React, { useMemo } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { CardContainer, CardBody, CardButton } from 'data-transparency-ui';
 import useRequestGlossaryTerms from 'hooks/useRequestGlossaryTerms';
-import Analytics from '../../../helpers/analytics/Analytics';
-import { LoadingWrapper } from '../../sharedComponents/Loading';
+import Analytics from 'helpers/analytics/Analytics';
+import { LoadingWrapper } from 'components/sharedComponents/Loading';
+import { showSlideout } from 'helpers/slideoutHelper';
 import ErrorWordOfTheDay from './ErrorWordOfTheDay';
-import { showSlideout } from '../../../helpers/slideoutHelper';
 
 // Please note before adding terms to this list, verify the term exactly matches the term returned from /v2/references/glossary
 const glossaryTerms = [

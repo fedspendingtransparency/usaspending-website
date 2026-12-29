@@ -37,10 +37,12 @@ const pauseAll = (isPaused) => {
         item.style.animationPlayState = state;
     });
 
-    document.querySelector('.phrase__intro__item').style.animationPlayState = state;
-    document.querySelector('.phrase__static__item').style.animationPlayState = state;
-    document.querySelector('.phrase__end__item').style.animationPlayState = state;
-    document.querySelector('.landing-phrase').style.animationPlayState = state;
+    ['.phrase__intro__item', '.phrase__static__item', '.phrase__end__item', '.landing-phrase'].forEach((selector) => {
+        const element = document.querySelector(selector);
+        if (element) {
+            element.style.animationPlayState = state;
+        }
+    });
 };
 
 // startMainAnimation doesn't include the initial phrase transition, only the main rotation
@@ -131,42 +133,75 @@ const AnimatedHeading = ({ paused }) => {
 
     // Listen for the landing phrase exit animation and trigger the rotating word animation
     useEffect(() => {
-        document.querySelector('.phrase').style.visibility = 'hidden';
+        const phraseEl = document.querySelector('.phrase');
+        if (phraseEl) {
+            phraseEl.style.visibility = 'hidden';
+        }
         const landing = document.querySelector('.landing-phrase');
-        landing.addEventListener('animationend', () => {
+        let endPhrase;
+
+        const handleEndPhraseEntranceEnd = () => {
+            startMainAnimation();
+            // reshuffle for the next cycle, batched with the animation count update
+            setWordOrder((prevState) => shuffle(prevState));
+            setAnimatedCnt((prevState) => prevState + 1);
+        };
+
+        const handleLandingEnd = () => {
             landing.style.visibility = 'hidden';
             document.querySelector('.phrase__intro__item')?.classList.add('phrase--entrance-animation');
             document.querySelector('.phrase__static__item')?.classList.add('phrase--entrance-animation');
-            const endPhrase = document.querySelector('.phrase__end__item');
+            endPhrase = document.querySelector('.phrase__end__item');
             endPhrase?.classList.add('phrase--entrance-animation');
-            endPhrase?.addEventListener('animationend', () => {
-                startMainAnimation();
-                // reshuffle for the next cycle, batched with the animation count update
-                setWordOrder((prevState) => shuffle(prevState));
-                setAnimatedCnt((prevState) => prevState + 1);
-            });
-        });
+            endPhrase?.addEventListener('animationend', handleEndPhraseEntranceEnd);
+        };
+
+        landing?.addEventListener('animationend', handleLandingEnd);
+        return () => {
+            landing?.removeEventListener('animationend', handleLandingEnd);
+            endPhrase?.removeEventListener('animationend', handleEndPhraseEntranceEnd);
+        };
     }, [landingCnt]);
 
     // Listen for the rotating word animation and trigger the landing phrase animation
     useEffect(() => {
-        const animated = document.querySelector('.phrase__end__item .rotating__items').lastElementChild;
-        animated.addEventListener('animationstart', () => {
-            setTimeout(() => {
+        const animated = document.querySelector('.phrase__end__item .rotating__items')?.lastElementChild;
+        if (!animated) {
+            return undefined;
+        }
+        let exitTimer;
+        let restartTimer;
+        let endPhrase;
+
+        const handleExitEnd = () => {
+            const phrase = document.querySelector('.phrase');
+            if (phrase) {
+                phrase.style.visibility = 'hidden';
+            }
+            restartLandingAnimation();
+            restartTimer = setTimeout(() => {
+                restartPhraseAnimation();
+                setLandingCnt((prevState) => prevState + 1);
+            }, 1000);
+        };
+
+        const handleAnimationStart = () => {
+            exitTimer = setTimeout(() => {
                 document.querySelector('.phrase__intro__item')?.classList.add('phrase--exit-animation');
                 document.querySelector('.phrase__static__item')?.classList.add('phrase--exit-animation');
-                const endPhrase = document.querySelector('.phrase__end__item');
+                endPhrase = document.querySelector('.phrase__end__item');
                 endPhrase?.classList.add('phrase--exit-animation');
-                endPhrase?.addEventListener('animationend', () => {
-                    document.querySelector('.phrase').style.visibility = 'hidden';
-                    restartLandingAnimation();
-                    setTimeout(() => {
-                        restartPhraseAnimation();
-                        setLandingCnt((prevState) => prevState + 1);
-                    }, 1000);
-                }, 2000);
+                endPhrase?.addEventListener('animationend', handleExitEnd);
             }, 2100);
-        });
+        };
+
+        animated.addEventListener('animationstart', handleAnimationStart);
+        return () => {
+            animated.removeEventListener('animationstart', handleAnimationStart);
+            endPhrase?.removeEventListener('animationend', handleExitEnd);
+            clearTimeout(exitTimer);
+            clearTimeout(restartTimer);
+        };
     }, [animatedCnt]);
 
     useEffect(() => {
