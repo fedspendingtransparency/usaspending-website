@@ -13,6 +13,7 @@ import reducer from 'redux/reducers/index';
 import * as searchHelper from 'helpers/searchHelper';
 import SidebarWrapper from 'components/search/collapsibleSidebar/SidebarWrapper';
 import useRequestNLSearch from 'components/search/collapsibleSidebar/useRequestNLSearch';
+import useIsMobile from 'hooks/useIsMobile';
 import { mockFilters } from '../../../containers/search/mockSearchHashes';
 
 jest.mock('components/search/collapsibleSidebar/SidebarContent', () => jest.fn(() => null));
@@ -70,6 +71,44 @@ describe('SidebarWrapper', () => {
         expect(store.getState().appliedFilters.filters.keyword).toBeDefined();
     });
 
+    it.each([
+        ['sets isSearchActive when the hash response has a smartAssistSearchId', { smartAssistSearchId: '502' }, true],
+        ['leaves isSearchActive off when the hash response has no smartAssistSearchId', {}, false]
+    ])('%s', async (_, extra, expected) => {
+        mockHashResponse({ ...mockFilters.filter, ...extra });
+        const store = createStore(reducer);
+
+        setup(store);
+
+        await waitFor(() => expect(store.getState().searchView.result).toEqual('nl-hash'));
+        expect(store.getState().sidebar.isSearchActive).toBe(expected);
+    });
+
+    it('does not set isSearchActive when the hash has a smartAssistSearchId but no restorable filters', async () => {
+        const spy = mockHashResponse({ smartAssistSearchId: '502' });
+        const store = createStore(reducer);
+
+        setup(store);
+
+        await waitFor(() => expect(spy).toHaveBeenCalled());
+        await waitFor(() => expect(store.getState().sidebar.isNLSearchComplete).toBe(true));
+        expect(store.getState().sidebar.isSearchActive).toBe(false);
+    });
+
+    it('restores the filters as the last dispatched action', async () => {
+        mockHashResponse({ ...mockFilters.filter, smartAssistSearchId: '502' });
+        const actions = [];
+        const store = createStore((state, action) => {
+            actions.push(action.type);
+            return reducer(state, action);
+        });
+
+        setup(store);
+
+        await waitFor(() => expect(store.getState().sidebar.isSearchActive).toBe(true));
+        expect(actions[actions.length - 1]).toEqual('RESTORE_HASHED_FILTERS');
+    });
+
     it('runs the query passed from the homepage hero once on mount', async () => {
         const fetchNLSearch = jest.fn();
         useRequestNLSearch.mockReturnValue({
@@ -85,7 +124,7 @@ describe('SidebarWrapper', () => {
         setup(createStore(reducer), { nlQuery: 'show awards to Acme' });
 
         await waitFor(() => expect(fetchNLSearch).toHaveBeenCalledTimes(1));
-        expect(fetchNLSearch).toHaveBeenCalledWith('show awards to Acme');
+        expect(fetchNLSearch).toHaveBeenCalledWith('show awards to Acme', { append: false });
     });
 
     it('does not run a search when there is no hero query', () => {
@@ -123,5 +162,45 @@ describe('SidebarWrapper hero hand-off status', () => {
 
         await waitFor(() => expect(useRequestNLSearch).toHaveBeenCalled());
         expect(store.getState().sidebar.isNLSearchComplete).toBe(false);
+    });
+});
+
+describe('SidebarWrapper container when the mobile panel was left open', () => {
+    const renderContainer = ({ isMedium, sidebarIsOpen }) => {
+        useIsMobile.mockReturnValue({ isMedium });
+        render(
+            <MemoryRouter initialEntries={['/search']}>
+                <QueryClientProvider client={new QueryClient()}>
+                    <Provider store={createStore(reducer)}>
+                        <SidebarWrapper
+                            showMobileFilters
+                            setShowMobileFilters={jest.fn()}
+                            mobileSidebarContent="filters"
+                            sidebarIsOpen={sidebarIsOpen}
+                            setSidebarIsOpen={jest.fn()} />
+                    </Provider>
+                </QueryClientProvider>
+            </MemoryRouter>
+        );
+        return document.querySelector('.search-collapsible-sidebar-container');
+    };
+
+    afterEach(() => useIsMobile.mockReturnValue({ isMedium: false }));
+
+    it('is the full-width mobile panel while the window is mobile-sized', () => {
+        const container = renderContainer({ isMedium: true, sidebarIsOpen: false });
+        expect(container).toHaveClass('opened', 'mobile');
+    });
+
+    it('does not keep the mobile classes, or the empty 352px column, after the window grows to desktop', () => {
+        const container = renderContainer({ isMedium: false, sidebarIsOpen: false });
+        expect(container).not.toHaveClass('opened');
+        expect(container).not.toHaveClass('mobile');
+    });
+
+    it('is the normal open desktop sidebar after the window grows, when the desktop sidebar is open', () => {
+        const container = renderContainer({ isMedium: false, sidebarIsOpen: true });
+        expect(container).toHaveClass('opened');
+        expect(container).not.toHaveClass('mobile');
     });
 });

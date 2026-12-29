@@ -4,6 +4,7 @@ import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-qu
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
 import AppContainer from 'containers/AppContainer';
+import { captureSmartAssistKey } from 'helpers/smartAssistKey';
 import registerIcons from './registerIcons';
 
 /**
@@ -11,10 +12,13 @@ import registerIcons from './registerIcons';
  * See link here for this implementation: https://babeljs.io/docs/en/v7-migration
  * Also using the transform-runtime plugin for the test env.
 */
-require('core-js');
-require('helpers/rafPolyfill');
+import 'core-js';
+import './helpers/rafPolyfill';
 
 registerIcons();
+
+// move a Smart Assist key from the link into the session before the router reads the URL
+captureSmartAssistKey();
 
 // Create a QueryClient instance
 const queryClient = new QueryClient({

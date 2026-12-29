@@ -13,10 +13,10 @@
       }
 
       .visualization-tooltip .tooltip .tooltip-body .tooltip-full {
-        @include display(flex);
+        display: flex;
         .tooltip-left,
         .tooltip-right {
-          @include flex(1 1 auto);
+          flex: 1 1 auto;
           .tooltip-value {
             border-bottom: solid rem(1) $color-gray-lighter;
           }

@@ -1,7 +1,7 @@
 .footerLinkToAdvancedSearch {
-  @include display(flex);
-  @include align-items(center);
-  @include justify-content(center);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background-color: $color-primary-darkest;
   color: $color-white;
   padding: ($global-padding * 8) 0;
@@ -9,7 +9,7 @@
   width: 100%;
 
   .footerLinkToAdvancedSearch__content {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     margin: 0 rem(16);
 
     h4,

@@ -8,16 +8,14 @@ import React from 'react';
 import { createStore } from 'redux';
 import reducer from '../../../src/js/redux/reducers/index';
 import { setSmartAssistIsVisible } from '../../../src/js/redux/actions/search/searchViewActions';
-import { render, screen } from '../../testResources/test-utils';
+import { render, screen, waitFor } from '../../testResources/test-utils';
 import Hero from '../../../src/js/components/homepage/Hero/Hero';
 
-// explicit named exports: the shared GlobalConstants mock has none, which would make `undefined === undefined`
-// enable Smart Assist for every test
+// explicit named exports: the shared GlobalConstants mock has none, which would make QAT undefined
 jest.mock('GlobalConstants', () => ({
     __esModule: true,
     QAT: false,
-    LLM_HEADER_VALUE: 'test-key',
-    default: {}
+    default: { API: 'http://api.test/' }
 }));
 
 jest.mock('components/search/naturalLanguage/NLHeroSearch', () => ({
@@ -32,15 +30,19 @@ jest.mock('components/homepage/Hero/DefaultHero', () => ({
 
 const getHero = () => document.querySelector('.homepage-hero');
 
+const KEY = 'usaspending-smart-assist-key';
+
 describe('Homepage Hero height', () => {
-    afterEach(() => {
-        window.history.pushState({}, '', '/');
+    beforeEach(() => {
+        window.sessionStorage.clear();
+        global.fetch = jest.fn(() => Promise.resolve({ status: 204 }));
     });
 
     it('is 700px tall when Smart Assist is not shown', () => {
         render(<Hero />);
         expect(screen.getByTestId('default-hero')).toBeInTheDocument();
         expect(getHero()).toHaveStyle({ height: '700px' });
+        expect(global.fetch).not.toHaveBeenCalled();
     });
 
     it('leaves the height alone when Smart Assist is turned on in the store', () => {
@@ -51,17 +53,46 @@ describe('Homepage Hero height', () => {
         expect(getHero().style.height).toBe('');
     });
 
-    it('leaves the height alone when Smart Assist is turned on by the smart-assist query parameter', () => {
-        window.history.pushState({}, '', '/?smart-assist=test-key');
+    it('shows Smart Assist, with the stylesheet height, once the API accepts the stored key', async () => {
+        window.sessionStorage.setItem(KEY, 'good-key');
         render(<Hero />);
-        expect(screen.getByTestId('smart-assist-hero')).toBeInTheDocument();
+
+        // fails closed while the key is being checked
+        expect(screen.getByTestId('default-hero')).toBeInTheDocument();
+
+        expect(await screen.findByTestId('smart-assist-hero')).toBeInTheDocument();
         expect(getHero().style.height).toBe('');
+        expect(global.fetch).toHaveBeenCalledWith(
+            'http://api.test/v2/llm/auth-check/',
+            expect.objectContaining({ headers: { 'X-LLM-API-Key': 'good-key' } })
+        );
     });
 
-    it('does not treat a wrong query parameter value as Smart Assist', () => {
-        window.history.pushState({}, '', '/?smart-assist=wrong');
+    it('stays on the default hero and forgets the key when the API rejects it', async () => {
+        window.sessionStorage.setItem(KEY, 'bad-key');
+        global.fetch = jest.fn(() => Promise.resolve({ status: 401 }));
         render(<Hero />);
+
+        await waitFor(() => expect(window.sessionStorage.getItem(KEY)).toBeNull());
         expect(screen.getByTestId('default-hero')).toBeInTheDocument();
         expect(getHero()).toHaveStyle({ height: '700px' });
+    });
+
+    it('stays on the default hero, and keeps the key, when the check itself fails', async () => {
+        window.sessionStorage.setItem(KEY, 'some-key');
+        global.fetch = jest.fn(() => Promise.resolve({ status: 500 }));
+        render(<Hero />);
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+        expect(screen.getByTestId('default-hero')).toBeInTheDocument();
+        expect(window.sessionStorage.getItem(KEY)).toBe('some-key');
+    });
+
+    it('does not read the key from the URL itself', () => {
+        window.history.pushState({}, '', '/?smart-assist=abc');
+        render(<Hero />);
+        expect(screen.getByTestId('default-hero')).toBeInTheDocument();
+        expect(global.fetch).not.toHaveBeenCalled();
+        window.history.pushState({}, '', '/');
     });
 });

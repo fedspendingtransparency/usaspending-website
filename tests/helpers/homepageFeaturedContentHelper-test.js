@@ -1,7 +1,14 @@
 /**
  * @jest-environment jsdom
  */
-import getCurrentArticles from "../../src/js/helpers/homepageFeaturedContentHelper";
+import getCurrentArticles from '../../src/js/helpers/homepageFeaturedContentHelper';
+
+// Vite's import.meta.glob (used by the real getThumbnailPath) is stubbed to {} under Jest,
+// so mock it to resolve a path from the slug the way Vite would.
+jest.mock('../../src/js/helpers/featuredContent/featuredContentHelper', () => ({
+    ...jest.requireActual('../../src/js/helpers/featuredContent/featuredContentHelper'),
+    getThumbnailPath: (article) => `../../img/featuredContent/thumbnails/${article.slug}-thumbnail.webp`
+}));
 
 describe('getCurrentArticles', () => {
     it('should return a marketing and a non-marketing article', () => {

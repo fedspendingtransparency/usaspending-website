@@ -9,20 +9,20 @@
 
   button.item {
     @include button-unstyled;
-    @include display(flex);
-    @include justify-content(flex-start);
-    @include align-items(flex-start);
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
     position: relative;
     padding-top: rem(5);
 
     width: 100%;
 
     .item-decorator {
-      @include flex(0 0 auto);
-      @include display(flex);
-      @include justify-content(center);
-      @include align-items(center);
-      @include flex-direction(column);
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
       position: relative;
 
       width: rem(30);
@@ -30,7 +30,7 @@
       margin-right: rem(20);
 
       .main-dot {
-        @include flex(0 0 auto);
+        flex: 0 0 auto;
         width: rem(30);
         height: rem(30);
         border-radius: rem(15);
@@ -41,7 +41,7 @@
       }
 
       .small-dot {
-        @include flex(0 0 auto);
+        flex: 0 0 auto;
         width: rem(6);
         height: rem(6);
         border-radius: rem(3);
@@ -61,7 +61,7 @@
     }
 
     .item-content {
-      @include flex(1 1 auto);
+      flex: 1 1 auto;
       margin-right: rem(50);
       line-height: $heading-line-height;
 

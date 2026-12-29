@@ -10,7 +10,8 @@ import {
     faCircleXmark,
     faWandMagicSparkles,
     faThumbsUp,
-    faThumbsDown
+    faThumbsDown,
+    faLightbulb as faLightbulbReg
 } from '@fortawesome/pro-regular-svg-icons';
 import {
     faAngleDoubleDown,
@@ -222,6 +223,7 @@ export default function registerIcons() {
         faLevelUpAlt,
         faLightbulb,
         faLightbulbCfl,
+        faLightbulbReg,
         faLink,
         faLinkedin,
         faList,
