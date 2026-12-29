@@ -7,7 +7,6 @@ import React, { useEffect, useCallback, useRef, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { isEmpty, omit } from 'lodash-es';
-import { QAT, LLM_HEADER_VALUE } from 'GlobalConstants';
 import { combineQueryParams, getQueryParamString } from 'helpers/queryParams';
 import {
     filterStoreVersion, initialState
@@ -17,7 +16,7 @@ import { clearAllFilters } from 'redux/actions/search/searchFilterActions';
 import {
     setAppliedFilterEmptiness, resetAppliedFilters
 } from 'redux/actions/search/appliedFilterActions';
-import { setSmartAssistIsVisible, setResult } from 'redux/actions/search/searchViewActions';
+import { setResult } from 'redux/actions/search/searchViewActions';
 
 import {
     areFiltersDifferent,
@@ -26,6 +25,7 @@ import {
     getObjFromQueryParams
 } from 'helpers/searchHelper';
 import useQueryParams from 'hooks/useQueryParams';
+import useSmartAssistAccess from 'hooks/useSmartAssistAccess';
 import SearchPage from 'components/search/SearchPage';
 import useRequestDownloadCount from './useRequestDownloadCount';
 import useFetchSearchFilters from './useFetchSearchFilters';
@@ -85,11 +85,8 @@ const SearchContainer = () => {
         prevAppliedFiltersRef.current = appliedFilters;
     }, [areAppliedFiltersEmpty, appliedFilters]);
 
-    useEffect(() => {
-        if (QAT || (Object.prototype.hasOwnProperty.call(query, 'smart-assist') && query['smart-assist'] === LLM_HEADER_VALUE)) {
-            dispatch(setSmartAssistIsVisible(true));
-        }
-    }, []);
+    // checks the Smart Assist key from the visitor's link and sets the redux flag the page reads
+    useSmartAssistAccess();
 
     const { current: prevAreAppliedFiltersEmpty } = areAppliedFiltersEmptyRef;
     const { current: prevAppliedFilters } = prevAppliedFiltersRef;

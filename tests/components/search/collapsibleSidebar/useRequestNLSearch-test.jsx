@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, act, waitFor } from '@testing-library/react';
 
 import useRequestNLSearch from 'components/search/collapsibleSidebar/useRequestNLSearch';
+import { SMART_ASSIST_ACCESS_QUERY_KEY } from 'hooks/useSmartAssistAccess';
 
 const encoder = new TextEncoder();
 
@@ -45,6 +46,7 @@ describe('useRequestNLSearch', () => {
     };
 
     beforeEach(() => {
+        window.sessionStorage.clear();
         signals = [];
         global.fetch = jest.fn((url, opts) => {
             signals.push(opts.signal);
