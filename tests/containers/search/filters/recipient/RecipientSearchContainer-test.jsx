@@ -1,0 +1,142 @@
+/**
+ * @jest-environment jsdom
+ *
+ * RecipientSearchContainer-test.jsx
+ * Created by Nick Torres 12/29/2026
+ */
+
+import React from 'react';
+import { createStore } from 'redux';
+import { act } from '@testing-library/react';
+
+import reducer from 'redux/reducers/index';
+import { render } from '../../../../testResources/test-utils';
+import RecipientSearchContainer from 'containers/search/filters/recipient/RecipientSearchContainer';
+import AutocompleteWithCheckboxList from 'components/sharedComponents/autocomplete/AutocompleteWithCheckboxList';
+import useFetchRecipientAutocomplete from 'containers/search/filters/recipient/useFetchRecipientAutocomplete';
+
+jest.mock('components/sharedComponents/autocomplete/AutocompleteWithCheckboxList', () => jest.fn(() => null));
+jest.mock('containers/search/filters/recipient/useFetchRecipientAutocomplete', () => ({
+    __esModule: true,
+    MAX_RECIPIENTS: 500,
+    default: jest.fn()
+}));
+
+const lastProps = () => {
+    const { calls } = AutocompleteWithCheckboxList.mock;
+    return calls[calls.length - 1][0];
+};
+
+const hookResult = {
+    recipients: [],
+    maxRecipients: false,
+    noResults: false,
+    isLoading: false,
+    errorMessage: ''
+};
+
+const setup = () => render(<RecipientSearchContainer />, { store: createStore(reducer) });
+
+describe('RecipientSearchContainer', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        jest.useFakeTimers();
+        useFetchRecipientAutocomplete.mockReturnValue(hookResult);
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    it('starts with nothing searched', () => {
+        setup();
+
+        expect(useFetchRecipientAutocomplete).toHaveBeenLastCalledWith('');
+        expect(lastProps()).toEqual(expect.objectContaining({
+            searchString: '',
+            isLoading: false,
+            noResults: false,
+            errorMessage: '',
+            limit: 500
+        }));
+    });
+
+    it('shows what is typed right away, but searches only after the 1 second debounce', () => {
+        setup();
+
+        act(() => {
+            lastProps().handleTextInputChange({ target: { value: 'tex' } });
+            lastProps().handleTextInputChange({ target: { value: 'texas' } });
+        });
+        expect(lastProps().searchString).toBe('texas');
+
+        act(() => (jest.advanceTimersByTime(999)));
+        expect(useFetchRecipientAutocomplete).toHaveBeenLastCalledWith('');
+
+        act(() => (jest.advanceTimersByTime(1)));
+        expect(useFetchRecipientAutocomplete).toHaveBeenLastCalledWith('texas');
+    });
+
+    it('does not search a term that was replaced before the debounce finished', () => {
+        setup();
+
+        act(() => {
+            lastProps().handleTextInputChange({ target: { value: 'first' } });
+            jest.advanceTimersByTime(500);
+            lastProps().handleTextInputChange({ target: { value: 'second' } });
+            jest.advanceTimersByTime(1000);
+        });
+
+        expect(useFetchRecipientAutocomplete).not.toHaveBeenCalledWith('first');
+        expect(useFetchRecipientAutocomplete).toHaveBeenLastCalledWith('second');
+    });
+
+    it('clearing the search clears the text and the searched term, and cancels a pending search', () => {
+        setup();
+
+        act(() => {
+            lastProps().handleTextInputChange({ target: { value: 'texas' } });
+            jest.advanceTimersByTime(1000);
+        });
+        act(() => {
+            lastProps().handleTextInputChange({ target: { value: 'texasx' } });
+        });
+        act(() => {
+            lastProps().onSearchClear();
+            jest.advanceTimersByTime(2000);
+        });
+
+        expect(lastProps().searchString).toBe('');
+        expect(useFetchRecipientAutocomplete).toHaveBeenLastCalledWith('');
+        expect(useFetchRecipientAutocomplete).not.toHaveBeenCalledWith('texasx');
+    });
+
+    it('passes the loading, empty and error states, and the recipients, from the hook to the list', () => {
+        useFetchRecipientAutocomplete.mockReturnValue({
+            recipients: [
+                { id: 1, name: 'Alpha LLC', uei: 'AAA111' },
+                { id: 2, recipient_name: 'Beta Inc' }
+            ],
+            maxRecipients: true,
+            noResults: false,
+            isLoading: true,
+            errorMessage: 'boom'
+        });
+        setup();
+
+        const props = lastProps();
+        expect(props.isLoading).toBe(true);
+        expect(props.errorMessage).toBe('boom');
+        expect(props.filters.map((f) => f.key)).toEqual(['UEI-AAA111', 'Name-2']);
+        expect(props.filters.map((f) => f.value)).toEqual([
+            { name: 'Alpha LLC', uei: 'AAA111' },
+            { name: 'Beta Inc', uei: undefined }
+        ]);
+        expect(props.additionalText).not.toBeNull();
+    });
+
+    it('shows no extra text unless the maximum number of recipients came back', () => {
+        setup();
+        expect(lastProps().additionalText).toBeNull();
+    });
+});
