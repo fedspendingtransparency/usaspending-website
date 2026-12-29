@@ -27,6 +27,9 @@ const globalConstants = {
     DUNS_LABEL: 'Legacy ',
     REQUEST_VERSION: '2020-06-01',
     FEATURED_CONTENT_ROTATION: 'week', // "week" or "sprint"
+    // a separate API base URL for the Smart Assist key check, for local development only (null in every other build,
+    // which uses API)
+    LLM_API: import.meta.env.MODE === 'development' ? (local?.LLM_API || null) : null,
     // a fixed Smart Assist key for local development only; every other build ignores it and relies on the key from the visitor's link
     LLM_HEADER_VALUE: import.meta.env.MODE === 'development' ?
         (local?.LLM_HEADER_VALUE || import.meta.env.X_LLM_API_KEY || null) :
@@ -47,6 +50,7 @@ export const {
     DUNS_LABEL,
     REQUEST_VERSION,
     FEATURED_CONTENT_ROTATION,
+    LLM_API,
     LLM_HEADER_VALUE
 } = globalConstants;
 

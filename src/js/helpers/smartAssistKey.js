@@ -73,7 +73,8 @@ export const captureSmartAssistKey = () => {
 // Asks the API whether the key is valid: 204 means yes, 401 means no. Any other outcome (server error, network
 // failure) says nothing about the key, so it throws and the caller keeps the key for a later attempt.
 export const checkSmartAssistKey = async (key) => {
-    const response = await fetch(`${GlobalConstants.API}v2/llm/auth-check/`, {
+    // a local development build can point the check at another API (GlobalConstants.LLM_API); otherwise it uses the site's API
+    const response = await fetch(`${GlobalConstants.LLM_API || GlobalConstants.API}v2/llm/auth-check/`, {
         method: 'GET',
         headers: { 'X-LLM-API-Key': key }
     });

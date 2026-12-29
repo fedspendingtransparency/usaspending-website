@@ -157,6 +157,27 @@ describe('smartAssistKey', () => {
 describe('checkSmartAssistKey', () => {
     afterEach(() => {
         delete global.fetch;
+        delete GlobalConstants.LLM_API;
+    });
+
+    it('uses the site API for the check by default', async () => {
+        global.fetch = jest.fn(() => Promise.resolve({ status: 204 }));
+        await checkSmartAssistKey('abc123');
+        expect(global.fetch.mock.calls[0][0]).toBe(`${GlobalConstants.API}v2/llm/auth-check/`);
+    });
+
+    it('uses LLM_API for the check when a local development build sets it', async () => {
+        GlobalConstants.LLM_API = 'https://llm.example.test/api/';
+        global.fetch = jest.fn(() => Promise.resolve({ status: 204 }));
+        await checkSmartAssistKey('abc123');
+        expect(global.fetch.mock.calls[0][0]).toBe('https://llm.example.test/api/v2/llm/auth-check/');
+    });
+
+    it('falls back to the site API when LLM_API is null', async () => {
+        GlobalConstants.LLM_API = null;
+        global.fetch = jest.fn(() => Promise.resolve({ status: 204 }));
+        await checkSmartAssistKey('abc123');
+        expect(global.fetch.mock.calls[0][0]).toBe(`${GlobalConstants.API}v2/llm/auth-check/`);
     });
 
     it('gets the key as the X-LLM-API-Key header to the auth-check endpoint', async () => {
