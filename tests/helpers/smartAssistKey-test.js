@@ -129,7 +129,7 @@ describe('checkSmartAssistKey', () => {
         delete global.fetch;
     });
 
-    it('posts the key as the X-LLM-API-Key header to the auth-check endpoint', async () => {
+    it('gets the key as the X-LLM-API-Key header to the auth-check endpoint', async () => {
         global.fetch = jest.fn(() => Promise.resolve({ status: 204 }));
         await checkSmartAssistKey('abc123');
 

@@ -10,9 +10,7 @@ import { mediumScreen } from '../../../dataMapping/shared/mobileBreakpoints';
 import homepageHeroMobileMobileHeroGraphicBackgroundRightHill2x from 'img/homepage-hero/mobile/mobile-hero-graphic-background-right-hill@2x.webp';
 import homepageHeroMobileMobileHeroGraphicBackgroundLeftHill2x from 'img/homepage-hero/mobile/mobile-hero-graphic-background-left-hill@2x.webp';
 import homepageHeroMobileMobileHeroGraphicForeground2x from 'img/homepage-hero/mobile/mobile-hero-graphic-foreground@2x.webp';
-import { QAT, LLM_HEADER_VALUE } from 'GlobalConstants';
-import useQueryParams from 'hooks/useQueryParams';
-import { setSmartAssistIsVisible } from 'redux/actions/search/searchViewActions';
+import useSmartAssistAccess from 'hooks/useSmartAssistAccess';
 import NLHeroSearch from 'components/search/naturalLanguage/NLHeroSearch';
 import DefaultHero from './DefaultHero';
 

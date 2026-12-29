@@ -165,7 +165,6 @@
     "batch": "0.6.1",
     "archiver": "7.0.1",
     "merge": "2.1.1",
-    "rollup": "4.34.8",
     "jsonpointer": "5.0.1",
     "socket.io-parser": "3.3.4",
     "http-proxy-agent": "7.0.2",

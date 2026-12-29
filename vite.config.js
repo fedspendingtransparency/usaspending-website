@@ -1,4 +1,3 @@
-// / <reference types="@vitest/browser-playwright" />
 import fs from 'fs';
 import path from 'path';
 import react from '@vitejs/plugin-react';
@@ -18,10 +17,18 @@ const __dirname = path.dirname(__filename);
 const LOCAL_ROOTS = [path.resolve(__dirname, 'src/js'), path.resolve(__dirname, 'src/_scss')];
 // Top-level names (with and without extension) that can only be local imports. Anything else
 // (react, lodash-es, ...) is skipped so Vite resolves it once instead of twice per import.
-const LOCAL_TOP_LEVEL = new Set(LOCAL_ROOTS.flatMap((dir) => fs.readdirSync(dir).flatMap((name) => [name, name.replace(/\.[^.]+$/, '')])));
+const readLocalTopLevel = () => new Set(LOCAL_ROOTS.flatMap((dir) => fs.readdirSync(dir).flatMap((name) => [name, name.replace(/\.[^.]+$/, '')])));
+let LOCAL_TOP_LEVEL = readLocalTopLevel();
 const localRootsResolver = () => ({
     name: 'local-roots-resolver',
     enforce: 'pre',
+    // a file or folder added to (or removed from) the top of src/js or src/_scss while the dev server runs
+    configureServer(server) {
+        const refresh = (file) => {
+            if (LOCAL_ROOTS.includes(path.dirname(file))) LOCAL_TOP_LEVEL = readLocalTopLevel();
+        };
+        ['add', 'addDir', 'unlink', 'unlinkDir'].forEach((event) => server.watcher.on(event, refresh));
+    },
     async resolveId(source, importer, options) {
         if (!importer || options?.isEntry) return null;
         if (/^(\.|\/|[a-zA-Z]:|https?:|data:)/.test(source) || source.startsWith('\0') || source.startsWith('virtual:')) return null;
@@ -49,7 +56,6 @@ logger.warn = (msg, options) => {
     }
     originalWarn(msg, options);
 };
-// More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig(({ command, mode }) => {
     // Load environment variables based on the current mode (e.g., .env.production)
     const env = loadEnv(mode, process.cwd(), '');
@@ -58,6 +64,17 @@ export default defineConfig(({ command, mode }) => {
     const appEnv = env.ENV || 'prod';
     // Storybook merges this config into its own; skip the app-shell plugins it doesn't need (and that conflict with its MDX handling)
     const isStorybook = process.env.STORYBOOK === 'true';
+    // robots.txt and the sitemaps are generated into scripts/sitemaps/sitemapFiles (see buildSitemap.js), and they
+    // name the production site, so only production builds ship them. The *.xml files only exist after the
+    // sitemap script has run, so they are copied when present rather than failing every build without them.
+    const sitemapDir = path.resolve(__dirname, 'scripts/sitemaps/sitemapFiles');
+    const sitemapTargets = [];
+    if (appEnv === 'prod') {
+        sitemapTargets.push({ src: 'scripts/sitemaps/sitemapFiles/robots.txt', dest: '.', rename: { stripBase: 3 } });
+        if (fs.existsSync(sitemapDir) && fs.readdirSync(sitemapDir).some((name) => name.endsWith('.xml'))) {
+            sitemapTargets.push({ src: 'scripts/sitemaps/sitemapFiles/*.xml', dest: '.', rename: { stripBase: 3 } });
+        }
+    }
     // Shared options used in both development and production
     const sharedConfig = {
         base: './',
@@ -82,8 +99,7 @@ export default defineConfig(({ command, mode }) => {
             'import.meta.env.ENV': JSON.stringify(appEnv),
             'import.meta.env.FILES_SERVER_BASE_URL': JSON.stringify(env.FILES_SERVER_BASE_URL || ''),
             'import.meta.env.VITE_USASPENDING_API': JSON.stringify(apiUrl),
-            'import.meta.env.MAPBOX_TOKEN': JSON.stringify(env.MAPBOX_TOKEN || ''),
-            'import.meta.env.X_LLM_API_KEY': JSON.stringify(env.X_LLM_API_KEY || '')
+            'import.meta.env.MAPBOX_TOKEN': JSON.stringify(env.MAPBOX_TOKEN || '')
         },
         plugins: [
             localRootsResolver(),
@@ -105,7 +121,6 @@ export default defineConfig(({ command, mode }) => {
                 // must stay relative: with an absolute path the plugin's closeBundle
                 // moves the source index.html into the output dir, deleting it
                 template: 'index.html',
-                chunksSortMode: '',
                 inject: {
                     // available in index.html as EJS variables, e.g. <%= GTM_ID %>
                     data: {
@@ -118,38 +133,25 @@ export default defineConfig(({ command, mode }) => {
             }),
             !isStorybook && viteStaticCopy({
                 targets: [
-                    {
-                        src: '*.xml',
-                        dest: '.',
-                        suppressError: true
-                    },
-                    {
-                        src: 'robots.txt',
-                        dest: '.',
-                        suppressError: true
-                    },
+                    ...sitemapTargets,
                     {
                         src: 'redirect-config.json',
-                        dest: '.',
-                        suppressError: true
+                        dest: '.'
                     },
                     {
                         src: 'src/img/**/*',
                         dest: 'img',
-                        rename: { stripBase: 2 },
-                        suppressError: true
+                        rename: { stripBase: 2 }
                     },
                     {
                         src: 'src/graphics/**/*',
                         dest: 'graphics',
-                        rename: { stripBase: 2 },
-                        suppressError: true
+                        rename: { stripBase: 2 }
                     },
                     {
                         src: 'src/data/**/*',
                         dest: 'data',
-                        rename: { stripBase: 2 },
-                        suppressError: true
+                        rename: { stripBase: 2 }
                     }],
                 silent: true })
         ].filter(Boolean),
@@ -166,7 +168,6 @@ export default defineConfig(({ command, mode }) => {
         },
         build: {
             assetsInlineLimit: 0,
-            commonjsOptions: { transformMixedEsModules: true },
             rolldownOptions: {
                 input: {
                     main: path.resolve(__dirname, 'index.html')
@@ -195,13 +196,7 @@ export default defineConfig(({ command, mode }) => {
     // dev server / preview settings only matter when serving, not building
     if (command === 'serve') {
         config.server = {
-            hmr: { overlay: false },
             port: 3000,
-            open: true,
-            fs: {
-                allow: ['..']
-            },
-            cors: true,
             proxy: {
                 '/api': {
                     target: apiUrl.replace(/\/+$/, ''),

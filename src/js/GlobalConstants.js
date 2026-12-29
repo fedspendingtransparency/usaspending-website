@@ -26,8 +26,7 @@ const globalConstants = {
     FILES_SERVER_BASE_URL: import.meta.env.FILES_SERVER_BASE_URL || filesServerUrlByEnv[env],
     DUNS_LABEL: 'Legacy ',
     REQUEST_VERSION: '2020-06-01',
-    FEATURED_CONTENT_ROTATION: 'week', // "week" or "sprint"
-    LLM_HEADER_VALUE: local?.LLM_HEADER_VALUE || import.meta.env.X_LLM_API_KEY
+    FEATURED_CONTENT_ROTATION: 'week' // "week" or "sprint"
 };
 
 // Named exports are kept alongside the default so both
@@ -43,8 +42,7 @@ export const {
     FILES_SERVER_BASE_URL,
     DUNS_LABEL,
     REQUEST_VERSION,
-    FEATURED_CONTENT_ROTATION,
-    LLM_HEADER_VALUE
+    FEATURED_CONTENT_ROTATION
 } = globalConstants;
 
 export default globalConstants;
