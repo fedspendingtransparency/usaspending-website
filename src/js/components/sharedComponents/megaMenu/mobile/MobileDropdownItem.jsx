@@ -7,7 +7,7 @@ import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Analytics from 'helpers/analytics/Analytics';
 import { uniqueId } from 'lodash-es';
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate } from 'react-router';
 import PropTypes from 'prop-types';
 import { isRedirectNeeded } from '../../../../helpers/url';
 import ExternalLink from '../../ExternalLink';
@@ -59,18 +59,18 @@ const MobileDropdownItem = ({
         e.preventDefault();
         clickedHeaderLink(route);
 
-        if (item && item.url && typeof item.url === "string") {
-            if (item?.url?.includes("about-the-data")) {
+        if (item && item.url && typeof item.url === 'string') {
+            if (item?.url?.includes('about-the-data')) {
                 showSlideout('atd');
             }
-            else if (item?.url?.includes("glossary")) {
+            else if (item?.url?.includes('glossary')) {
                 showSlideout('glossary');
             }
             else {
                 navigate(item.url);
             }
         }
-        else if (typeof item.url === "object") {
+        else if (typeof item.url === 'object') {
             navigate(item.url);
         }
     };
@@ -79,19 +79,19 @@ const MobileDropdownItem = ({
         <div className="mobile-dropdown__layout-container">
             <hr />
             <div className="mobile-dropdown_parent-title">{title}</div>
-            <div className={type === "primary" ? "mobile-dropdown_main-container" : ""}>
-                <div className={type === "primary" ? "mobile-dropdown__section-icon" : ""}>
-                    {section1Options[index].icon && section1Options[index].icon !== null && section1Options[index].icon !== '' ? <FontAwesomeIcon icon={section1Options[index].icon} style={{ width: "12px", height: "100%" }} /> : ''}
+            <div className={type === 'primary' ? 'mobile-dropdown_main-container' : ''}>
+                <div className={type === 'primary' ? 'mobile-dropdown__section-icon' : ''}>
+                    {section1Options[index].icon && section1Options[index].icon !== null && section1Options[index].icon !== '' ? <FontAwesomeIcon icon={section1Options[index].icon} style={{ width: '12px', height: '100%' }} /> : ''}
                 </div>
-                <div className={type === "secondary" ? "mobile-dropdown__title" : "mobile-dropdown__title-section-two"}>
+                <div className={type === 'secondary' ? 'mobile-dropdown__title' : 'mobile-dropdown__title-section-two'}>
                     {section1Options[index].title}
                 </div>
             </div>
-            <div className={type === "secondary" ? "mobile-dropdown__sub" : "mobile-dropdown__sub-two"}>
+            <div className={type === 'secondary' ? 'mobile-dropdown__sub' : 'mobile-dropdown__sub-two'}>
                 {section1Options[index].sub}
             </div>
             <div className="mobile-dropdown__section-container">
-                {type === "secondary" ?
+                {type === 'secondary' ?
                     (
                         <>
                             <ul>
@@ -99,11 +99,11 @@ const MobileDropdownItem = ({
                                     <li key={uniqueId()}>
                                         <Link
                                             to={item.url}
-                                            prefetch={!item?.shouldOpenNewTab ? "viewport" : "none"}
+                                            prefetch={!item?.shouldOpenNewTab ? 'viewport' : 'none'}
                                             onClick={clickedLink}
                                             className="mobile-dropdown__section-link">
                                             <div className="mobile-dropdown__section-icon">
-                                                {item.icon && item.icon !== '' && item.icon !== null ? <FontAwesomeIcon role="presentation" icon={item.icon} style={{ width: "12px", height: "100%" }} /> : ''}
+                                                {item.icon && item.icon !== '' && item.icon !== null ? <FontAwesomeIcon role="presentation" icon={item.icon} style={{ width: '12px', height: '100%' }} /> : ''}
                                             </div>
                                             <div className="mobile-dropdown__section-etd-label">
                                                 {item.label}
@@ -125,7 +125,7 @@ const MobileDropdownItem = ({
                                     <li className="mobile-dropdown__section" key={uniqueId()}>
                                         <Link
                                             to={item.url}
-                                            prefetch={!item?.shouldOpenNewTab ? "viewport" : "none"}
+                                            prefetch={!item?.shouldOpenNewTab ? 'viewport' : 'none'}
                                             onClick={clickedLink}
                                             className="mobile-dropdown__section-link"
                                             state={item.queryParam}>
@@ -143,21 +143,21 @@ const MobileDropdownItem = ({
                         </>
                     )}
             </div>
-            <div className={type === "primary" ? "mobile-dropdown_main-container" : ""}>
-                <div className={section2Options[index].icon && section2Options[index].icon !== null && section2Options[index].icon !== '' ? "mobile-dropdown__section-icon" : ""}>
-                    {section2Options[index].icon && section2Options[index].icon !== '' && section2Options[index].icon !== null ? <FontAwesomeIcon role="presentation" icon={section2Options[index].icon} style={{ width: "12px", height: "100%" }} /> : ''}
+            <div className={type === 'primary' ? 'mobile-dropdown_main-container' : ''}>
+                <div className={section2Options[index].icon && section2Options[index].icon !== null && section2Options[index].icon !== '' ? 'mobile-dropdown__section-icon' : ''}>
+                    {section2Options[index].icon && section2Options[index].icon !== '' && section2Options[index].icon !== null ? <FontAwesomeIcon role="presentation" icon={section2Options[index].icon} style={{ width: '12px', height: '100%' }} /> : ''}
                 </div>
-                <div className={type === "secondary" ? "mobile-dropdown__title" : "mobile-dropdown__title-section-two"}>
+                <div className={type === 'secondary' ? 'mobile-dropdown__title' : 'mobile-dropdown__title-section-two'}>
                     {section2Options[index].title}
                 </div>
             </div>
-            <div className={type === "secondary" ? "mobile-dropdown__sub" : "mobile-dropdown__sub-two"}>
+            <div className={type === 'secondary' ? 'mobile-dropdown__sub' : 'mobile-dropdown__sub-two'}>
                 {section2Options[index].sub}
             </div>
             <div className="mobile-dropdown__section-container">
                 <ul>
                     {section2Items.map((item) => (
-                        <li className="mobile-dropdown__section" key={uniqueId()}>
+                        <li className={item.icon ? '' : 'mobile-dropdown__section'} key={uniqueId()}>
                             {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
                             <a
                                 className="mobile-dropdown__section-link"
@@ -165,6 +165,11 @@ const MobileDropdownItem = ({
                                 onClick={(e) => {
                                     clickedSection2Link(e, item);
                                 }}>
+                                {item.icon && (
+                                    <div className="mobile-dropdown__section-icon">
+                                        <FontAwesomeIcon role="presentation" icon={item.icon} style={{ width: '12px', height: '100%' }} />
+                                    </div>
+                                )}
                                 <div className="mobile-dropdown__section-etd-label">
                                     {item.label}
                                 </div>
@@ -178,18 +183,18 @@ const MobileDropdownItem = ({
             </div>
             {index > 0 && (
                 <div className="mobile-dropdown_main-container">
-                    <div className={section3Options[index].icon && section3Options[index].icon !== null && section3Options[index].icon !== '' ? "mobile-dropdown__section-icon" : ""}>
-                        {section3Options[index].icon && section3Options[index].icon !== null && section3Options[index].icon !== '' ? <FontAwesomeIcon icon={section3Options[index].icon} style={{ width: "12px", height: "100%" }} /> : ''}
+                    <div className={section3Options[index].icon && section3Options[index].icon !== null && section3Options[index].icon !== '' ? 'mobile-dropdown__section-icon' : ''}>
+                        {section3Options[index].icon && section3Options[index].icon !== null && section3Options[index].icon !== '' ? <FontAwesomeIcon icon={section3Options[index].icon} style={{ width: '12px', height: '100%' }} /> : ''}
                     </div>
                     <div>
-                        <div className={type === "secondary" ? "mobile-dropdown__title" : "mobile-dropdown__title-section-two"}>
+                        <div className={type === 'secondary' ? 'mobile-dropdown__title' : 'mobile-dropdown__title-section-two'}>
                             {section3Options[index].title}
                         </div>
-                        <div className={type === "secondary" ? "mobile-dropdown__sub" : "mobile-dropdown__sub-two"}>
+                        <div className={type === 'secondary' ? 'mobile-dropdown__sub' : 'mobile-dropdown__sub-two'}>
                             {section3Options[index].sub}
                         </div>
                         <div className="mobile-dropdown__section-container">
-                            {type === "primary" && (
+                            {type === 'primary' && (
                                 <>
                                     <ul>
                                         {section3Items.map((item) => (
@@ -210,8 +215,8 @@ const MobileDropdownItem = ({
                                                     (
                                                         <a
                                                             href={item.url}
-                                                            target={item.shouldOpenNewTab ? "_blank" : null}
-                                                            rel={item.shouldOpenNewTab ? "noopener noreferrer" : null}
+                                                            target={item.shouldOpenNewTab ? '_blank' : null}
+                                                            rel={item.shouldOpenNewTab ? 'noopener noreferrer' : null}
                                                             className="mobile-dropdown__section-link">
                                                             <div className="mobile-dropdown__section-label">
                                                                 {item.label}
