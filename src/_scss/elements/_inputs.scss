@@ -9,7 +9,7 @@ $input-height-exact: (
 );
 
 // truncated to 1 decimal place
-$input-height: math.div(floor($input-height-exact * 10), 10);
+$input-height: math.div(math.floor($input-height-exact * 10), 10);
 
 @mixin usa-input {
   appearance: none;

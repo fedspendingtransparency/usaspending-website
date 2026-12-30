@@ -8,8 +8,8 @@ import { useDispatch, useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import { Set } from 'immutable';
 
-import { updateGenericFilter } from "redux/actions/search/searchFilterActions";
-import { dateRangeChipLabel } from "helpers/searchHelper";
+import { updateGenericFilter } from "../../../../redux/actions/search/searchFilterActions";
+import { dateRangeChipLabel } from "../../../../helpers/searchHelper";
 import BaseTopFilterGroup from '../BaseTopFilterGroup';
 import useNewAwardsOnly from "./useNewAwardsOnly";
 

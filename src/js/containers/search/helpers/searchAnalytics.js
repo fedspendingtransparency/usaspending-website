@@ -9,15 +9,15 @@ import {
     awardTypeCodes,
     awardTypeGroups,
     analyticsAwardTypeGroupLabels
-} from 'dataMapping/search/awardType';
-import { recipientTypes, groupLabels } from 'dataMapping/search/recipientType';
+} from '../../../dataMapping/search/awardType';
+import { recipientTypes, groupLabels } from '../../../dataMapping/search/recipientType';
 import {
     pricingTypeDefinitions,
     setAsideDefinitions,
     extentCompetedDefinitions
-} from 'dataMapping/search/contractFields';
+} from '../../../dataMapping/search/contractFields';
 
-import Analytics from 'helpers/analytics/Analytics';
+import Analytics from '../../../helpers/analytics/Analytics';
 
 export const setSearchOrigin = (isNLSearchActive) => isNLSearchActive ? 'Smart Assist' : 'Advanced Search';
 
@@ -286,7 +286,7 @@ export const sendFieldCombinations = (events, category = 'Advanced Search - Sear
     });
 };
 
-export const sendFieldCombinationsOnUpdate = (events, category, action, isNLSearchActive) => {
+export const sendFieldCombinationsOnUpdate = (events, category, action, isNLSearchActive, hash) => {
     // record the filter field combinations that were selected
     // extract the action label from each event and then eliminate duplicates
     const fields = uniq(events.reduce((parsed, event) => {
@@ -302,7 +302,8 @@ export const sendFieldCombinationsOnUpdate = (events, category, action, isNLSear
         action,
         label: fields.sort().join('|'),
         gtm: true,
-        method: setSearchOrigin(isNLSearchActive)
+        method: setSearchOrigin(isNLSearchActive),
+        form_id: hash
     });
 };
 

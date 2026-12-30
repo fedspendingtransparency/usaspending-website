@@ -9,7 +9,7 @@
 
   &.loading {
     opacity: 0.5;
-    @include transition(opacity 0.25s ease-in);
+    transition: opacity 0.25s ease-in;
   }
 
   &.no-results {

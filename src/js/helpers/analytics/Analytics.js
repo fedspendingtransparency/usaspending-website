@@ -3,13 +3,13 @@
  * Created by Kevin Li 2/2/18
  */
 
-import kGlobalConstants from 'GlobalConstants';
+import globalConstants from '../../GlobalConstants';
 import doParamsContainInitialApplicationLoadForDAPGoogleAnalytics from './doParamsContainInitialApplicationLoadForDAPGoogleAnalytics';
 
 const Analytics = {
     _prefix: 'USAspending - ',
     _execute(...args) {
-        if (this.isDAP && !kGlobalConstants.QAT) {
+        if (this.isDAP && !globalConstants.QAT) {
             /**
              * This conditional prevents this code base from sending DAP GA pageview on application load.
              * DAP's GA scripts will send their own pageview when the app loads.
@@ -40,10 +40,24 @@ const Analytics = {
             event_action: args.action,
             event_label: args.label || undefined,
             event_value: args.value || undefined,
-            event_method: args.method || undefined,
+            method: args.method || undefined,
             event_nonInteraction: args.nonInteraction || undefined,
-            event_time_to_query: args.time_to_query || undefined,
-            event_form_id: args.form_id
+            event_time_to_query: args.time_to_query ?? undefined,
+            form_id: args.form_id
+        });
+
+        // GTM merges pushes into a persistent data model, so keys left over from this event
+        // would bleed into the next one. Reset them (no `event` key, so no tags fire).
+        window.dataLayer.push({
+            event_name: null,
+            event_category: null,
+            event_action: null,
+            event_label: null,
+            event_value: null,
+            method: null,
+            event_nonInteraction: null,
+            event_time_to_query: null,
+            form_id: null
         });
 
         this._execute(
@@ -60,7 +74,7 @@ const Analytics = {
         );
     },
     pageview(pathname, pagename, isInitialApplicationLoadForDAPGoogleAnalytics) {
-        if (kGlobalConstants.QAT) {
+        if (globalConstants.QAT) {
             window.dataLayer = window.dataLayer || [];
             window.dataLayer.push({
                 event: 'pageview',

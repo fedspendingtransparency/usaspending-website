@@ -1,6 +1,6 @@
 import React from 'react';
 
-import CheckboxTree from 'components/sharedComponents/checkboxTree/CheckboxTree';
+import CheckboxTree from '../../../../components/sharedComponents/checkboxTree/CheckboxTree';
 import EntityDropdownAutocomplete from
     'components/sharedComponents/EntityDropdownAutocomplete';
 import { useCheckboxTree } from 'hooks/useCheckboxTree';

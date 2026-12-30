@@ -3,33 +3,60 @@
  * Created by michaelbray on 2/16/17.
  */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { isCancel } from "axios";
 
-import { updateSelectedRecipients } from 'redux/actions/search/searchFilterActions';
-import { fetchRecipientsAutocomplete } from 'helpers/searchHelper';
-import replaceString from 'helpers/replaceString';
+import { updateSelectedRecipients } from '../../../../redux/actions/search/searchFilterActions';
+import replaceString from '../../../../helpers/replaceString';
 import AutocompleteWithCheckboxList from
-    'components/sharedComponents/autocomplete/AutocompleteWithCheckboxList';
-import ShownValue from 'components/search/filters/ShownValue';
+    '../../../../components/sharedComponents/autocomplete/AutocompleteWithCheckboxList';
+import ShownValue from '../../../../components/search/filters/ShownValue';
+import useFetchRecipientAutocomplete, { MAX_RECIPIENTS, MIN_SEARCH_LENGTH } from './useFetchRecipientAutocomplete';
+
+const SEARCH_DEBOUNCE_MS = 1000;
+const NO_RECIPIENTS = [];
+
+// results can carry the name as `name` or as `recipient_name`
+const getRecipientName = (recipient) => (recipient.name ? recipient.name : recipient.recipient_name);
 
 const RecipientSearchContainer = () => {
-    const [recipients, setRecipients] = useState([]);
+    // searchString follows the input as it is typed; searchTerm is the same text after the debounce, and is what is searched
     const [searchString, setSearchString] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
-    const [maxRecipients, setMaxRecipients] = useState(false);
-    const [noResults, setNoResults] = useState(false);
-    const [errorMessage, setErrorMessage] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
+    const {
+        recipientResults, recipientError, isLoadingRecipients, recipientsSuccess
+    } = useFetchRecipientAutocomplete(searchTerm);
+
+    const recipients = recipientResults?.recipients ?? NO_RECIPIENTS;
+    const maxRecipients = recipientResults?.count === MAX_RECIPIENTS;
+    const errorMessage = recipientError ? recipientError.message : '';
+    // the last search is the one for the text in the box, it finished, and it found nothing
+    const isSearchable = searchTerm.trim().length >= MIN_SEARCH_LENGTH;
+    const noResults = isSearchable && recipientsSuccess && !isLoadingRecipients && !recipientResults?.count;
 
     const selectedRecipients = useSelector((state) => state.filters.selectedRecipients);
     const dispatch = useDispatch();
 
-    const recipientRequest = useRef(null);
+    // Recipients that are already selected come first, then the rest, each group alphabetical. Worked out when a new
+    // list arrives, not on every selection, so a recipient does not jump to the top the moment it is checked.
+    const pinnedRecipients = useMemo(() => {
+        const isSelected = (recipient) => (
+            selectedRecipients.includes(getRecipientName(recipient)) ||
+            Boolean(recipient.uei && selectedRecipients.includes(recipient.uei))
+        );
+        return [
+            ...recipients.filter(isSelected),
+            ...recipients.filter((recipient) => !isSelected(recipient))
+        ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [recipients]);
+
     const timeoutRef = useRef(null);
 
-    const maxRecipientsAllowed = 500;
-    const maxRecipientTitle = `Only ${maxRecipientsAllowed} recipients can be displayed at once`;
+    // a pending debounce must not fire after the filter is gone
+    useEffect(() => () => window.clearTimeout(timeoutRef.current), []);
+
+    const maxRecipientTitle = `Only ${MAX_RECIPIENTS} recipients can be displayed at once`;
     const maxRecipientText = 'Please use the search bar to narrow your search and find additional recipients.';
     const highlightText = (text) => replaceString(text, searchString, 'bold-highlight');
 
@@ -58,100 +85,25 @@ const RecipientSearchContainer = () => {
         }
     };
 
-    const sortResults = (data) => {
-        // sort alphabetically
-        data.sort((a, b) => {
-            const nameA = a.name ? a.name : a.recipient_name;
-            const nameB = b.name ? b.name : b.recipient_name;
-            if (nameA < nameB) {
-                return -1;
-            }
-            if (nameA > nameB) {
-                return 1;
-            }
-
-            return 0;
-        });
-
-        // sort by selected recipients
-        if (selectedRecipients.size > 0) {
-            const recipientsArray = selectedRecipients.toArray();
-
-            recipientsArray.sort((a, b) => {
-                if (a > b) {
-                    return -1;
-                }
-                if (a < b) {
-                    return 1;
-                }
-
-                return 0;
-            });
-
-            recipientsArray.forEach((recipient) => {
-                data.sort((a, b) => {
-                    const aValues = Object.values(a);
-                    const bValues = Object.values(b);
-
-                    if (aValues.includes(recipient) && !bValues.includes(recipient)) {
-                        return -1;
-                    }
-                    if (!aValues.includes(recipient) && bValues.includes(recipient)) {
-                        return 1;
-                    }
-
-                    return 0;
-                });
-            });
-        }
-    };
-
-    const getRecipientsFromSearchString = (term) => {
-        if (recipientRequest.current) {
-            recipientRequest.current.cancel();
-        }
-
-        if (term.length >= 3) {
-            const paramObj = {
-                search_text: term,
-                limit: maxRecipientsAllowed
-            };
-
-            recipientRequest.current = fetchRecipientsAutocomplete(paramObj);
-
-            setIsLoading(true);
-
-            recipientRequest.current.promise
-                .then((res) => {
-                    sortResults(res.data.results);
-                    setRecipients(res.data.results);
-                    setErrorMessage('');
-                    setMaxRecipients(res.data.count === maxRecipientsAllowed);
-                    setNoResults(!res.data.count);
-                })
-                .catch((err) => {
-                    if (!isCancel(err)) {
-                        console.log(`Recipient Request Error: ${err}`);
-                        setErrorMessage(err.message);
-                    }
-                });
-        }
-
-        setIsLoading(false);
+    const handleSearchClear = () => {
+        window.clearTimeout(timeoutRef.current);
+        setSearchString('');
+        setSearchTerm('');
     };
 
     const handleTextInputChange = (e) => {
-        window.clearTimeout(timeoutRef.current);
-        setSearchString(e.target.value);
-        timeoutRef.current = window.setTimeout(() => {
-            getRecipientsFromSearchString(e.target.value);
-        }, 1000);
-    };
+        const { value } = e.target;
+        // no text means no list: clear it now instead of showing the old results for the length of the debounce
+        if (value.trim() === '') {
+            handleSearchClear();
+            return;
+        }
 
-    const handleSearchClear = () => {
-        setSearchString('');
-        setMaxRecipients(false); // clean up if previously set
-        setRecipients([]);
+        window.clearTimeout(timeoutRef.current);
+        setSearchString(value);
+        timeoutRef.current = window.setTimeout(() => {
+            setSearchTerm(value);
+        }, SEARCH_DEBOUNCE_MS);
     };
 
     const handleClearAll = () => {
@@ -196,20 +148,14 @@ const RecipientSearchContainer = () => {
     };
 
     const formatedRecipientFilters = () => {
-        let formatedRecipients = [];
-        if (recipients) {
-            formatedRecipients = recipients.toSorted((a, b) => (
-                a.name?.toUpperCase() < b.name?.toUpperCase() ? -1 : 1))
-                .map((recipient) => ({
-                    name: getFormattedName(recipient),
-                    value: {
-                        name: recipient.name ? recipient.name : recipient.recipient_name,
-                        uei: recipient.uei
-                    },
-                    key: recipient.uei ? `UEI-${recipient.uei}` : `Name-${recipient.id}`
-                }));
-        }
-        return formatedRecipients;
+        return pinnedRecipients.map((recipient) => ({
+            name: getFormattedName(recipient),
+            value: {
+                name: getRecipientName(recipient),
+                uei: recipient.uei
+            },
+            key: recipient.uei ? `UEI-${recipient.uei}` : `Name-${recipient.id}`
+        }));
     };
 
     const toggleAll = (selectAll) => {
@@ -217,11 +163,12 @@ const RecipientSearchContainer = () => {
         if (selectAll) {
             const currentlyChecked = selectedList;
             recipients.forEach((rep) => {
-                if (!currentlyChecked.includes(rep.recipient_name)) {
+                const name = getRecipientName(rep);
+                if (!currentlyChecked.includes(name)) {
                     // do not update currently checked
                     // only new checked.
-                    dispatch(updateSelectedRecipients(rep.recipient_name));
-                    currentlyChecked.push(rep.recipient_name);
+                    dispatch(updateSelectedRecipients(name));
+                    currentlyChecked.push(name);
                 }
             });
         }
@@ -236,7 +183,7 @@ const RecipientSearchContainer = () => {
         <div className="recipient-filter">
             <AutocompleteWithCheckboxList
                 filterType="Recipients"
-                limit={maxRecipientsAllowed}
+                limit={MAX_RECIPIENTS}
                 handleTextInputChange={handleTextInputChange}
                 onSearchClear={handleSearchClear}
                 onClearAll={handleClearAll}
@@ -247,7 +194,7 @@ const RecipientSearchContainer = () => {
                 toggleAll={toggleAll}
                 noResults={noResults}
                 additionalText={getMaxRecipientsText()}
-                isLoading={isLoading}
+                isLoading={isLoadingRecipients}
                 errorMessage={errorMessage}
                 searchId="recipient-autocomplete-input" />
 

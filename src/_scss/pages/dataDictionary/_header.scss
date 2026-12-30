@@ -1,14 +1,14 @@
 .header-cell {
-  @include display(flex);
-  @include justify-content(flex-start);
-  @include align-items(center);
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
   &.header-cell_right {
-    @include justify-content(flex-end);
+    justify-content: flex-end;
   }
   width: max-content;
 
   .header-cell__text {
-    @include flex(1 1 auto);
+    flex: 1 1 auto;
     margin-right: rem(15);
   }
 
@@ -19,6 +19,6 @@
   }
 
   .header-cell__sorter {
-    @include flex(0 0 rem(15));
+    flex: 0 0 rem(15);
   }
 }

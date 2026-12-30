@@ -7,7 +7,7 @@ module.exports = {
             }
         },
         collect: {
-            staticDistDir: './public', // location of static files for lighthouse CI to serve
+            staticDistDir: './dist', // location of static files for lighthouse CI to serve
             additive: true,
             isSinglePageApplication: true,
             url: [ // the urls to run lighthouse against

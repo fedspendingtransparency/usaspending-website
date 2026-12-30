@@ -1,3 +1,6 @@
+// Bourbon is a legacy vendor lib; its deprecation notices are not actionable here (same setting as all.scss).
+$output-bourbon-deprecation-warnings: false !default;
+
 .usa-da-glossary-animations {
   @import "bourbon/app/assets/stylesheets/_bourbon";
   @import "bourbon-neat/core/_neat";

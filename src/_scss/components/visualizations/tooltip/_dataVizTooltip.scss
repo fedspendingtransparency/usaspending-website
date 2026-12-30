@@ -1,5 +1,5 @@
 .tooltip {
-  @import "mixins/setText";
+  @import "../../../mixins/setText";
   $color-title-background: $color-white;
   $color-tooltip-border: $color-gray-light;
 
@@ -23,8 +23,8 @@
   }
 
   .tooltip-body {
-    @include display(flex);
-    @include justify-content(space-between);
+    display: flex;
+    justify-content: space-between;
     padding: rem(16) 0 0 0;
 
     &.center {
