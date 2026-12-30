@@ -40,10 +40,24 @@ const Analytics = {
             event_action: args.action,
             event_label: args.label || undefined,
             event_value: args.value || undefined,
-            event_method: args.method || undefined,
+            method: args.method || undefined,
             event_nonInteraction: args.nonInteraction || undefined,
             event_time_to_query: args.time_to_query || undefined,
-            event_form_id: args.form_id
+            form_id: args.form_id
+        });
+
+        // GTM merges pushes into a persistent data model, so keys left over from this event
+        // would bleed into the next one. Reset them (no `event` key, so no tags fire).
+        window.dataLayer.push({
+            event_name: null,
+            event_category: null,
+            event_action: null,
+            event_label: null,
+            event_value: null,
+            method: null,
+            event_nonInteraction: null,
+            event_time_to_query: null,
+            form_id: null
         });
 
         this._execute(

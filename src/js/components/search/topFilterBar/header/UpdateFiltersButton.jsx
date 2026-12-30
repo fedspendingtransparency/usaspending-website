@@ -3,6 +3,7 @@ import React, { useCallback, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import PropTypes from "prop-types";
+import { useSearchParams } from "react-router";
 
 import { areFiltersEqual } from "../../../../helpers/searchHelper";
 import {
@@ -19,6 +20,8 @@ const propTypes = { appliedFilters: PropTypes.object };
 
 const UpdateFiltersButton = ({ appliedFilters }) => {
     const dispatch = useDispatch();
+    const [searchParams] = useSearchParams();
+    const hash = searchParams.get("hash");
     const stagedFilters = useSelector((state) => state.filters);
     const isSearchActive = useSelector((state) => state.sidebar.isSearchActive);
 
@@ -42,8 +45,8 @@ const UpdateFiltersButton = ({ appliedFilters }) => {
 
         const events = convertFiltersToAnalyticEvents(stagedFilters);
 
-        sendFieldCombinationsOnUpdate(events, "Advanced Search - Active Filters", "Update Filters", isSearchActive);
-    }, [dispatch, emptyFilters, equalFilters, stagedFilters, isSearchActive]);
+        sendFieldCombinationsOnUpdate(events, "Advanced Search - Active Filters", "Update Filters", isSearchActive, hash);
+    }, [dispatch, emptyFilters, equalFilters, stagedFilters, isSearchActive, hash]);
 
     const onKeyUp = useCallback((e) => {
         e.persist();
