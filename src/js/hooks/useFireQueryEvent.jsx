@@ -11,6 +11,9 @@ import { getObjFromQueryParams } from "../helpers/searchHelper";
 import Analytics from "../helpers/analytics/Analytics";
 import { setSearchOrigin } from "../containers/search/helpers/searchAnalytics";
 
+// the hook is mounted by several components; start the timer once per page load, not on every mount
+let hasStartedTimer = false;
+
 const useFireQueryEvent = () => {
     const { hash: urlHash } = getObjFromQueryParams(useLocation().search);
     const isSearchActive = useSelector((state) => state.sidebar.isSearchActive);
@@ -18,6 +21,8 @@ const useFireQueryEvent = () => {
     useEffect(() => {
         // ok to rewrite with each page reload
         // may need to check if timer already logged.
+        if (hasStartedTimer) return;
+        hasStartedTimer = true;
         Cookies.set('advanced_search_to_query_time', new Date().getTime(), { expires: 14 });
     }, []);
 
