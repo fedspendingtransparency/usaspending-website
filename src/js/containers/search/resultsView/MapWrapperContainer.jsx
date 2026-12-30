@@ -2,14 +2,13 @@ import React, { useState, useEffect, useMemo, memo } from 'react';
 import PropTypes from 'prop-types';
 import { bindActionCreators } from 'redux';
 import { connect, useSelector } from 'react-redux';
-import { isCancel } from 'axios';
 import { uniqueId, keyBy } from 'lodash-es';
 
 import { counties, congressionalDistricts } from 'dataMapping/search/geoTable';
 import * as searchFilterActions from 'redux/actions/search/searchFilterActions';
 import { setAppliedFilterCompletion } from 'redux/actions/search/appliedFilterActions';
 import { updateMapLegendToggle } from 'redux/actions/search/mapLegendToggleActions';
-import { stateCenterFromFips, performCountryGeocode } from 'helpers/mapHelper';
+import { stateCenterFromFips } from 'helpers/mapHelper';
 import MapBroadcaster from 'helpers/mapBroadcaster';
 import { getUrlHash } from "helpers/searchHelper";
 import { logMapLayerChangeEvent, logMapScopeEvent } from "../helpers/searchEvents";
@@ -20,6 +19,7 @@ import * as MoneyFormatter from '../../../helpers/moneyFormatter';
 import { useStateFIPSByAbbreviation, useStateNameByFipsId, useStatebyCode } from '../../../hooks/useStateData';
 import useFetchAllCountries from './useFetchAllCountries';
 import useFetchSpendingByGeography, { apiScopes } from './useFetchSpendingByGeography';
+import useCountryGeocode from './useCountryGeocode';
 
 const propTypes = {
     reduxFilters: PropTypes.object,
@@ -110,6 +110,21 @@ const MapWrapperContainer = memo(function MapWrapperContainer(props) {
     const [mapReadyCount, setMapReadyCount] = useState(0);
     const [loadingTiles, setLoadingTiles] = useState(true);
     const [center, setCenter] = useState(USACenterPoint);
+    // when set, the map center comes from the geocode query instead of `center`
+    const [geocodeCountry, setGeocodeCountry] = useState(null);
+    const { center: geocodedCenter } = useCountryGeocode(geocodeCountry);
+
+    // keep the previous center while loading or after an error;
+    // fall back to the USA if Mapbox finds nothing
+    const mapCenter = geocodeCountry && geocodedCenter !== undefined ?
+        (geocodedCenter ?? USACenterPoint) :
+        center;
+
+    // a fixed center (from state FIPS or the USA default) overrides any pending geocode
+    const setStaticCenter = (point) => {
+        setGeocodeCountry(null);
+        setCenter(point);
+    };
     const [singleLocationSelected, setSingleLocationSelected] = useState({});
     const [sortDirection, setSortDirection] = useState('desc');
     const [activeField, setActiveField] = useState('obligations');
@@ -163,32 +178,22 @@ const MapWrapperContainer = memo(function MapWrapperContainer(props) {
 
     const calculateCenterPoint = (location) => {
         if (location) {
-            let locationRequest = performCountryGeocode(location);
-            locationRequest.promise
-                .then((res) => {
-                    setCenter(res.data?.features[0]?.center ? res.data?.features[0]?.center : USACenterPoint);
-                })
-                .catch((err) => {
-                    if (!isCancel(err)) {
-                        console.log(err);
-                        locationRequest = null;
-                    }
-                });
+            setGeocodeCountry(location);
         }
         else {
-            setCenter(USACenterPoint);
+            setStaticCenter(USACenterPoint);
         }
     };
 
     const findMapCenterPointByLocation = (locationAbbrev) => {
         if (apiScopes[mapLayer] !== 'country') {
-            setCenter(stateCenterFromFips(stateFIPSByAbbreviation?.[locationAbbrev]));
+            setStaticCenter(stateCenterFromFips(stateFIPSByAbbreviation?.[locationAbbrev]));
         }
         else if (locationAbbrev !== 'USA') {
             calculateCenterPoint(locationAbbrev);
         }
         else {
-            setCenter(USACenterPoint);
+            setStaticCenter(USACenterPoint);
         }
     };
 
@@ -343,15 +348,15 @@ const MapWrapperContainer = memo(function MapWrapperContainer(props) {
             setSingleLocationSelected(onlyObject);
             if (onlyObject.district_current || onlyObject.district_original) {
                 changeMapLayer('congressionalDistrict');
-                setCenter(stateCenterFromFips(stateFIPSByAbbreviation?.[onlyObject.state]));
+                setStaticCenter(stateCenterFromFips(stateFIPSByAbbreviation?.[onlyObject.state]));
             }
             else if (onlyObject.county) {
                 changeMapLayer('county');
-                setCenter(stateCenterFromFips(stateFIPSByAbbreviation?.[onlyObject.state]));
+                setStaticCenter(stateCenterFromFips(stateFIPSByAbbreviation?.[onlyObject.state]));
             }
             else if (onlyObject.state) {
                 // do not change the map layer, it is already state
-                setCenter(stateCenterFromFips(stateFIPSByAbbreviation?.[onlyObject.state]));
+                setStaticCenter(stateCenterFromFips(stateFIPSByAbbreviation?.[onlyObject.state]));
             }
             else if (onlyObject.country !== 'USA') {
                 changeMapLayer('country');
@@ -604,7 +609,7 @@ const MapWrapperContainer = memo(function MapWrapperContainer(props) {
                 changeMapLayer={changeMapLayer}
                 renderHash={renderHash}
                 data={data}
-                center={center}
+                center={mapCenter}
                 loading={loading}
                 error={error}
                 noResults={data.values.length === 0}
