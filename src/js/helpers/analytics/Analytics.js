@@ -42,7 +42,7 @@ const Analytics = {
             event_value: args.value || undefined,
             method: args.method || undefined,
             event_nonInteraction: args.nonInteraction || undefined,
-            event_time_to_query: args.time_to_query || undefined,
+            event_time_to_query: args.time_to_query ?? undefined,
             form_id: args.form_id
         });
 
