@@ -100,28 +100,31 @@ const accessData = [
     }
 ];
 
+// label is the plain text that names each tab ("Show EXPLORE THE DATA"); labelContent is what is shown in its place
 const toggleTabs = [
     {
         internal: 'explore',
-        label: [(
-            <div className="homepage-explore-toggle__text-container" key="text-container">
+        label: 'EXPLORE THE DATA',
+        labelContent: (
+            <div className="homepage-explore-toggle__text-container">
                 <div className="homepage-explore-toggle__icon-container">
                     <FontAwesomeIcon icon="chart-pie" className="homepage-explore-toggle__icon" />
                 </div>
                 <div className="homepage-explore-toggle__text">EXPLORE THE DATA</div>
             </div>
-        )]
+        )
     },
     {
         internal: 'access',
-        label: [(
-            <div className="homepage-explore-toggle__text-container" key="text-container">
+        label: 'DOWNLOAD THE DATA',
+        labelContent: (
+            <div className="homepage-explore-toggle__text-container">
                 <div className="homepage-explore-toggle__icon-container access">
                     <FontAwesomeIcon icon="file-download" className="homepage-explore-toggle__icon access" />
                 </div>
                 <div className="homepage-explore-toggle__text">DOWNLOAD THE DATA</div>
             </div>
-        )]
+        )
     }
 ];
 
