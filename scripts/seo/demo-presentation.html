@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making USAspending readable to AI agents</title>
+<style>
+    :root { --bg:#0f1b2d; --fg:#f2f5f9; --muted:#9fb0c6; --accent:#4fb3ff; --good:#3ddc97; --bad:#ff6b6b; --card:#182a44; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:22px/1.45 "Segoe UI", system-ui, sans-serif; }
+    .slide { display:none; height:100vh; padding:6vh 8vw; flex-direction:column; justify-content:center; }
+    .slide.active { display:flex; }
+    h1 { font-size:2.4em; margin:0 0 .3em; line-height:1.15; }
+    h2 { font-size:1.7em; margin:0 0 .6em; color:var(--accent); }
+    p, li { max-width:60em; }
+    li { margin:.35em 0; }
+    .muted { color:var(--muted); }
+    code, pre { font-family:Consolas, "Cascadia Code", monospace; }
+    pre { background:#0a1220; border:1px solid #2a4066; border-radius:8px; padding:.8em 1em; font-size:.8em; overflow:auto; }
+    .cols { display:grid; grid-template-columns:1fr 1fr; gap:2vw; }
+    .card { background:var(--card); border-radius:10px; padding:1em 1.2em; }
+    .card h3 { margin:.1em 0 .4em; }
+    .bad { color:var(--bad); } .good { color:var(--good); }
+    .big { font-size:4em; font-weight:700; line-height:1; }
+    .term { border-left:4px solid var(--accent); padding-left:.8em; margin-top:1em; color:var(--accent); font-weight:600; }
+    .foot { position:fixed; bottom:2vh; right:3vw; color:var(--muted); font-size:.6em; }
+    table { border-collapse:collapse; font-size:.85em; }
+    td, th { padding:.35em 1em; border-bottom:1px solid #2a4066; text-align:left; }
+</style>
+</head>
+<body>
+
+<section class="slide active">
+    <h1>Can AI agents actually read USAspending.gov?</h1>
+    <p class="muted">Making the site visible to agents and crawlers that don't run JavaScript</p>
+    <p class="muted" style="margin-top:2em">Branch: mod/vite-seo-compatability</p>
+</section>
+
+<section class="slide">
+    <h2>Why this matters</h2>
+    <ul>
+        <li>People increasingly ask ChatGPT, Claude and Perplexity for federal spending answers.</li>
+        <li>Those tools find sources by fetching pages, and most fetchers <b>don't execute JavaScript</b>.</li>
+        <li>If an agent can't read us, it cites someone else, or guesses.</li>
+        <li>USAspending is the official source. It should be the one agents find.</li>
+    </ul>
+</section>
+
+<section class="slide">
+    <h2>The problem: an empty shell</h2>
+    <div class="cols">
+        <div class="card">
+            <h3>What a person sees</h3>
+            <p>Charts, filters, award tables, a full interactive site.</p>
+        </div>
+        <div class="card">
+            <h3 class="bad">What a non-JS agent gets</h3>
+<pre>&lt;title&gt;USAspending.gov&lt;/title&gt;
+...
+&lt;div id="app"&gt;&lt;/div&gt;</pre>
+            <p>No description, canonical, structured data or text. Titles and tags are only added by React Helmet <i>after</i> JS runs.</p>
+        </div>
+    </div>
+</section>
+
+<section class="slide">
+    <h2>Step 1: measure the "before"</h2>
+    <p>A checker that fetches pages the way an agent does (plain HTTP GET, no scripts) and scores what it can read.</p>
+<pre>npm run seo:check -- https://www.usaspending.gov</pre>
+    <p class="term">&#9654; Terminal: run this now</p>
+    <p class="muted">Expect: about <b>13/100</b>. Generic title, 0 readable characters, no robots rules for AI bots, no llms.txt.</p>
+</section>
+
+<section class="slide">
+    <h2>The fix: four small pieces</h2>
+    <table>
+        <tr><th>Piece</th><th>What an agent gets</th></tr>
+        <tr><td><b>Build-time route shells</b></td><td>Real title, description, canonical, OG tags per page</td></tr>
+        <tr><td><b>JSON-LD (schema.org)</b></td><td>Machine-readable WebSite, Organization and WebPage data</td></tr>
+        <tr><td><b>Crawlable text + links</b></td><td>A readable summary and links to the main sections</td></tr>
+        <tr><td><b>llms.txt + robots.txt</b></td><td>A map of the site, and an explicit welcome to AI crawlers</td></tr>
+    </table>
+    <p class="muted" style="margin-top:1em">Metadata is reused from <code>metaTagHelper.js</code>, so build output and runtime can't drift apart. Users see no change: React replaces the text block on load.</p>
+</section>
+
+<section class="slide">
+    <h2>Step 2: build and serve the "after"</h2>
+<pre>npm run prod
+npm run seo:serve        # leave running, open a second terminal</pre>
+    <p class="term">&#9654; Terminal: build, then start the server</p>
+    <p class="muted">Show the output: <code>[seo] wrote 19 prerendered route shells</code></p>
+    <p class="muted">Optional: open <code>dist/about/index.html</code> to show the title, JSON-LD and text block in the source.</p>
+</section>
+
+<section class="slide">
+    <h2>Step 3: measure the "after"</h2>
+<pre>npm run seo:check -- http://localhost:4174</pre>
+    <p class="term">&#9654; Terminal: run this now</p>
+    <div class="cols" style="margin-top:1em">
+        <div class="card"><h3>Before</h3><div class="big bad">13</div><p class="muted">/100, production today</p></div>
+        <div class="card"><h3>After</h3><div class="big good">100</div><p class="muted">/100, this branch, 400&ndash;660 readable characters per page</p></div>
+    </div>
+</section>
+
+<section class="slide">
+    <h2>Optional: the agent test</h2>
+    <p>Ask an LLM that has web fetch the same question about a page, once against production and once after deploy.</p>
+<pre>"Fetch https://www.usaspending.gov/explorer and tell me
+ what this page is for and what it lets me do."</pre>
+    <ul>
+        <li><b>Before:</b> "The page appears to be empty or requires JavaScript."</li>
+        <li><b>After:</b> a correct summary, with the title and a link to the related sections.</li>
+    </ul>
+    <p class="muted">Run this only after deployment: the tool must be able to reach the URL.</p>
+</section>
+
+<section class="slide">
+    <h2>What this doesn't do yet</h2>
+    <ul>
+        <li><b>Dynamic pages</b> (awards, recipients, agency and state detail) still look empty to non-JS agents. They need API data at build time: a headless prerender or SSR.</li>
+        <li><b>Hosting rule required:</b> <code>try_files $uri $uri/index.html /index.html;</code> in nginx.</li>
+        <li><b>The score measures readability</b>, not rankings or whether agents will cite us.</li>
+        <li>Not yet verified: that React hydrates cleanly over the text block in a real browser.</li>
+    </ul>
+</section>
+
+<section class="slide">
+    <h2>Next steps</h2>
+    <ol>
+        <li>Confirm the nginx fallback rule with the hosting team.</li>
+        <li>Deploy to QAT, then run the agent test on a real URL.</li>
+        <li>Prerender high-value dynamic pages (agency and state profiles first).</li>
+        <li>Track AI-referrer traffic in analytics to measure real impact.</li>
+    </ol>
+    <p class="muted" style="margin-top:1.5em">Questions?</p>
+</section>
+
+<div class="foot" id="counter"></div>
+
+<script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let i = 0;
+    const show = (n) => {
+        i = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, k) => s.classList.toggle('active', k === i));
+        document.getElementById('counter').textContent = `${i + 1} / ${slides.length}`;
+        history.replaceState(null, '', `#${i + 1}`);
+    };
+    document.addEventListener('keydown', (e) => {
+        if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) show(i + 1);
+        if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) show(i - 1);
+        if (e.key === 'Home') show(0);
+        if (e.key === 'End') show(slides.length - 1);
+        if (e.key === 'f') document.documentElement.requestFullscreen?.();
+    });
+    document.addEventListener('click', (e) => show(e.clientX > innerWidth / 3 ? i + 1 : i - 1));
+    show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
