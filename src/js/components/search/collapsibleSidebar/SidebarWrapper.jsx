@@ -262,6 +262,13 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
                 <h2 className="sidebar-title">
                     {isMobileFilters ? 'Filter' : 'Smart Assist'}
                 </h2>
+                {isMobileFilters && (
+                    <div className="sidebar-title-link">
+                        <AboutTheDataLink slug="data-elements">
+                            Learn more about filters
+                        </AboutTheDataLink>
+                    </div>
+                )}
                 <div
                     onClick={closeSidebar}
                     onKeyDown={(e) => {
@@ -277,17 +284,10 @@ const SidebarWrapper = React.memo(function SidebarWrapper({
 
             { isMobileFilters ?
                 (
-                    <>
-                        <div className="link">
-                            <AboutTheDataLink slug="data-elements">
-                                Learn more about filters
-                            </AboutTheDataLink>
-                        </div>
-                        <MobileSidebarContent
-                            setShowMobileFilters={setShowMobileFilters}
-                            mobileSidebarContent={mobileSidebarContent}
-                            showMobileFilters={showMobileFilters} />
-                    </>
+                    <MobileSidebarContent
+                        setShowMobileFilters={setShowMobileFilters}
+                        mobileSidebarContent={mobileSidebarContent}
+                        showMobileFilters={showMobileFilters} />
                 ) :
                 (
                     <NLSidebarContent
