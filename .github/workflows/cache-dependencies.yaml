@@ -1,0 +1,24 @@
+name: Cache Dependencies
+
+# A pull request can only use caches made on its own branch, its base branch, or the default branch, never the
+# caches of other pull requests. So the caches that every new pull request starts from are made here, on the
+# long-lived branches, whenever the dependencies change. It can also be started by hand to refresh them.
+on:
+  push:
+    branches:
+      - qat
+      - staging
+      - master
+    paths:
+      - package.json
+      - package-lock.json
+      - .nvmrc
+      - .github/actions/setup-project/**
+  workflow_dispatch:
+
+jobs:
+  Install:
+    name: Install and cache dependencies
+    secrets:
+      FASECRET: ${{ secrets.FASECRET }}
+    uses: ./.github/workflows/test-install.yaml

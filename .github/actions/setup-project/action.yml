@@ -1,0 +1,87 @@
+name: Setup project
+description: >
+  Sets up Node and npm, and installs the project's dependencies. The npm download cache and node_modules are
+  cached, so a run whose package.json and package-lock.json were seen before skips `npm ci`.
+
+inputs:
+  fontawesome-token:
+    description: Token for the private FontAwesome Pro registry. Only used when dependencies have to be installed.
+    required: true
+  npm-version:
+    description: The npm version to install, if the one that comes with Node differs
+    required: false
+    default: "10.8.3"
+
+runs:
+  using: composite
+  steps:
+    # Caches are only used for runs of this repository itself: pushes, manual runs, and pull requests from branches
+    # in this repository. A pull request from a fork gets neither a restored nor a saved cache, and installs from
+    # scratch. (The cached packages include the licensed FontAwesome Pro ones.) This is the behavior of our workflows;
+    # it does not stop a fork's own copy of a workflow from reading caches. For that, set "Fork pull request workflows
+    # from outside collaborators" to "Require approval for all outside collaborators" in the repository's Actions settings.
+    - name: Check whether caching is allowed
+      id: cache-scope
+      shell: bash
+      env:
+        ALLOWED: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+      run: echo "allowed=$ALLOWED" >> "$GITHUB_OUTPUT"
+
+    # The Node version comes from .nvmrc, the same file developers use locally. `cache: npm` caches npm's
+    # download cache (~/.npm), keyed on package-lock.json, so even a run that has to install does not re-download.
+    - name: Setup Node
+      id: node
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: ${{ steps.cache-scope.outputs.allowed == 'true' && 'npm' || '' }}
+        cache-dependency-path: package-lock.json
+
+    - name: Setup npm
+      shell: bash
+      env:
+        NPM_VERSION: ${{ inputs.npm-version }}
+      run: |
+        if [ "$(npm --version)" != "$NPM_VERSION" ]; then
+          npm install -g "npm@$NPM_VERSION"
+        fi
+
+    # package.json is part of the key, not only package-lock.json: `npm ci` fails when the two disagree, and
+    # that check must still run for a change to package.json alone. The Node and npm versions and the OS are part of
+    # it because node_modules holds native builds (sqlite3, esbuild, ...). There are no restore-keys on purpose: a
+    # partly matching node_modules is of no use, since `npm ci` deletes it before installing.
+    - name: Restore node_modules
+      id: node-modules
+      if: steps.cache-scope.outputs.allowed == 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-npm${{ inputs.npm-version }}-${{ hashFiles('package.json', 'package-lock.json') }}
+
+    - name: Add FontAwesome Pro token
+      if: steps.node-modules.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        FONTAWESOME_NPM_TOKEN: ${{ inputs.fontawesome-token }}
+      run: |
+        echo "@fortawesome:registry=https://npm.fontawesome.com/" >> ~/.npmrc
+        echo "//npm.fontawesome.com/:_authToken=${FONTAWESOME_NPM_TOKEN}" >> ~/.npmrc
+
+    - name: Run NPM install
+      if: steps.node-modules.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm ci --legacy-peer-deps --timeout=90000
+
+    - name: Remove FontAwesome token
+      if: always() && steps.node-modules.outputs.cache-hit != 'true'
+      shell: bash
+      run: rm -f ~/.npmrc
+
+    # Saved right after the install, not at the end of the job (which is what `actions/cache` alone would do), so
+    # files the later steps write into node_modules (such as node_modules/.cache) do not end up in the cache.
+    - name: Save node_modules
+      if: steps.cache-scope.outputs.allowed == 'true' && steps.node-modules.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: node_modules
+        key: ${{ steps.node-modules.outputs.cache-primary-key }}
