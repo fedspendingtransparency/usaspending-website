@@ -33,6 +33,11 @@
     max-height: 40vh;
     overflow-y: scroll;
   }
+  // the state header is taller than the default 60px because of its overline
+  .usda-in-page-nav__container {
+    top: rem(77);
+  }
+
   @media (max-width: $medium-screen) {
     .usda-in-page-nav__container {
       top: 121px;
