@@ -1,0 +1,27 @@
+# USAspending.gov
+
+> USAspending.gov is the official open data source of U.S. federal spending. It tracks contracts, grants, loans, and other financial assistance awarded by federal agencies, and links them to agencies, recipients, places, and federal accounts. Data is reported under the DATA Act and updated regularly.
+
+The site is a JavaScript application; page content is loaded from a public, documented REST API. For machine access, prefer the API and bulk downloads below over scraping rendered pages.
+
+## Data access
+- [API documentation](https://api.usaspending.gov): Public REST API, no key required
+- [Download Center](https://www.usaspending.gov/download_center): Bulk award and account data files
+- [Data Dictionary](https://www.usaspending.gov/data-dictionary): Definitions of every data element
+
+## Explore
+- [Award Search](https://www.usaspending.gov/search): Filter federal awards by time, agency, recipient, location, and award type
+- [Spending Explorer](https://www.usaspending.gov/explorer): Spending by budget function, agency, and object class
+- [Agency profiles](https://www.usaspending.gov/agency)
+- [Recipient profiles](https://www.usaspending.gov/recipient)
+- [State profiles](https://www.usaspending.gov/state)
+- [Federal accounts](https://www.usaspending.gov/federal_account)
+- [COVID-19 spending](https://www.usaspending.gov/disaster/covid-19)
+
+## About
+- [About USAspending](https://www.usaspending.gov/about)
+- [Federal spending guide](https://www.usaspending.gov/federal-spending-guide)
+- [Data sources](https://www.usaspending.gov/data-sources)
+
+## Optional
+- [Sitemap](https://www.usaspending.gov/sitemap.xml)

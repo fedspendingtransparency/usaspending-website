@@ -9,6 +9,7 @@ import { viteStaticCopy } from 'vite-plugin-static-copy';
 import autoprefixer from 'autoprefixer';
 import mdx from '@mdx-js/rollup';
 import svgr from 'vite-plugin-svgr';
+import seoPrerender from './scripts/seo/vitePluginSeo.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -134,6 +135,9 @@ export default defineConfig(({ command, mode }) => {
                     }
                 }
             }),
+            // per-route head tags, JSON-LD and crawlable text for clients that don't run JS; must come after
+            // createHtmlPlugin so it sees the final dist/index.html. Production only: the tags name the prod site.
+            !isStorybook && appEnv === 'prod' && seoPrerender(),
             !isStorybook && viteStaticCopy({
                 targets: [
                     ...sitemapTargets,

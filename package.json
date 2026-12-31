@@ -8,6 +8,8 @@
     "test": "jest; exit 0;",
     "testVite": "vitest",
     "preview": "vite preview",
+    "seo:serve": "node scripts/seo/serve-dist.mjs 4174",
+    "seo:check": "node scripts/seo/agent-check.mjs",
     "lint": "eslint --config eslint.config.mjs --ext .jsx,.js \"src/js/**\"; exit 0;",
     "errors": "eslint --config eslint.config.mjs --ext .jsx,.js \"src/js/**\" --quiet; exit 0;",
     "dev": "vite build --mode development",

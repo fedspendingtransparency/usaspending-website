@@ -72,10 +72,19 @@ const createSitemapEntry = (xml, pageData, pageInfo) => {
         }, xml);
 };
 
+// AI search/agent crawlers are named explicitly: a named group replaces the * group, so the Disallow rules repeat
+const aiCrawlers = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot',
+    'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended'];
+const disallowRules = 'Disallow: /*.php*\nDisallow: /*?*';
+const robotsTxt = `User-agent: *\n${disallowRules}\n\n`
+    + `# AI search / agent crawlers: explicitly welcome. Agent-oriented summary of the site: /llms.txt\n`
+    + `${aiCrawlers.map((ua) => `User-agent: ${ua}`).join('\n')}\nAllow: /\n${disallowRules}\n\n`
+    + `Sitemap: ${siteUrl}/sitemap.xml\n`;
+
 const createRobots = () => {
     fs.writeFile(
         path.resolve(__dirname, `./sitemapFiles/robots.txt`),
-        `User-agent: * \nDisallow: /*.php*\nDisallow: /*?*\n\nSitemap: ${siteUrl}/sitemap.xml`,
+        robotsTxt,
         (e) => {
             if (e) {
                 console.error(' Error : ', e);

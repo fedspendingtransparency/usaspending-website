@@ -1,4 +1,20 @@
-User-agent: * 
+User-agent: *
+Disallow: /*.php*
+Disallow: /*?*
+
+# AI search / agent crawlers: explicitly welcome. A named group replaces the * group for that bot,
+# so the same Disallow rules are repeated. Agent-oriented summary of the site: /llms.txt
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
 Disallow: /*.php*
 Disallow: /*?*
 
