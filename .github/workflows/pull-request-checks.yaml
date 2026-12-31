@@ -53,7 +53,8 @@ jobs:
     name: Run Lighthouse Desktop
     strategy:
       fail-fast: true    
-    needs: Cancel-If-Draft-Pull-Request
+    # waits for the install so that it finds the cached dependencies the install saved
+    needs: Run-Setup-Install
     if: ${{ !failure() && !cancelled() }}
     secrets:
       FASECRET: ${{ secrets.FASECRET }}
@@ -63,7 +64,8 @@ jobs:
     name: Run Lighthouse Mobile
     strategy:
       fail-fast: true    
-    needs: Cancel-If-Draft-Pull-Request
+    # waits for the install so that it finds the cached dependencies the install saved
+    needs: Run-Setup-Install
     if: ${{ !failure() && !cancelled() }}
     secrets:
       FASECRET: ${{ secrets.FASECRET }}
