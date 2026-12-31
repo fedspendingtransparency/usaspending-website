@@ -94,6 +94,9 @@
     display: flex;
     flex-wrap: wrap;
     padding: rem(24) 0 rem(8);
+    @media (max-width: $medium-screen) {
+      padding-top: rem(8);
+    }
     position: sticky;
     top: rem(6);
     left: 0;
@@ -131,6 +134,12 @@
       color: $blue-60v;
       width: rem(15);
       margin-right: rem(8);
+    }
+
+    .sidebar-title-link {
+      margin-left: rem(12);
+      font-size: $font-size-14;
+      font-weight: $font-normal;
     }
 
     .link {

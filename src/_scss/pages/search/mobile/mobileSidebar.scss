@@ -39,6 +39,29 @@
       margin-bottom: 0;
       background-color: $color-white;
     }
+
+    // compact the submit/reset bar (buttons side by side) so more of the filters are visible
+    .sidebar-top-submit .sidebar-submit {
+      display: flex;
+      align-items: center;
+      gap: rem(8);
+      padding: rem(8) 0;
+
+      .submit-button,
+      .reset-button {
+        flex: 1 1 0;
+        width: auto;
+        margin: 0;
+      }
+
+      .submit-button {
+        height: auto;
+        padding: rem(4) rem(16);
+        font-size: $font-size-14;
+        line-height: rem(20);
+        justify-content: center;
+      }
+    }
   }
 }
 
